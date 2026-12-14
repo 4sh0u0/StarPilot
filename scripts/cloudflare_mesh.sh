@@ -22,6 +22,7 @@
 #                                         # (the registration is kept)
 #   cloudflare_mesh.sh enable             # start on boot again
 #   cloudflare_mesh.sh update             # re-download the latest client
+#   cloudflare_mesh.sh logs [N]           # last N lines of the daemon logs
 #   cloudflare_mesh.sh uninstall          # delete registration and all files
 #   cloudflare_mesh.sh boot               # called by launch_chffrplus.sh
 set -euo pipefail
@@ -262,8 +263,17 @@ connect_node() {
     fi
     sleep 1
   done
-  log "connect requested but not connected yet (no network?):"
+  log "connect requested but not connected yet:"
   warp_cli status >&2 || true
+  show_logs 15 >&2
+}
+
+show_logs() {
+  local lines="${1:-60}"
+  echo "--- journal ($UNIT) ---"
+  journalctl -u "$UNIT" -n "$lines" --no-pager 2>/dev/null || true
+  echo "--- $LOGS/cfwarp_service_log.txt ---"
+  tail -n "$lines" "$LOGS/cfwarp_service_log.txt" 2>/dev/null || true
 }
 
 do_stop() {
@@ -330,6 +340,7 @@ case "$cmd" in
   disable) as_root "$cmd" "$@"; rm -f "$ENABLED"; do_stop ;;
   uninstall) as_root "$cmd" "$@"; do_uninstall ;;
   cli) as_root "$cmd" "$@"; warp_cli "$@" ;;
+  logs) as_root "$cmd" "$@"; show_logs "${1:-60}" ;;
   status)
     as_root "$cmd" "$@"
     echo "registered: $([ -f "$REGISTERED" ] && echo yes || echo no)"
