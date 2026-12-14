@@ -22,6 +22,7 @@
 #                                         # (the registration is kept)
 #   cloudflare_mesh.sh enable             # start on boot again
 #   cloudflare_mesh.sh update             # re-download the latest client
+#   cloudflare_mesh.sh logs [N]           # last N lines of the daemon logs
 #   cloudflare_mesh.sh uninstall          # delete registration and all files
 #   cloudflare_mesh.sh boot               # called by launch_chffrplus.sh
 set -euo pipefail
@@ -213,8 +214,24 @@ wait_for_daemon() {
   return 1
 }
 
+# warp-svc runs /usr/sbin/nft (and /usr/sbin/ip) by absolute path, and AGNOS's
+# read-only /usr/sbin has no nft. In the daemon's own mount namespace, overlay
+# the bundled usr/sbin on top of the system one so those paths resolve; the
+# rest of the system never sees the overlay.
+# shellcheck disable=SC2016
+SVC_WRAPPER='
+  if [ -d "$1" ] && ! mount -t overlay overlay -o "lowerdir=$1:/usr/sbin" /usr/sbin; then
+    echo "cloudflare-mesh: could not overlay $1 on /usr/sbin" >&2
+  fi
+  exec "$2"
+'
+
 do_start() {
   installed_ok || do_install
+  if [ ! -x /usr/sbin/nft ] && [ ! -x "$ROOT/usr/sbin/nft" ]; then
+    log "nft is missing from the bundled client; re-downloading"
+    do_install
+  fi
 
   if systemctl is-active -q warp-svc 2>/dev/null; then
     die "a system-wide warp-svc is already running; stop it first (sudo systemctl stop warp-svc)"
@@ -231,18 +248,54 @@ do_start() {
       --setenv=RUNTIME_DIRECTORY="$RUNTIME" \
       --setenv=LD_LIBRARY_PATH="$(lib_path)" \
       --setenv=PATH="$(bin_path)" \
-      "$ROOT/bin/warp-svc"
+      unshare --mount --propagation private /bin/sh -c "$SVC_WRAPPER" warp-svc "$ROOT/usr/sbin" "$ROOT/bin/warp-svc"
   fi
 
   wait_for_daemon || die "warp-svc did not come up; see: journalctl -u $UNIT"
-  # Harmless if not registered yet; register runs connect itself.
-  warp_cli connect >/dev/null 2>&1 || true
   log "running ($(tail -n1 "$STAMP"))"
+  # register connects by itself after enrolling.
+  if [ -z "${SKIP_CONNECT:-}" ] && { [ -f "$REGISTERED" ] || [ -f "$ENABLED" ]; }; then
+    connect_node
+  fi
+}
+
+# Ask warp-svc to connect and wait for it. An older version of `disable`
+# ran `warp-cli disconnect`, which warp remembers as a manual disconnection
+# across restarts, so starting the daemon alone is not enough.
+connect_node() {
+  local out="" _
+  for _ in 1 2 3 4 5; do
+    if out="$(warp_cli connect 2>&1)"; then
+      out=""
+      break
+    fi
+    sleep 2
+  done
+  [ -z "$out" ] || die "warp-cli connect failed: $out"
+  for _ in $(seq 1 30); do
+    if warp_cli status 2>/dev/null | grep -q "Status update: Connected"; then
+      log "connected"
+      return 0
+    fi
+    sleep 1
+  done
+  log "connect requested but not connected yet:"
+  warp_cli status >&2 || true
+  show_logs 15 >&2
+}
+
+show_logs() {
+  local lines="${1:-60}"
+  echo "--- journal ($UNIT) ---"
+  journalctl -u "$UNIT" -n "$lines" --no-pager 2>/dev/null || true
+  echo "--- $LOGS/cfwarp_service_log.txt ---"
+  tail -n "$lines" "$LOGS/cfwarp_service_log.txt" 2>/dev/null || true
 }
 
 do_stop() {
+  # Only stop the daemon: `warp-cli disconnect` would be remembered as a
+  # manual disconnection and keep the node offline after the next start.
   if systemctl is-active -q "$UNIT"; then
-    warp_cli disconnect >/dev/null 2>&1 || true
     systemctl stop "$UNIT"
   fi
   systemctl reset-failed "$UNIT" 2>/dev/null || true
@@ -255,12 +308,13 @@ do_register() {
     echo
   fi
   [ -n "$token" ] || die "no token given"
-  do_start
+  SKIP_CONNECT=1 do_start
   # A new token replaces any earlier enrollment; warp-cli refuses while one exists.
   warp_cli registration delete >/dev/null 2>&1 || true
   rm -f "$REGISTERED"
   warp_cli connector new "$token"
-  warp_cli connect
+  touch "$REGISTERED"
+  connect_node
   touch "$REGISTERED" "$ENABLED"
   log "registered; this device will start the Mesh node on every boot"
   warp_cli status || true
@@ -302,6 +356,7 @@ case "$cmd" in
   disable) as_root "$cmd" "$@"; rm -f "$ENABLED"; do_stop ;;
   uninstall) as_root "$cmd" "$@"; do_uninstall ;;
   cli) as_root "$cmd" "$@"; warp_cli "$@" ;;
+  logs) as_root "$cmd" "$@"; show_logs "${1:-60}" ;;
   status)
     as_root "$cmd" "$@"
     echo "registered: $([ -f "$REGISTERED" ] && echo yes || echo no)"
