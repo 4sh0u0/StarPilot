@@ -36,6 +36,9 @@ ENABLED="$MESH_HOME/enabled"
 REGISTERED="$MESH_HOME/registered"
 STAMP="$ROOT/.starpilot-installed"
 UNIT="starpilot-cloudflare-mesh"
+# Bump when the way warp-svc is launched changes, so a daemon started by an
+# older version of this script is restarted instead of reused.
+LAUNCHER="StarPilot Cloudflare Mesh node (launcher 2)"
 RUNTIME="/run/cloudflare-warp"
 PACKAGE="cloudflare-mesh"
 CF_REPO="https://pkg.cloudflareclient.com/"
@@ -237,11 +240,17 @@ do_start() {
     die "a system-wide warp-svc is already running; stop it first (sudo systemctl stop warp-svc)"
   fi
 
+  if systemctl is-active -q "$UNIT" &&
+     [ "$(systemctl show -p Description --value "$UNIT" 2>/dev/null)" != "$LAUNCHER" ]; then
+    log "restarting warp-svc started by an older launcher"
+    systemctl stop "$UNIT"
+  fi
+
   if ! systemctl is-active -q "$UNIT"; then
     systemctl reset-failed "$UNIT" 2>/dev/null || true
     mkdir -p "$STATE" "$LOGS" "$RUNTIME"
     systemd-run --quiet --unit="$UNIT" \
-      --description="StarPilot Cloudflare Mesh node" \
+      --description="$LAUNCHER" \
       -p Restart=always -p RestartSec=5 \
       --setenv=STATE_DIRECTORY="$STATE" \
       --setenv=LOGS_DIRECTORY="$LOGS" \
@@ -281,7 +290,8 @@ connect_node() {
   done
   log "connect requested but not connected yet:"
   warp_cli status >&2 || true
-  show_logs 15 >&2
+  echo "--- recent warnings and errors ---" >&2
+  journalctl -u "$UNIT" -n 400 --no-pager 2>/dev/null | grep -E " (ERROR|WARN) " | tail -n 6 | cut -c1-300 >&2 || true
 }
 
 show_logs() {
