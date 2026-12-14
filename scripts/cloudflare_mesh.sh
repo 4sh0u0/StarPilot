@@ -38,7 +38,7 @@ STAMP="$ROOT/.starpilot-installed"
 UNIT="starpilot-cloudflare-mesh"
 # Bump when the way warp-svc is launched changes, so a daemon started by an
 # older version of this script is restarted instead of reused.
-LAUNCHER="StarPilot Cloudflare Mesh node (launcher 3)"
+LAUNCHER="StarPilot Cloudflare Mesh node (launcher 4)"
 RUNTIME="/run/cloudflare-warp"
 PACKAGE="cloudflare-mesh"
 CF_REPO="https://pkg.cloudflareclient.com/"
@@ -223,7 +223,7 @@ wait_for_daemon() {
 # rest of the system never sees the overlay.
 # shellcheck disable=SC2016
 SVC_WRAPPER='
-  if [ -d "$1" ] && ! mount -t overlay overlay -o "lowerdir=$1:/usr/sbin" /usr/sbin; then
+  if ! mount -t overlay overlay -o "lowerdir=$1:/usr/sbin" /usr/sbin; then
     echo "cloudflare-mesh: could not overlay $1 on /usr/sbin" >&2
   fi
   exec "$2"
