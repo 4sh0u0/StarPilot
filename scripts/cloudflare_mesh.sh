@@ -235,14 +235,41 @@ do_start() {
   fi
 
   wait_for_daemon || die "warp-svc did not come up; see: journalctl -u $UNIT"
-  # Harmless if not registered yet; register runs connect itself.
-  warp_cli connect >/dev/null 2>&1 || true
   log "running ($(tail -n1 "$STAMP"))"
+  # register connects by itself after enrolling.
+  if [ -z "${SKIP_CONNECT:-}" ] && { [ -f "$REGISTERED" ] || [ -f "$ENABLED" ]; }; then
+    connect_node
+  fi
+}
+
+# Ask warp-svc to connect and wait for it. An older version of `disable`
+# ran `warp-cli disconnect`, which warp remembers as a manual disconnection
+# across restarts, so starting the daemon alone is not enough.
+connect_node() {
+  local out="" _
+  for _ in 1 2 3 4 5; do
+    if out="$(warp_cli connect 2>&1)"; then
+      out=""
+      break
+    fi
+    sleep 2
+  done
+  [ -z "$out" ] || die "warp-cli connect failed: $out"
+  for _ in $(seq 1 30); do
+    if warp_cli status 2>/dev/null | grep -q "Status update: Connected"; then
+      log "connected"
+      return 0
+    fi
+    sleep 1
+  done
+  log "connect requested but not connected yet (no network?):"
+  warp_cli status >&2 || true
 }
 
 do_stop() {
+  # Only stop the daemon: `warp-cli disconnect` would be remembered as a
+  # manual disconnection and keep the node offline after the next start.
   if systemctl is-active -q "$UNIT"; then
-    warp_cli disconnect >/dev/null 2>&1 || true
     systemctl stop "$UNIT"
   fi
   systemctl reset-failed "$UNIT" 2>/dev/null || true
@@ -255,12 +282,13 @@ do_register() {
     echo
   fi
   [ -n "$token" ] || die "no token given"
-  do_start
+  SKIP_CONNECT=1 do_start
   # A new token replaces any earlier enrollment; warp-cli refuses while one exists.
   warp_cli registration delete >/dev/null 2>&1 || true
   rm -f "$REGISTERED"
   warp_cli connector new "$token"
-  warp_cli connect
+  touch "$REGISTERED"
+  connect_node
   touch "$REGISTERED" "$ENABLED"
   log "registered; this device will start the Mesh node on every boot"
   warp_cli status || true
