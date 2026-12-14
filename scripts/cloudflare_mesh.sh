@@ -18,7 +18,8 @@
 #   cloudflare_mesh.sh status             # daemon + warp-cli status
 #   cloudflare_mesh.sh cli <args...>      # run warp-cli with the bundled libraries
 #   cloudflare_mesh.sh start | stop       # start/stop the daemon now
-#   cloudflare_mesh.sh disable            # stop and do not start on boot
+#   cloudflare_mesh.sh disable            # pause: stop and do not start on boot
+#                                         # (the registration is kept)
 #   cloudflare_mesh.sh enable             # start on boot again
 #   cloudflare_mesh.sh update             # re-download the latest client
 #   cloudflare_mesh.sh uninstall          # delete registration and all files
@@ -31,6 +32,7 @@ STATE="$MESH_HOME/state"
 LOGS="$MESH_HOME/log"
 APT="$MESH_HOME/apt"
 ENABLED="$MESH_HOME/enabled"
+REGISTERED="$MESH_HOME/registered"
 STAMP="$ROOT/.starpilot-installed"
 UNIT="starpilot-cloudflare-mesh"
 RUNTIME="/run/cloudflare-warp"
@@ -254,9 +256,12 @@ do_register() {
   fi
   [ -n "$token" ] || die "no token given"
   do_start
+  # A new token replaces any earlier enrollment; warp-cli refuses while one exists.
+  warp_cli registration delete >/dev/null 2>&1 || true
+  rm -f "$REGISTERED"
   warp_cli connector new "$token"
   warp_cli connect
-  touch "$ENABLED"
+  touch "$REGISTERED" "$ENABLED"
   log "registered; this device will start the Mesh node on every boot"
   warp_cli status || true
 }
@@ -299,6 +304,7 @@ case "$cmd" in
   cli) as_root "$cmd" "$@"; warp_cli "$@" ;;
   status)
     as_root "$cmd" "$@"
+    echo "registered: $([ -f "$REGISTERED" ] && echo yes || echo no)"
     echo "enabled on boot: $([ -f "$ENABLED" ] && echo yes || echo no)"
     echo "installed: $([ -f "$STAMP" ] && tail -n1 "$STAMP" || echo no)"
     echo "daemon: $(systemctl is-active "$UNIT" 2>/dev/null || true)"
