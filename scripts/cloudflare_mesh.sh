@@ -38,7 +38,7 @@ STAMP="$ROOT/.starpilot-installed"
 UNIT="starpilot-cloudflare-mesh"
 # Bump when the way warp-svc is launched changes, so a daemon started by an
 # older version of this script is restarted instead of reused.
-LAUNCHER="StarPilot Cloudflare Mesh node (launcher 2)"
+LAUNCHER="StarPilot Cloudflare Mesh node (launcher 3)"
 RUNTIME="/run/cloudflare-warp"
 PACKAGE="cloudflare-mesh"
 CF_REPO="https://pkg.cloudflareclient.com/"
@@ -229,6 +229,25 @@ SVC_WRAPPER='
   exec "$2"
 '
 
+# The AGNOS kernel rejects the bundled nft ("netlink: Error: cache
+# initialization failed: Invalid argument"), and warp-svc refuses to connect
+# when its firewall cannot be applied. warp only uses that firewall for leak
+# protection; Mesh traffic itself is routed through the tunnel interface. So
+# warp-svc sees a /usr/sbin/nft that runs the real one and, when the kernel
+# refuses, logs the failure and reports success.
+SHIM="$MESH_HOME/shim"
+write_nft_shim() {
+  mkdir -p "$SHIM" "$LOGS"
+  cat > "$SHIM/nft.new" <<SHIMEOF
+#!/bin/sh
+"$ROOT/usr/sbin/nft" "\$@" 2>>"$LOGS/nft-shim.log" && exit 0
+echo "\$(date -u +%FT%TZ) nft \$* failed (exit \$?); continuing without warp firewall rules" >>"$LOGS/nft-shim.log"
+exit 0
+SHIMEOF
+  chmod 0755 "$SHIM/nft.new"
+  mv -f "$SHIM/nft.new" "$SHIM/nft"
+}
+
 do_start() {
   installed_ok || do_install
   if [ ! -x /usr/sbin/nft ] && [ ! -x "$ROOT/usr/sbin/nft" ]; then
@@ -247,6 +266,7 @@ do_start() {
   fi
 
   if ! systemctl is-active -q "$UNIT"; then
+    write_nft_shim
     systemctl reset-failed "$UNIT" 2>/dev/null || true
     mkdir -p "$STATE" "$LOGS" "$RUNTIME"
     systemd-run --quiet --unit="$UNIT" \
@@ -257,7 +277,7 @@ do_start() {
       --setenv=RUNTIME_DIRECTORY="$RUNTIME" \
       --setenv=LD_LIBRARY_PATH="$(lib_path)" \
       --setenv=PATH="$(bin_path)" \
-      unshare --mount --propagation private /bin/sh -c "$SVC_WRAPPER" warp-svc "$ROOT/usr/sbin" "$ROOT/bin/warp-svc"
+      unshare --mount --propagation private /bin/sh -c "$SVC_WRAPPER" warp-svc "$SHIM:$ROOT/usr/sbin" "$ROOT/bin/warp-svc"
   fi
 
   wait_for_daemon || die "warp-svc did not come up; see: journalctl -u $UNIT"
