@@ -1,0 +1,254 @@
+#!/usr/bin/env bash
+# Cloudflare Mesh node for comma devices running AGNOS.
+#
+# AGNOS mounts / read-only and replaces it on every OS update, so the
+# Cloudflare client cannot be apt-installed normally. Instead this script:
+#   * resolves cloudflare-mesh plus whatever libraries AGNOS lacks with a
+#     private apt state under /data, and unpacks the .debs into /data;
+#   * runs warp-svc as a transient systemd unit, with its state, logs and
+#     runtime directories pointed at /data and /run (nothing touches /);
+#   * re-resolves dependencies automatically after an AGNOS version change.
+#
+# The node token is never stored in the repo; it is passed once to
+# `register` and the resulting registration lives in /data/cloudflare-mesh.
+#
+# Usage:
+#   cloudflare_mesh.sh register [TOKEN]   # install, enroll as Mesh node, enable on boot
+#                                         # (omit TOKEN to type it without echo)
+#   cloudflare_mesh.sh status             # daemon + warp-cli status
+#   cloudflare_mesh.sh cli <args...>      # run warp-cli with the bundled libraries
+#   cloudflare_mesh.sh start | stop       # start/stop the daemon now
+#   cloudflare_mesh.sh disable            # stop and do not start on boot
+#   cloudflare_mesh.sh enable             # start on boot again
+#   cloudflare_mesh.sh update             # re-download the latest client
+#   cloudflare_mesh.sh uninstall          # delete registration and all files
+#   cloudflare_mesh.sh boot               # called by launch_chffrplus.sh
+set -euo pipefail
+
+MESH_HOME="${STARPILOT_MESH_HOME:-/data/cloudflare-mesh}"
+ROOT="$MESH_HOME/root"
+STATE="$MESH_HOME/state"
+LOGS="$MESH_HOME/log"
+APT="$MESH_HOME/apt"
+ENABLED="$MESH_HOME/enabled"
+STAMP="$ROOT/.starpilot-installed"
+UNIT="starpilot-cloudflare-mesh"
+RUNTIME="/run/cloudflare-warp"
+PACKAGE="cloudflare-mesh"
+CF_REPO="https://pkg.cloudflareclient.com/"
+CF_KEY_URL="https://pkg.cloudflareclient.com/pubkey.gpg"
+
+SELF="$(readlink -f "${BASH_SOURCE[0]}")"
+
+log() { echo "[cloudflare-mesh] $*" >&2; }
+die() { log "$*"; exit 1; }
+
+as_root() {
+  if [ "$(id -u)" != 0 ]; then
+    exec sudo -n -E "$SELF" "$@"
+  fi
+}
+
+os_version() { cat /VERSION 2>/dev/null || echo unknown; }
+# shellcheck source=/dev/null
+codename() { (. /etc/os-release && echo "${VERSION_CODENAME:-noble}"); }
+
+lib_path() {
+  local arch
+  arch="$(uname -m)-linux-gnu"
+  echo "$ROOT/usr/lib/$arch:$ROOT/lib/$arch:$ROOT/usr/lib:$ROOT/lib"
+}
+
+# System tools first; the bundled tree only fills in what AGNOS lacks (e.g. nft).
+bin_path() { echo "/usr/sbin:/usr/bin:/sbin:/bin:$ROOT/usr/sbin:$ROOT/usr/bin:$ROOT/sbin:$ROOT/bin"; }
+
+installed_ok() {
+  [ -x "$ROOT/bin/warp-svc" ] && [ -f "$STAMP" ] && [ "$(head -n1 "$STAMP")" = "$(os_version)" ]
+}
+
+apt_run() {
+  apt-get -q \
+    -o Dir::State="$APT/state" \
+    -o Dir::State::status=/var/lib/dpkg/status \
+    -o Dir::Cache="$APT/cache" \
+    -o Dir::Etc::SourceParts="$APT/sources.list.d" \
+    -o Debug::NoLocking=1 \
+    -o APT::Sandbox::User=root \
+    "$@"
+}
+
+write_sources() {
+  local parts="$APT/sources.list.d" f
+  rm -rf "$parts"
+  mkdir -p "$parts" "$APT/state/lists/partial" "$APT/cache/archives/partial"
+
+  # Keep whatever Ubuntu sources AGNOS ships so apt can resolve dependencies.
+  for f in /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+    [ -f "$f" ] && cp "$f" "$parts/"
+  done
+  if ! grep -rqs "ubuntu" /etc/apt/sources.list "$parts"; then
+    local keyring=/usr/share/keyrings/ubuntu-archive-keyring.gpg
+    [ -f "$keyring" ] || die "no Ubuntu apt source or archive keyring on this device"
+    echo "deb [signed-by=$keyring] http://ports.ubuntu.com/ubuntu-ports $(codename) main universe" > "$parts/ubuntu-ports.list"
+    echo "deb [signed-by=$keyring] http://ports.ubuntu.com/ubuntu-ports $(codename)-updates main universe" >> "$parts/ubuntu-ports.list"
+  fi
+
+  local gnupg
+  gnupg="$(mktemp -d)"
+  curl -fsSL "$CF_KEY_URL" | GNUPGHOME="$gnupg" gpg --batch --yes --dearmor --output "$APT/cloudflare.gpg"
+  rm -rf "$gnupg"
+  echo "deb [signed-by=$APT/cloudflare.gpg] $CF_REPO $(codename) main" > "$parts/cloudflare-client.list"
+}
+
+do_install() {
+  log "downloading $PACKAGE and missing dependencies for AGNOS $(os_version)"
+  mkdir -p "$MESH_HOME"
+  write_sources
+  apt_run update
+  rm -f "$APT"/cache/archives/*.deb
+  # Resolves against the real dpkg status, so only libraries AGNOS lacks are fetched.
+  apt_run install -y --download-only --no-install-recommends "$PACKAGE"
+  if ! ls "$APT"/cache/archives/"$PACKAGE"_*.deb >/dev/null 2>&1; then
+    (cd "$APT/cache/archives" && apt_run download "$PACKAGE")
+  fi
+
+  local staging="$ROOT.new" deb
+  rm -rf "$staging"
+  mkdir -p "$staging"
+  for deb in "$APT"/cache/archives/*.deb; do
+    dpkg-deb -x "$deb" "$staging"
+  done
+  [ -x "$staging/bin/warp-svc" ] || die "warp-svc missing from downloaded package"
+
+  local missing
+  missing="$(LD_LIBRARY_PATH="$(ROOT="$staging" lib_path)" ldd "$staging/bin/warp-svc" | grep "not found" || true)"
+  [ -z "$missing" ] || die "unresolved libraries: $missing"
+
+  local pkg_debs=("$APT"/cache/archives/"$PACKAGE"_*.deb)
+  {
+    os_version
+    dpkg-deb -f "${pkg_debs[0]}" Version
+  } > "$staging/.starpilot-installed"
+  rm -f "$APT"/cache/archives/*.deb
+
+  local was_running=false
+  if systemctl is-active -q "$UNIT"; then
+    was_running=true
+    systemctl stop "$UNIT"
+  fi
+  rm -rf "$ROOT.old"
+  [ -d "$ROOT" ] && mv "$ROOT" "$ROOT.old"
+  mv "$staging" "$ROOT"
+  rm -rf "$ROOT.old"
+  log "installed $(tail -n1 "$STAMP")"
+  if "$was_running"; then do_start; fi
+}
+
+warp_cli() {
+  LD_LIBRARY_PATH="$(lib_path)" PATH="$(bin_path)" "$ROOT/bin/warp-cli" --accept-tos "$@"
+}
+
+wait_for_daemon() {
+  local _
+  for _ in $(seq 1 30); do
+    if warp_cli status >/dev/null 2>&1; then return 0; fi
+    sleep 1
+  done
+  return 1
+}
+
+do_start() {
+  installed_ok || do_install
+
+  if systemctl is-active -q warp-svc 2>/dev/null; then
+    die "a system-wide warp-svc is already running; stop it first (sudo systemctl stop warp-svc)"
+  fi
+
+  if ! systemctl is-active -q "$UNIT"; then
+    systemctl reset-failed "$UNIT" 2>/dev/null || true
+    mkdir -p "$STATE" "$LOGS" "$RUNTIME"
+    systemd-run --quiet --unit="$UNIT" \
+      --description="StarPilot Cloudflare Mesh node" \
+      -p Restart=always -p RestartSec=5 \
+      --setenv=STATE_DIRECTORY="$STATE" \
+      --setenv=LOGS_DIRECTORY="$LOGS" \
+      --setenv=RUNTIME_DIRECTORY="$RUNTIME" \
+      --setenv=LD_LIBRARY_PATH="$(lib_path)" \
+      --setenv=PATH="$(bin_path)" \
+      "$ROOT/bin/warp-svc"
+  fi
+
+  wait_for_daemon || die "warp-svc did not come up; see: journalctl -u $UNIT"
+  # Harmless if not registered yet; register runs connect itself.
+  warp_cli connect >/dev/null 2>&1 || true
+  log "running ($(tail -n1 "$STAMP"))"
+}
+
+do_stop() {
+  if systemctl is-active -q "$UNIT"; then
+    warp_cli disconnect >/dev/null 2>&1 || true
+    systemctl stop "$UNIT"
+  fi
+  systemctl reset-failed "$UNIT" 2>/dev/null || true
+}
+
+do_register() {
+  local token="${1:-}"
+  if [ -z "$token" ]; then
+    read -r -s -p "Mesh node token: " token
+    echo
+  fi
+  [ -n "$token" ] || die "no token given"
+  do_start
+  warp_cli connector new "$token"
+  warp_cli connect
+  touch "$ENABLED"
+  log "registered; this device will start the Mesh node on every boot"
+  warp_cli status || true
+}
+
+do_boot() {
+  [ -f "$ENABLED" ] || exit 0
+  mkdir -p "$LOGS"
+  # Never block or fail openpilot startup: retry in the background while the
+  # network comes up.
+  # shellcheck disable=SC2016
+  setsid nohup bash -c '
+    for delay in 0 10 30 60 120 300 600; do
+      sleep "$delay"
+      "$0" start && exit 0
+    done
+  ' "$SELF" >>"$LOGS/boot.log" 2>&1 < /dev/null &
+}
+
+do_uninstall() {
+  if [ -x "$ROOT/bin/warp-cli" ]; then
+    systemctl is-active -q "$UNIT" || (do_start) || true
+    warp_cli registration delete || true
+  fi
+  do_stop
+  rm -rf "$MESH_HOME" "$RUNTIME"
+  log "removed"
+}
+
+cmd="${1:-status}"
+[ $# -gt 0 ] && shift
+case "$cmd" in
+  boot) [ -f "$ENABLED" ] || exit 0; as_root "$cmd" "$@"; do_boot ;;
+  install|update) as_root "$cmd" "$@"; do_install ;;
+  start) as_root "$cmd" "$@"; do_start ;;
+  stop) as_root "$cmd" "$@"; do_stop ;;
+  register) as_root "$cmd" "$@"; do_register "$@" ;;
+  enable) as_root "$cmd" "$@"; mkdir -p "$MESH_HOME"; touch "$ENABLED"; do_start ;;
+  disable) as_root "$cmd" "$@"; rm -f "$ENABLED"; do_stop ;;
+  uninstall) as_root "$cmd" "$@"; do_uninstall ;;
+  cli) as_root "$cmd" "$@"; warp_cli "$@" ;;
+  status)
+    as_root "$cmd" "$@"
+    echo "enabled on boot: $([ -f "$ENABLED" ] && echo yes || echo no)"
+    echo "installed: $([ -f "$STAMP" ] && tail -n1 "$STAMP" || echo no)"
+    echo "daemon: $(systemctl is-active "$UNIT" 2>/dev/null || true)"
+    if systemctl is-active -q "$UNIT"; then warp_cli status || true; fi
+    ;;
+  *) sed -n '2,/^set -euo/p' "$SELF" | sed '$d; s/^# \{0,1\}//'; exit 1 ;;
+esac
