@@ -214,8 +214,24 @@ wait_for_daemon() {
   return 1
 }
 
+# warp-svc runs /usr/sbin/nft (and /usr/sbin/ip) by absolute path, and AGNOS's
+# read-only /usr/sbin has no nft. In the daemon's own mount namespace, overlay
+# the bundled usr/sbin on top of the system one so those paths resolve; the
+# rest of the system never sees the overlay.
+# shellcheck disable=SC2016
+SVC_WRAPPER='
+  if [ -d "$1" ] && ! mount -t overlay overlay -o "lowerdir=$1:/usr/sbin" /usr/sbin; then
+    echo "cloudflare-mesh: could not overlay $1 on /usr/sbin" >&2
+  fi
+  exec "$2"
+'
+
 do_start() {
   installed_ok || do_install
+  if [ ! -x /usr/sbin/nft ] && [ ! -x "$ROOT/usr/sbin/nft" ]; then
+    log "nft is missing from the bundled client; re-downloading"
+    do_install
+  fi
 
   if systemctl is-active -q warp-svc 2>/dev/null; then
     die "a system-wide warp-svc is already running; stop it first (sudo systemctl stop warp-svc)"
@@ -232,7 +248,7 @@ do_start() {
       --setenv=RUNTIME_DIRECTORY="$RUNTIME" \
       --setenv=LD_LIBRARY_PATH="$(lib_path)" \
       --setenv=PATH="$(bin_path)" \
-      "$ROOT/bin/warp-svc"
+      unshare --mount --propagation private /bin/sh -c "$SVC_WRAPPER" warp-svc "$ROOT/usr/sbin" "$ROOT/bin/warp-svc"
   fi
 
   wait_for_daemon || die "warp-svc did not come up; see: journalctl -u $UNIT"
