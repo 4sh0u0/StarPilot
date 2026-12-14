@@ -96,6 +96,7 @@ class CloudflareMesh:
       job = dict(self._job) if self._job else None
     return {
       'available': available,
+      'registered': (self.home / 'registered').is_file(),
       'enabled': (self.home / 'enabled').is_file(),
       'installedVersion': self._installed_version(),
       'running': active,

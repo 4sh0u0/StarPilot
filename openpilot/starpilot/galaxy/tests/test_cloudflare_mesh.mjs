@@ -5,7 +5,7 @@ import { CloudflareMesh } from '../web/js/cloudflare-mesh.js'
 Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userAgent: 'test' } })
 globalThis.window = { confirm: () => true }
 globalThis.document = { activeElement: null }
-let status = { available: true, enabled: false, installedVersion: null, running: false, connection: null, meshIp: null, job: null }
+let status = { available: true, registered: false, enabled: false, installedVersion: null, running: false, connection: null, meshIp: null, job: null }
 const posts = []
 globalThis.fetch = async (url, options) => {
   if (options?.method === 'POST') {
@@ -30,6 +30,7 @@ const renderer = createRenderer({
   parentNode: item => item.parent,
   nextSibling: item => item.parent?.children[item.parent.children.indexOf(item) + 1] ?? null,
 })
+const all = item => [item, ...item.children.flatMap(all)]
 const text = item => [item.text, ...item.children.map(text)].join(' ')
 const flush = async () => { await new Promise(resolve => setImmediate(resolve)); await nextTick() }
 
@@ -39,9 +40,8 @@ app.config.compilerOptions.decodeEntities = value => value
 const vm = app.mount(host)
 await flush()
 try {
-  const all = item => [item, ...item.children.flatMap(all)]
   assert.ok(all(host).some(item => item.type === 'input' && item.props['aria-label'] === 'Mesh node token'))
-  assert.match(text(host), /Off/)
+  assert.match(text(host), /Not set up/)
   vm.token = '  eyJhIjoiYWJjZGVmZ2hpamtsbW5vcCJ9  '
   await vm.run('register')
   await nextTick()
@@ -52,7 +52,7 @@ try {
   await vm.run('disable')
   assert.equal(posts.length, 1, 'No second task while one runs')
 
-  status = { available: true, enabled: true, installedVersion: '2026.9.3927.0', running: true, connection: 'Connected',
+  status = { available: true, registered: true, enabled: true, installedVersion: '2026.9.3927.0', running: true, connection: 'Connected',
              meshIp: '100.96.0.7', job: { action: 'register', state: 'succeeded', log: ['registered'] } }
   await vm.load()
   await nextTick()
@@ -61,6 +61,17 @@ try {
   assert.match(text(host), /Connected/)
   await vm.run('disable')
   assert.deepEqual(posts.at(-1), { action: 'disable' })
+
+  // Turning off pauses the node but keeps the registration: no token form, a Turn on button instead.
+  status = { ...status, enabled: false, running: false, connection: null, meshIp: null, job: { action: 'disable', state: 'succeeded', log: [] } }
+  await vm.load()
+  await nextTick()
+  const nodes = all(host)
+  assert.ok(!nodes.some(item => item.type === 'input' && item.props['aria-label'] === 'Mesh node token'))
+  assert.match(text(host), /Paused/)
+  assert.ok(nodes.some(item => item.type === 'button' && item.text === 'Turn on'))
+  await vm.run('enable')
+  assert.deepEqual(posts.at(-1), { action: 'enable' })
 
   status = { ...status, running: true, connection: 'Disconnected', job: { action: 'enable', state: 'failed', log: ['boom'] } }
   await vm.load()
