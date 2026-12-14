@@ -103,7 +103,8 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
                 starport_client=None, navigation=None, offline_maps=None, drive_state=None, cloud_provider=None, cloud_offroad=None, projection_layout=None,
                 local_access=None, tmux_live=None, starport_logs=None, starport_log_sender=None, log_relay_stager=None, hotspot=None, toyota_tools=None,
                 replay_client=None, replay_root=None,
-                spotify_setup=None, companion=None, phone_location=None, reverse_proxy=None, local_hostnames=None, sound_preview=None):
+                spotify_setup=None, companion=None, phone_location=None, reverse_proxy=None, local_hostnames=None, sound_preview=None,
+                cloudflare_mesh=None):
   from openpilot.starpilot.galaxy.local_hostnames import LocalHostnames
   hostname_source = local_hostnames if local_hostnames is not None else LocalHostnames(clock=clock)
   from openpilot.starpilot.galaxy.companion import CompanionRegistry, APK_PATH
@@ -125,6 +126,16 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
         from openpilot.starpilot.galaxy.hotspot import HotspotSettings
         hotspot_source = HotspotSettings()
     return hotspot_source
+
+  mesh_source = cloudflare_mesh
+
+  def mesh_owner():
+    nonlocal mesh_source
+    with hotspot_source_lock:
+      if mesh_source is None:
+        from openpilot.starpilot.galaxy.cloudflare_mesh import CloudflareMesh
+        mesh_source = CloudflareMesh()
+    return mesh_source
 
   network_source = None
 
@@ -924,6 +935,16 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
           result = network_owner().snapshot(parked())
         except (OSError, ValueError):
           self.json(503, {'error': 'Network settings are unavailable.'})
+        else:
+          if self.require_session():
+            self.json(200, result)
+      elif path == '/api/galaxy/cloudflare-mesh':
+        if not self.require_session():
+          return
+        try:
+          result = mesh_owner().snapshot()
+        except (OSError, ValueError):
+          self.json(503, {'error': 'Cloudflare Mesh status is unavailable.'})
         else:
           if self.require_session():
             self.json(200, result)
@@ -1802,6 +1823,7 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
                       '/api/replay/start', '/api/replay/control', '/api/replay/stop',
                       '/api/replay/export-start',
                       '/api/galaxy/pair', '/api/galaxy/unpair', '/api/galaxy/device-name', '/api/galaxy/hotspot', '/api/galaxy/networks',
+                      '/api/galaxy/cloudflare-mesh',
                       '/api/cameras/snapshot', '/api/cameras/white-balance',
                       '/api/starport/layout', '/api/starport/enable', '/api/starport/control', '/api/starport/pairing',
                       '/api/starport/logs/send', '/api/logs/stage',
@@ -1966,6 +1988,27 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
           self.json(503, {'error': 'Network settings are unavailable.'})
         else:
           self.json(200, result)
+        return
+      if path == '/api/galaxy/cloudflare-mesh':
+        if getattr(self.server, 'remote_transport', False) or not self.direct_local():
+          self.json(403, {'error': 'Change Cloudflare Mesh from the local device network'})
+          return
+        if not self.require_session():
+          return
+        if not parked():
+          self.json(409, {'error': 'Park before changing Cloudflare Mesh.'})
+          return
+        from openpilot.starpilot.galaxy.cloudflare_mesh import MeshBusy, MeshRejected
+        try:
+          result = mesh_owner().start(payload)
+        except MeshRejected as error:
+          self.json(400, {'error': str(error)})
+        except MeshBusy as error:
+          self.json(409, {'error': str(error)})
+        except OSError:
+          self.json(503, {'error': 'Cloudflare Mesh is unavailable.'})
+        else:
+          self.json(202, result)
         return
       if path == '/api/galaxy/hotspot':
         identity = self.settings_session()
