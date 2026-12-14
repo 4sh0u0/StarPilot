@@ -13,13 +13,15 @@ export const CloudflareMesh = {
     job() { return this.status?.job || null },
     working() { return this.job?.state === 'running' },
     workingLabel() { return ACTION_LABELS[this.job?.action] || 'Working' },
-    registered() { return !!this.status?.enabled },
+    registered() { return !!this.status?.registered },
+    enabled() { return !!this.status?.enabled },
     connected() { return !!this.status?.running && /connected/i.test(this.status?.connection || '') && !/disconnected/i.test(this.status?.connection || '') },
     pill() {
       if (this.working) return { text: this.workingLabel, cls: 'gx-starport-pill--soon' }
       if (this.connected) return { text: 'Connected', cls: 'gx-starport-pill--ready' }
-      if (this.registered) return { text: this.status?.running ? 'Not connected' : 'Stopped', cls: 'gx-starport-pill--soon' }
-      return { text: 'Off', cls: 'gx-starport-pill--soon' }
+      if (this.registered && !this.enabled) return { text: 'Paused', cls: 'gx-starport-pill--soon' }
+      if (this.registered) return { text: 'Not connected', cls: 'gx-starport-pill--soon' }
+      return { text: 'Not set up', cls: 'gx-starport-pill--soon' }
     },
   },
   mounted() { this.load() },
@@ -88,7 +90,7 @@ export const CloudflareMesh = {
             <div class="gx-row gx-row--borderless gx-remote-row">
               <div class="gx-row__info">
                 <span class="gx-row__label">Mesh IP</span>
-                <span class="gx-row__desc">{{ status.meshIp || 'Not assigned yet' }}<template v-if="status.connection"> · {{ status.connection }}</template></span>
+                <span class="gx-row__desc">{{ status.meshIp || (enabled ? 'Not assigned yet' : 'Paused') }}<template v-if="status.connection"> · {{ status.connection }}</template></span>
               </div>
             </div>
             <div class="gx-row gx-remote-row">
@@ -101,10 +103,10 @@ export const CloudflareMesh = {
             <div class="gx-row gx-remote-row">
               <div class="gx-row__info">
                 <span class="gx-row__label">Mesh node</span>
-                <span class="gx-row__desc">Starts automatically when the comma boots.</span>
+                <span class="gx-row__desc">{{ enabled ? 'Starts automatically when the comma boots.' : 'Paused. The registration is kept, so you can turn it back on without a token.' }}</span>
               </div>
               <div class="gx-actions">
-                <button v-if="status.running" type="button" class="gx-btn gx-btn--tonal" :disabled="working" @click="run('disable')">Turn off</button>
+                <button v-if="enabled" type="button" class="gx-btn gx-btn--tonal" :disabled="working" @click="run('disable')">Turn off</button>
                 <button v-else type="button" class="gx-btn gx-btn--tonal" :disabled="working" @click="run('enable')">Turn on</button>
                 <button type="button" class="gx-btn gx-btn--danger" :disabled="working" @click="run('uninstall')">Remove</button>
               </div>
@@ -117,7 +119,7 @@ export const CloudflareMesh = {
             <input class="gx-field gx-filter-field" type="password" v-model="token" autocomplete="off" spellcheck="false" placeholder="Mesh node token" aria-label="Mesh node token" @keydown.enter="token.trim() && run('register')" />
             <button type="button" class="gx-btn" :disabled="!token.trim() || working" @click="run('register')">{{ working ? 'Connecting…' : 'Connect' }}</button>
           </div>
-          <p class="gx-note">The first connection downloads the Cloudflare client and can take a few minutes. The token is only sent to this comma.</p>
+          <p class="gx-note">The first connection downloads the Cloudflare client and can take a while. The token is only sent to this comma.</p>
         </template>
         <GxState v-if="working" loading>{{ workingLabel }}…</GxState>
         <GxNotice v-if="job && job.state === 'failed' && !working" tone="danger">The last Cloudflare Mesh task failed.</GxNotice>

@@ -17,7 +17,7 @@ if [ "$1" = register ]; then
   read -r token
   echo "token: $token" >> "$(dirname "$0")/calls"
   echo "connector new $token"
-  touch "$(dirname "$0")/home/enabled"
+  touch "$(dirname "$0")/home/enabled" "$(dirname "$0")/home/registered"
 fi
 [ "$1" = update ] && { echo "download failed"; exit 1; }
 [ "$1" = enable ] && sleep 1
@@ -65,6 +65,7 @@ class CloudflareMeshTest(unittest.TestCase):
     self.assertIn(f'token: {TOKEN}', calls)
     self.assertNotIn(TOKEN, json.dumps(self.mesh.snapshot()))
     self.assertTrue(self.mesh.snapshot()['enabled'])
+    self.assertTrue(self.mesh.snapshot()['registered'])
 
   def test_failure_and_single_job(self):
     self.mesh.start({'action': 'enable'})
