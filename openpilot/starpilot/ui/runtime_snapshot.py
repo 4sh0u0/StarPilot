@@ -55,7 +55,7 @@ from openpilot.starpilot.ui.unified_speed_presentation import (displayed_adjuste
                                                               positive, retaining_limit)
 from openpilot.starpilot.ui.onroad_stopped_timer import StoppedTimer
 from openpilot.starpilot.speed_limits.vision.stop_observation import StopConfirmation
-from openpilot.starpilot.ui.onroad_lane_alerts import lateral_lane_alert
+from openpilot.starpilot.ui.onroad_lane_alerts import lateral_lane_alert, turn_notice
 from openpilot.starpilot.ui.onroad_camera import ReverseDriverCamera
 from openpilot.starpilot.ui.navigation_state import navigation_display, official_navigation_display
 from openpilot.starpilot.ui.settings_state import Destination, DestinationAvailability, SettingsState
@@ -371,6 +371,8 @@ class RuntimeSnapshotAdapter:
     self._curve_curvature = CurvatureDisplay()
     self._manual_curve_stamp: tuple[int, int] | None = None
     self._manual_curve_ahead = False
+    self._preview_lead = None
+    self._lead_candidate = None
     self._traffic_settings = ConditionalSettingsOwner(ui_state.params)
     self._traffic_context_ns: int | None = None
     self._traffic_map_fingerprint: str | None = None
@@ -380,6 +382,7 @@ class RuntimeSnapshotAdapter:
     self._slowdown_since = None
     self._slowdown_last = None
     self._drive_mode_notice = DriveModeNotice(ui_state.params)
+    self._turn_notice = None
     self._stopped_timer = StoppedTimer()
     self._replay_stopped_history = False
     self._developer_metrics = DeveloperMetrics()
@@ -872,9 +875,19 @@ class RuntimeSnapshotAdapter:
       drive_mode_source, display_car, cp=cp, drive_frame=after,
       event_ns=int(sm.logMonoTime['starpilotCarState']) if drive_mode_source is not None else 0, now_ns=now_ns,
       native_alert=alert, traffic_active=bool(traffic is not None and traffic.state == 'active'))
+    previous_turn, self._turn_notice = self._turn_notice, None
+    if (stopped_timer_profile == "compact" and known_axes and aol_active and not display_long_active
+        and not getattr(display_selfdrive, 'enabled', True) and alert.size == AlertSize.NONE
+        and (getattr(display_car, 'leftBlinker', False) or getattr(display_car, 'rightBlinker', False))):
+      previous = previous_turn[1] if previous_turn and previous_turn[0] == drive_key else ''
+      alert = turn_notice(display_car, display_model, previous)
+      if alert.size != AlertSize.NONE:
+        self._turn_notice = drive_key, alert.alert_type
     display_choice = conditional.choice if replay is not None and self._conditional_choice is None and conditional else self._conditional_choice
     e2e_mode = observed_experimental and display_choice in (None, ModeChoice.STOCK)
     e2e_preview_slowdown = None
+    candidate, self._lead_candidate = self._lead_candidate, None
+    waiting_for_plan = False
     if e2e_mode and not display_long_active and ui.has_longitudinal_control and display_car_valid:
       model_action = getattr(display_model, 'action', None)
       if getattr(model_action, 'shouldStop', False):
@@ -885,14 +898,28 @@ class RuntimeSnapshotAdapter:
         plan_target = getattr(display_plan, 'aTarget', 0.0) if paired_plan else 0.0
         source = getattr(display_plan, 'longitudinalPlanSource', None) if paired_plan else None
         model_target = getattr(model_action, 'desiredAcceleration', 0.0)
-        # During pedal override, the fresh plan already identifies the lead.
-        # Keep that cue while the next model frame is waiting for its plan.
-        lead_plan = display_plan if paired_plan else (
-          current_message(sm, 'longitudinalPlan', now_ns, after_frame=after)
-          if longitudinal_overridden and display_model is not None and display_lead else None)
-        lead_target = getattr(lead_plan, 'aTarget', 0.0)
-        if (display_lead and math.isfinite(lead_target) and lead_target < -0.15 and
-            getattr(lead_plan, 'longitudinalPlanSource', None) in ('lead0', 'lead1')):
+        lead_target = getattr(display_plan, 'aTarget', 0.0)
+        braking_for_lead = (display_lead and math.isfinite(lead_target) and lead_target < -0.15 and
+                            getattr(display_plan, 'longitudinalPlanSource', None) in ('lead0', 'lead1'))
+        # A new model sample can arrive one frame ahead of the matching plan.
+        waiting_for_plan = (braking_for_lead and display_model is not None and
+                            0 < sm.logMonoTime['modelV2'] - getattr(display_plan, 'modelMonoTime', 0) <= 100_000_000)
+        # While fully disengaged, reject isolated one-plan lead spikes. Rendering
+        # the same plan twice is not confirmation. AOL and override stay immediate.
+        confirmed = True
+        if (braking_for_lead and known_axes and not display_lat_active and not getattr(display_selfdrive, 'enabled', True)
+            and (paired_plan or waiting_for_plan) and alert.size != AlertSize.FULL):
+          stamp = sm.logMonoTime['longitudinalPlan']
+          confirmed = (candidate is not None and candidate[0] == drive_key and 0 < stamp - candidate[1] <= 100_000_000
+                       or self._preview_lead is not None and self._preview_lead[0] == drive_key
+                       and 0 <= now_ns - self._preview_lead[1] < 100_000_000)
+          if current_message(sm, 'longitudinalPlan', now_ns, after_frame=after) is not None:
+            self._lead_candidate = drive_key, stamp
+          else:
+            confirmed = False
+        override_plan = (longitudinal_overridden and display_model is not None and display_lead
+                         and current_message(sm, 'longitudinalPlan', now_ns, after_frame=after) is not None)
+        if braking_for_lead and confirmed and (paired_plan or override_plan):
           e2e_preview_slowdown = "Lead vehicle"
         elif curve is not None and (
             (math.isfinite(plan_target) and plan_target < -0.15 and source == 'cruise' and curve.applied and curve.controlling)
@@ -915,6 +942,19 @@ class RuntimeSnapshotAdapter:
         self._manual_curve_stamp = stamp
       if self._manual_curve_ahead:
         e2e_preview_slowdown = 'Curve'
+    # Only confirmed preview leads start or renew the hold. A fresh, still-braking
+    # plan can bridge the gap to the next model/plan pair even with cruise and AOL off.
+    previous_lead, self._preview_lead = self._preview_lead, None
+    if (known_axes and not getattr(display_selfdrive, 'enabled', True) and alert.size != AlertSize.FULL
+        and (e2e_preview_slowdown in ("Lead vehicle", "Slowing") or (waiting_for_plan and e2e_preview_slowdown is None))
+        and current_message(sm, 'longitudinalPlan', now_ns, after_frame=after) is not None):
+      if e2e_preview_slowdown == "Lead vehicle":
+        self._preview_lead = drive_key, now_ns
+      elif (previous_lead is not None and previous_lead[0] == drive_key
+            and 0 <= now_ns - previous_lead[1] < 250_000_000
+            and (e2e_preview_slowdown == "Slowing" or now_ns > previous_lead[1])):
+        e2e_preview_slowdown = "Lead vehicle"
+        self._preview_lead = previous_lead
     e2e_slowdown = None
     if (e2e_mode and
         display_long_active and not longitudinal_overridden and display_plan is not None):
