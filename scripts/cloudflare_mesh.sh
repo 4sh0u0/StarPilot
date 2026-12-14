@@ -66,15 +66,70 @@ installed_ok() {
   [ -x "$ROOT/bin/warp-svc" ] && [ -f "$STAMP" ] && [ "$(head -n1 "$STAMP")" = "$(os_version)" ]
 }
 
-apt_run() {
-  apt-get -q \
-    -o Dir::State="$APT/state" \
-    -o Dir::State::status=/var/lib/dpkg/status \
-    -o Dir::Cache="$APT/cache" \
-    -o Dir::Etc::SourceParts="$APT/sources.list.d" \
-    -o Debug::NoLocking=1 \
-    -o APT::Sandbox::User=root \
-    "$@"
+APT_OPTS=()
+apt_opts() {
+  APT_OPTS=(
+    -o Dir::State="$APT/state"
+    -o Dir::State::status=/var/lib/dpkg/status
+    -o Dir::Cache="$APT/cache"
+    -o Dir::Etc::SourceParts="$APT/sources.list.d"
+    -o Debug::NoLocking=1
+    -o APT::Sandbox::User=root
+  )
+}
+
+apt_run() { apt_opts; apt-get -q "${APT_OPTS[@]}" "$@"; }
+apt_cache() { apt_opts; apt-cache "${APT_OPTS[@]}" "$@"; }
+
+# Packages in cloudflare-mesh's dependency closure that AGNOS does not have.
+# AGNOS ships with a dpkg database that apt considers broken (bluez,
+# network-manager and netplan.io depend on udev, which is not registered),
+# so apt's resolver refuses every install. Walk the dependency graph with
+# apt-cache instead, descending only into packages that are not installed,
+# and download those; the ldd check after extraction verifies the result.
+missing_packages() {
+  apt_opts
+  python3 -I - "$PACKAGE" "${APT_OPTS[@]}" <<'PY'
+import subprocess, sys
+root, opts = sys.argv[1], sys.argv[2:]
+# Init-system pieces AGNOS provides without registering them in dpkg; never bundle these.
+SKIP = {'udev', 'tpm-udev', 'systemd', 'systemd-sysv', 'systemd-dev', 'dbus', 'dbus-system-bus-common'}
+
+def installed(pkg):
+  out = subprocess.run(['dpkg-query', '-W', '-f=${db:Status-Abbrev}', pkg], capture_output=True, text=True).stdout
+  return out.startswith('ii')
+
+def depends(pkg):
+  """Each dependency as a list of alternatives, virtual packages expanded to their providers."""
+  out = subprocess.run(['apt-cache', *opts, 'depends', '--no-recommends', '--no-suggests', '--no-conflicts',
+                        '--no-breaks', '--no-replaces', '--no-enhances', pkg], capture_output=True, text=True, check=True).stdout
+  groups, current, chained = [], [], False
+  for line in out.splitlines()[1:]:
+    if line.startswith('    '):  # provider of the virtual package above
+      current.append(line.strip().split(':')[0])
+      continue
+    kind, _, name = line.strip().lstrip('|').partition(': ')
+    if kind not in ('Depends', 'PreDepends'):
+      continue
+    if not chained and current:
+      groups.append(current)
+      current = []
+    if not name.startswith('<'):
+      current.append(name.split(':')[0])
+    chained = line.startswith(' |')
+  if current:
+    groups.append(current)
+  return groups
+
+need, queue = [root], [root]
+while queue:
+  for group in depends(queue.pop()):
+    if any(installed(name) or name in need or name in SKIP for name in group):
+      continue
+    need.append(group[0])
+    queue.append(group[0])
+print('\n'.join(need))
+PY
 }
 
 write_sources() {
@@ -106,11 +161,10 @@ do_install() {
   write_sources
   apt_run update
   rm -f "$APT"/cache/archives/*.deb
-  # Resolves against the real dpkg status, so only libraries AGNOS lacks are fetched.
-  apt_run install -y --download-only --no-install-recommends "$PACKAGE"
-  if ! ls "$APT"/cache/archives/"$PACKAGE"_*.deb >/dev/null 2>&1; then
-    (cd "$APT/cache/archives" && apt_run download "$PACKAGE")
-  fi
+  local packages
+  mapfile -t packages < <(missing_packages)
+  log "fetching: ${packages[*]}"
+  (cd "$APT/cache/archives" && apt_run download "${packages[@]}")
 
   local staging="$ROOT.new" deb
   rm -rf "$staging"
