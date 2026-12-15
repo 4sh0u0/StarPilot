@@ -1,0 +1,2911 @@
+# StarPilot fork supplement for zh-CHS: fills strings missing from app_zh-CHS.po.
+# Upstream translations win; keep each file under 120 KiB.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh-CHS\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: openpilot/starpilot/ui/lane_change_feature.py
+msgid "Requires factory cruise or openpilot speed control to be engaged for a nudgeless start. With cruise off, a wheel nudge still works. Engage cruise before signaling."
+msgstr "无需轻推方向盘即开始变道时，需要已启用原厂巡航或 openpilot 速度控制。巡航关闭时，轻推方向盘仍然有效。请在打转向灯前启用巡航。"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Reset calibration"
+msgstr "重置校准"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Reset driver monitoring"
+msgstr "重置驾驶员监控"
+
+#: openpilot/system/ui/tici_reset.py
+msgid "Reset failed. Reboot to try again."
+msgstr "重置失败。请重启后重试。"
+
+#: openpilot/starpilot/ui/torque_feature.py
+msgid "Reset manual tune"
+msgstr "重置手动调校"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Reset profile to default"
+msgstr "将配置重置为默认值"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Reset saved curve learning"
+msgstr "重置已保存的弯道学习"
+
+#: openpilot/system/ui/tici_reset.py
+msgid ""
+"Resetting device...\n"
+"This may take up to a minute."
+msgstr ""
+"正在重置设备…\n"
+"最多可能需要一分钟。"
+
+#: openpilot/system/ui/mici_reset.py
+msgid "Resetting erases all user content & data."
+msgstr "重置将清除所有用户内容和数据。"
+
+#: openpilot/starpilot/ui/software_options.py
+msgid "Restart and install the downloaded update?"
+msgstr "重启并安装已下载的更新？"
+
+#: openpilot/selfdrive/ui/layouts/settings/software.py
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Restart device"
+msgstr "重启设备"
+
+#: openpilot/starpilot/ui/software_options.py
+msgid "Restart the device now?"
+msgstr "立即重启设备？"
+
+#: openpilot/starpilot/ui/umbra/menu_update.py
+msgid "Restarting"
+msgstr "正在重启"
+
+#: openpilot/starpilot/ui/gm_tune_feature.py
+msgid "Restore Vehicle Default to repair this saved choice. Updates within half a second."
+msgstr "请恢复车辆默认值以修复此已保存的选择。半秒内更新。"
+
+#: openpilot/selfdrive/ui/layouts/arabesque/tools/browser.py
+msgid "Restore previous Firefox"
+msgstr "恢复之前的 Firefox"
+
+#: openpilot/selfdrive/ui/layouts/arabesque/tools/browser.py
+msgid "Restore previous Firefox and its pre-update browser data?"
+msgstr "恢复之前的 Firefox 及其更新前的浏览器数据？"
+
+#: openpilot/starpilot/ui/vehicle_bool.py
+msgid "Restore the cluster takeover chime and message after the next startup?"
+msgstr "下次启动后恢复仪表接管提示音和提示信息？"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/initial_cruise_speed.py
+msgid "Resume restores the previous max speed."
+msgstr "按恢复键可恢复之前的最高速度。"
+
+#: openpilot/starpilot/ui/display_owner.py
+msgid "Retain color saturation through all engagement levels"
+msgstr "在所有启用状态下保持色彩饱和度"
+
+#: openpilot/starpilot/ui/umbra/menu_update.py
+msgid "Retry check"
+msgstr "重新检查"
+
+#: openpilot/starpilot/ui/display_owner.py
+msgid "Returns to driving view; also turns off the screen if no separate screen-off timer is set"
+msgstr "返回驾驶视图；若未单独设置熄屏计时，也会关闭屏幕"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Review training guide"
+msgstr "查看训练指南"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Right hand driving"
+msgstr "右舵驾驶"
+
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Right scroll wheel / Fast scroll down"
+msgstr "右侧滚轮 / 快速向下滚动"
+
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Right scroll wheel / Fast scroll up"
+msgstr "右侧滚轮 / 快速向上滚动"
+
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Right scroll wheel / Nudge left — hold: set speed"
+msgstr "右侧滚轮 / 向左拨动 — 按住：设定速度"
+
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Right scroll wheel / Nudge left: set speed"
+msgstr "右侧滚轮 / 向左拨动：设定速度"
+
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Right scroll wheel / Nudge right — hold: set speed"
+msgstr "右侧滚轮 / 向右拨动 — 按住：设定速度"
+
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Right scroll wheel / Nudge right: set speed"
+msgstr "右侧滚轮 / 向右拨动：设定速度"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Right scroll wheel / fast scroll down"
+msgstr "右侧滚轮 / 快速向下滚动"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Right scroll wheel / fast scroll up"
+msgstr "右侧滚轮 / 快速向上滚动"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Right scroll wheel / nudge left"
+msgstr "右侧滚轮 / 向左拨动"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Right scroll wheel / nudge left — hold"
+msgstr "右侧滚轮 / 向左拨动 — 按住"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Right scroll wheel / nudge right"
+msgstr "右侧滚轮 / 向右拨动"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Right scroll wheel / nudge right — hold"
+msgstr "右侧滚轮 / 向右拨动 — 按住"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Right scroll wheel / scroll down"
+msgstr "右侧滚轮 / 向下滚动"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Right scroll wheel / scroll up"
+msgstr "右侧滚轮 / 向上滚动"
+
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Right stalk / Down"
+msgstr "右侧拨杆 / 向下"
+
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Right stalk / Down — full press while engaged: set speed"
+msgstr "右侧拨杆 / 向下 — 启用时全按：设定速度"
+
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Right stalk / Down — half press while engaged: set speed"
+msgstr "右侧拨杆 / 向下 — 启用时半按：设定速度"
+
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Right stalk / Up"
+msgstr "右侧拨杆 / 向上"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Right stalk / down"
+msgstr "右侧拨杆 / 向下"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Right stalk / down — hold"
+msgstr "右侧拨杆 / 向下 — 按住"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Right stalk / up"
+msgstr "右侧拨杆 / 向上"
+
+#: openpilot/starpilot/ui/models_state.py
+msgid "Run only Active Small"
+msgstr "仅运行当前小模型"
+
+#: openpilot/starpilot/ui/vehicle_feature_rows.py
+msgid "Runs once in Park before READY. StarPilot steering and speed control stay off for this startup."
+msgstr "在 P 挡且进入 READY 状态前运行一次。本次启动期间，StarPilot 的转向和速度控制保持关闭。"
+
+#: openpilot/starpilot/ui/feature_defaults.py
+#: openpilot/starpilot/ui/runtime_app.py
+msgid "Runs the fan sooner and harder to keep the comma 10-16 °C (18-29 °F) cooler on hot days, at the cost of more fan noise. Applies next drive."
+msgstr "在炎热天气下让风扇更早、更强力地运转，使 comma 温度降低 10-16 °C（18-29 °F），代价是风扇噪音更大。下次行驶生效。"
+
+#: openpilot/starpilot/ui/feature_settings_owner.py
+msgid "SLC uses the newest limit. This source wins ties."
+msgstr "SLC 使用最新的限速。同时更新时以此来源为准。"
+
+#: openpilot/starpilot/ui/umbra/umbra_vehicle_tools.py
+msgid "SSH keys"
+msgstr "SSH 密钥"
+
+#: openpilot/starpilot/ui/ford_bluepilot_feature.py
+msgid "Safe Mode must be off"
+msgstr "必须关闭安全模式"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Safe mode"
+msgstr "安全模式"
+
+#: openpilot/starpilot/ui/gm_tune_feature.py
+msgid "Saved choice cannot be read. Updates within half a second."
+msgstr "无法读取已保存的选择。半秒内更新。"
+
+#: openpilot/starpilot/ui/delay_feature.py
+msgid "Saved delay is unreadable; no override applied."
+msgstr "已保存的延迟无法读取，未应用覆盖值。"
+
+#: openpilot/starpilot/ui/traffic_feature.py
+msgid "Saved follow and jerk settings apply when Traffic mode is selected. Following time at low speeds; blends toward Aggressive as speed rises."
+msgstr "选择拥堵模式时应用已存的跟车和急动度设置。低速时的跟车时距；随车速升高逐渐趋向“激进”。"
+
+#: openpilot/starpilot/ui/traffic_feature.py
+msgid "Saved follow and jerk settings apply when Traffic mode is selected. Resists changes in acceleration while slowing down. Higher values favor smoother changes; 100% is the base weight."
+msgstr "选择拥堵模式时应用已存的跟车和急动度设置。减缓减速时加速度的变化。数值越大越偏向平顺变化；100% 为基础权重。"
+
+#: openpilot/starpilot/ui/traffic_feature.py
+msgid "Saved follow and jerk settings apply when Traffic mode is selected. Resists changes in acceleration while speeding up. Higher values favor smoother changes; 100% is the base weight."
+msgstr "选择拥堵模式时应用已存的跟车和急动度设置。减缓加速时加速度的变化。数值越大越偏向平顺变化；100% 为基础权重。"
+
+#: openpilot/starpilot/ui/traffic_feature.py
+msgid "Saved follow and jerk settings apply when Traffic mode is selected. Smooths acceleration changes while slowing down. Higher values favor gradual responses; 100% is the base weight."
+msgstr "选择拥堵模式时应用已存的跟车和急动度设置。使减速时的加速度变化更平滑。数值越大响应越渐进；100% 为基础权重。"
+
+#: openpilot/starpilot/ui/traffic_feature.py
+msgid "Saved follow and jerk settings apply when Traffic mode is selected. Smooths acceleration changes while speeding up. Higher values favor gradual responses; 100% is the base weight."
+msgstr "选择拥堵模式时应用已存的跟车和急动度设置。使加速时的加速度变化更平滑。数值越大响应越渐进；100% 为基础权重。"
+
+#: openpilot/starpilot/ui/traffic_feature.py
+msgid "Saved follow and jerk settings apply when Traffic mode is selected. Weights the planner's penalty for entering a lead vehicle's buffer. Higher values discourage smaller gaps; not a safety limit."
+msgstr "选择拥堵模式时应用已存的跟车和急动度设置。为规划器进入前车缓冲区的惩罚加权。数值越大越不倾向缩小间距；不是安全限值。"
+
+#: openpilot/starpilot/ui/traffic_feature.py
+msgid "Saved profiles switch needs repair. Following time at low speeds; blends toward Aggressive as speed rises."
+msgstr "已存配置切换需要修复。低速时的跟车时距；随车速升高逐渐趋向“激进”。"
+
+#: openpilot/starpilot/ui/traffic_feature.py
+msgid "Saved profiles switch needs repair. Resists changes in acceleration while slowing down. Higher values favor smoother changes; 100% is the base weight."
+msgstr "已存配置切换需要修复。减缓减速时加速度的变化。数值越大越偏向平顺变化；100% 为基础权重。"
+
+#: openpilot/starpilot/ui/traffic_feature.py
+msgid "Saved profiles switch needs repair. Resists changes in acceleration while speeding up. Higher values favor smoother changes; 100% is the base weight."
+msgstr "已存配置切换需要修复。减缓加速时加速度的变化。数值越大越偏向平顺变化；100% 为基础权重。"
+
+#: openpilot/starpilot/ui/traffic_feature.py
+msgid "Saved profiles switch needs repair. Smooths acceleration changes while slowing down. Higher values favor gradual responses; 100% is the base weight."
+msgstr "已存配置切换需要修复。使减速时的加速度变化更平滑。数值越大响应越渐进；100% 为基础权重。"
+
+#: openpilot/starpilot/ui/traffic_feature.py
+msgid "Saved profiles switch needs repair. Smooths acceleration changes while speeding up. Higher values favor gradual responses; 100% is the base weight."
+msgstr "已存配置切换需要修复。使加速时的加速度变化更平滑。数值越大响应越渐进；100% 为基础权重。"
+
+#: openpilot/starpilot/ui/traffic_feature.py
+msgid "Saved profiles switch needs repair. Weights the planner's penalty for entering a lead vehicle's buffer. Higher values discourage smaller gaps; not a safety limit."
+msgstr "已存配置切换需要修复。为规划器进入前车缓冲区的惩罚加权。数值越大越不倾向缩小间距；不是安全限值。"
+
+#: openpilot/starpilot/ui/longitudinal_developer.py
+msgid "Saved settings are unreadable."
+msgstr "已保存的设置无法读取。"
+
+#: openpilot/starpilot/ui/torque_feature.py
+msgid "Saved tuning or controller context is invalid; repair it in Toggles"
+msgstr "已保存的调校或控制器信息无效；请在“功能开关”中修复"
+
+#: openpilot/starpilot/ui/traffic_feature.py
+msgid "Saved values are inactive while Custom Driving Profiles is Off. Following time at low speeds; blends toward Aggressive as speed rises."
+msgstr "“自定义驾驶配置”关闭时，已存值不生效。低速时的跟车时距；随车速升高逐渐趋向“激进”。"
+
+#: openpilot/starpilot/ui/traffic_feature.py
+msgid "Saved values are inactive while Custom Driving Profiles is Off. Resists changes in acceleration while slowing down. Higher values favor smoother changes; 100% is the base weight."
+msgstr "“自定义驾驶配置”关闭时，已存值不生效。减缓减速时加速度的变化。数值越大越偏向平顺变化；100% 为基础权重。"
+
+#: openpilot/starpilot/ui/traffic_feature.py
+msgid "Saved values are inactive while Custom Driving Profiles is Off. Resists changes in acceleration while speeding up. Higher values favor smoother changes; 100% is the base weight."
+msgstr "“自定义驾驶配置”关闭时，已存值不生效。减缓加速时加速度的变化。数值越大越偏向平顺变化；100% 为基础权重。"
+
+#: openpilot/starpilot/ui/traffic_feature.py
+msgid "Saved values are inactive while Custom Driving Profiles is Off. Smooths acceleration changes while slowing down. Higher values favor gradual responses; 100% is the base weight."
+msgstr "“自定义驾驶配置”关闭时，已存值不生效。使减速时的加速度变化更平滑。数值越大响应越渐进；100% 为基础权重。"
+
+#: openpilot/starpilot/ui/traffic_feature.py
+msgid "Saved values are inactive while Custom Driving Profiles is Off. Smooths acceleration changes while speeding up. Higher values favor gradual responses; 100% is the base weight."
+msgstr "“自定义驾驶配置”关闭时，已存值不生效。使加速时的加速度变化更平滑。数值越大响应越渐进；100% 为基础权重。"
+
+#: openpilot/starpilot/ui/traffic_feature.py
+msgid "Saved values are inactive while Custom Driving Profiles is Off. Weights the planner's penalty for entering a lead vehicle's buffer. Higher values discourage smaller gaps; not a safety limit."
+msgstr "“自定义驾驶配置”关闭时，已存值不生效。为规划器进入前车缓冲区的惩罚加权。数值越大越不倾向缩小间距；不是安全限值。"
+
+#: openpilot/starpilot/ui/umbra/umbra_connection_details.py
+msgid "Scan qr code or visit"
+msgstr "扫描二维码或访问"
+
+#: openpilot/selfdrive/ui/layouts/arabesque/tools/browser.py
+msgid "Scroll"
+msgstr "滚动"
+
+#: openpilot/system/ui/tici_setup.py
+msgid "Scroll to continue"
+msgstr "滚动以继续"
+
+#: openpilot/starpilot/ui/umbra/umbra_wifi.py
+msgid "Searching"
+msgstr "正在搜索"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "See other cars during a lane change."
+msgstr "在变道时看到其他车辆。"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "See the StarPilot wiki for features and supported vehicles."
+msgstr "功能介绍和支持的车型请参阅 StarPilot Wiki。"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid "See your car's manual for info and limits that may apply."
+msgstr "相关信息及可能适用的限制，请参阅您的车辆手册。"
+
+#: openpilot/starpilot/ui/umbra/umbra_vehicle_tools.py
+msgid "Select a make"
+msgstr "选择品牌"
+
+#: openpilot/starpilot/ui/umbra/umbra_vehicle_tools.py
+msgid "Select a model"
+msgstr "选择车型"
+
+#: openpilot/selfdrive/ui/layouts/settings/toggles.py
+msgid "Select the right-hand driver-monitoring side for the next drive. Off selects left-hand. Automatic side detection continues. Park and close driver camera preview before changing."
+msgstr "将下次行驶的驾驶员监控位置设为右侧。关闭则为左侧。仍会继续自动检测驾驶侧。更改前请先驻车并关闭驾驶员摄像头预览。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/software.py
+msgid "Select the software branch to download on the next update check."
+msgstr "选择下次检查更新时要下载的软件分支。"
+
+#: openpilot/starpilot/ui/umbra/umbra_pair_phone.py
+msgid "Select this comma in Bluetooth settings."
+msgstr "在蓝牙设置中选择此 comma。"
+
+#: openpilot/starpilot/ui/software_options.py
+msgid "Select version"
+msgstr "选择版本"
+
+#: openpilot/starpilot/ui/umbra/umbra_pair_phone.py
+msgid "Select {} in Bluetooth settings."
+msgstr "在蓝牙设置中选择 {}。"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Selected acceleration profile"
+msgstr "所选加速配置"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Selected deceleration profile"
+msgstr "所选减速配置"
+
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Selection applies at next start"
+msgstr "所选项将在下次启动时生效"
+
+#: openpilot/starpilot/ui/models_state.py
+msgid "Selections apply at next start; tap a name for details"
+msgstr "所选项将在下次启动时生效；点按名称查看详情"
+
+#: openpilot/starpilot/ui/umbra/menu_update.py
+msgid "Sending request…"
+msgstr "正在发送请求…"
+
+#: openpilot/system/ui/tici_setup.py
+msgid "Server error ({})."
+msgstr "服务器错误（{}）。"
+
+#: openpilot/system/ui/mici_setup.py
+msgid "Server error ({}): {}"
+msgstr "服务器错误（{}）：{}"
+
+#: openpilot/starpilot/ui/runtime_app.py
+msgid "Set 0 min"
+msgstr "设为 0 分钟"
+
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Set Speed To needs Comma can set speed on Tesla dashboard turned on in Vehicle Settings"
+msgstr "“将速度设为”需要先在车辆设置中开启“comma 可设置 Tesla 仪表盘速度”"
+
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Set Speed To needs Comma can set speed on Tesla dashboard turned on in Vehicle Settings."
+msgstr "“将速度设为”需要先在车辆设置中开启“comma 可设置 Tesla 仪表盘速度”。"
+
+#: openpilot/starpilot/ui/lane_change_feature.py
+msgid "Set automatic turn initiation to Off? Changes apply after the current signal and maneuver end."
+msgstr "将自动发起转弯设为关闭？更改将在当前转向灯和操作结束后生效。"
+
+#: openpilot/starpilot/ui/lane_change_feature.py
+msgid "Set automatic turn initiation to On? Changes apply after the current signal and maneuver end."
+msgstr "将自动发起转弯设为开启？更改将在当前转向灯和操作结束后生效。"
+
+#: openpilot/starpilot/ui/lane_change_feature.py
+msgid "Set cruise requirement for automatic lane changes to Off? Changes apply after the current signal and maneuver end."
+msgstr "将“自动变道需开启巡航”设为关闭？更改将在当前转向灯和操作结束后生效。"
+
+#: openpilot/starpilot/ui/lane_change_feature.py
+msgid "Set cruise requirement for automatic lane changes to On? Changes apply after the current signal and maneuver end."
+msgstr "将“自动变道需开启巡航”设为开启？更改将在当前转向灯和操作结束后生效。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/toggles.py
+msgid "Set speed is a maximum, not a target."
+msgstr "设定速度是上限，而不是目标速度。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/network_layout.py
+msgid "Set the access point name required by your cellular carrier. Leave blank for automatic configuration."
+msgstr "设置您的移动运营商所要求的接入点名称（APN）。留空则自动配置。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/network_layout.py
+msgid "Share the device's internet connection through a Wi-Fi hotspot."
+msgstr "通过 Wi-Fi 热点共享设备的互联网连接。"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid "Sharing your data with comma helps improve openpilot for everyone."
+msgstr "与 comma 分享您的数据，有助于为所有人改进 openpilot。"
+
+#: openpilot/starpilot/ui/vehicle_feature_rows.py
+msgid "Show StarPilot’s lane lines and lead car on the instrument cluster. Applies after restarting."
+msgstr "在仪表盘上显示 StarPilot 的车道线和前车。重启后生效。"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Show curve status"
+msgstr "显示弯道状态"
+
+#: openpilot/selfdrive/ui/layouts/arabesque/tools/files.py
+msgid "Show hidden"
+msgstr "显示隐藏项"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/developer.py
+msgid "Show touch locations and the UI frame rate."
+msgstr "显示触摸位置和界面帧率。"
+
+#: openpilot/starpilot/ui/ford_rear_fog_feature.py
+msgid "Shows fresh Ford rear-fog status only. Move or hide the widget per display in Galaxy."
+msgstr "仅显示最新的 Ford 后雾灯状态。可在 Galaxy 中针对每个屏幕移动或隐藏该组件。"
+
+#: openpilot/starpilot/ui/onroad_customization.py
+msgid "Shows that navigation is active while Turn-by-turn is set to Only when needed. Turn it off to show nothing between turns."
+msgstr "逐向导航设为“仅在需要时”时，提示导航正在进行。关闭后，两次转弯之间不显示任何内容。"
+
+#: openpilot/starpilot/ui/appearance_owner.py
+msgid "Shrinks to a small nav icon until a turn, maneuver or lane change is coming up"
+msgstr "缩小为导航小图标，直到即将转弯、执行导航操作或变道时再展开"
+
+#: openpilot/selfdrive/selfdrived/events.py
+msgid "Sleep Detected"
+msgstr "检测到瞌睡"
+
+#: openpilot/starpilot/ui/umbra/umbra_dialogs.py
+msgid "Slide left to confirm"
+msgstr "向左滑动以确认"
+
+#: openpilot/starpilot/ui/onroad_jetlink.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Small model"
+msgstr "小模型"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Soft warning"
+msgstr "轻柔警告"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+msgid "Software info"
+msgstr "软件信息"
+
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+#: openpilot/starpilot/ui/umbra/umbra_library.py
+msgid "Sort & filter"
+msgstr "排序与筛选"
+
+#: openpilot/selfdrive/ui/layouts/arabesque/tools/filesystem.py
+msgid "Source changed during copy."
+msgstr "复制过程中源项目已更改。"
+
+#: openpilot/starpilot/ui/slc_resume_action.py
+msgid "Speed Limit Controller is not running"
+msgstr "限速控制器未运行"
+
+#: openpilot/starpilot/ui/umbra/settings.py
+msgid "Speed control"
+msgstr "速度控制"
+
+#: openpilot/starpilot/ui/appearance_owner.py
+msgid "Speed display adjustment"
+msgstr "车速显示校正"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Speed limit controller"
+msgstr "限速控制器"
+
+#: openpilot/starpilot/ui/drive_mode_notice.py
+msgid "Sport Mode"
+msgstr "运动模式"
+
+#: openpilot/starpilot/ui/onroad_now_playing.py
+msgid "Spotify is on another device"
+msgstr "Spotify 正在其他设备上播放"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/toggles.py
+msgid "Standard is recommended."
+msgstr "推荐使用“标准”。"
+
+#: openpilot/selfdrive/ui/layouts/settings/toggles.py
+msgid "Standard is recommended. In aggressive mode, openpilot will follow lead cars closer and be more aggressive with the gas and brake. In relaxed mode openpilot will stay further away from lead cars. On supported cars, you can cycle through these personalities with your steering wheel distance button."
+msgstr "推荐使用“标准”。在“激进”模式下，openpilot 会更紧密地跟随前车，油门和刹车也更激进。在“从容”模式下，openpilot 会与前车保持更远的距离。在支持的车型上，您可以用方向盘上的车距按钮在这些驾驶风格之间切换。"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Standard personality"
+msgstr "标准风格"
+
+#: openpilot/starpilot/ui/umbra/umbra_pair_phone.py
+msgid "StarPilot app"
+msgstr "StarPilot App"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "StarPilot can detect 2 cars simultaneously. The second triangle will appear when a cut-in is detected."
+msgstr "StarPilot 可同时检测 2 辆车。检测到有车切入时，会出现第二个三角形。"
+
+#: openpilot/selfdrive/ui/mici/onroad/augmented_road_view.py
+msgid "StarPilot can't start"
+msgstr "StarPilot 无法启动"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "StarPilot cannot:"
+msgstr "StarPilot 无法："
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "StarPilot is an advanced driver assistance system."
+msgstr "StarPilot 是一套高级驾驶辅助系统。"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "StarPilot is controlled using your car's cruise control inputs."
+msgstr "StarPilot 通过车辆的巡航控制按键进行操作。"
+
+#: openpilot/starpilot/ui/tesla_set_speed_feature.py
+msgid "StarPilot keeps its own set speed and scrolls the Tesla's set speed to match, so the dashboard shows the same speed. The Tesla's can lag a second or two behind. The comma and the Tesla must use the same units. Experimental."
+msgstr "StarPilot 会保持自身的设定速度，并滚动调节 Tesla 的设定速度与之一致，使仪表盘显示相同的速度。Tesla 的显示可能会滞后一两秒。comma 和 Tesla 必须使用相同的单位。实验性功能。"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "StarPilot monitors your awareness through the device's driver-facing camera."
+msgstr "StarPilot 通过设备的驾驶员摄像头监测您的注意力。"
+
+#: openpilot/selfdrive/ui/mici/onroad/augmented_road_view.py
+msgid "StarPilot starting"
+msgstr "StarPilot 正在启动"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "StarPilot uses the road-facing camera to plan the best path to drive."
+msgstr "StarPilot 使用道路摄像头规划最佳行驶路径。"
+
+#: openpilot/starpilot/ui/feature_settings_owner.py
+msgid "Start SET at the SLC limit plus offset. RES restores your previous SET"
+msgstr "以 SLC 限速加偏移作为 SET 起点。RES 会恢复之前的 SET"
+
+#: openpilot/starpilot/ui/feature_settings_owner.py
+msgid "Start SET at the speed limit plus offset on a new Redneck Cruise SET"
+msgstr "Redneck 巡航新设定 SET 时，以限速加偏移作为 SET 起点"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Start acceleration"
+msgstr "起步加速度"
+
+#: openpilot/system/ui/tici_setup.py
+msgid "Start over"
+msgstr "重新开始"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Start speed"
+msgstr "起步速度"
+
+#: openpilot/selfdrive/ui/layouts/arabesque/tools/browser_session.py
+msgid "Starting Firefox..."
+msgstr "正在启动 Firefox…"
+
+#: openpilot/starpilot/ui/umbra/menu_update.py
+msgid "Starting update"
+msgstr "正在启动更新"
+
+#: openpilot/starpilot/ui/umbra/umbra_connection_details.py
+msgid "Status"
+msgstr "状态"
+
+#: openpilot/starpilot/ui/umbra/settings.py
+msgid "Steering"
+msgstr "转向"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Steering & torque"
+msgstr "转向与扭矩"
+
+#: openpilot/starpilot/ui/gain_feature.py
+msgid "Steering response (Kp)"
+msgstr "转向响应（Kp）"
+
+#: openpilot/starpilot/ui/power_owner.py
+msgid "Stock uses the standard shutdown policy. Custom limits use the maximum parked time and voltage cutoff below; other protections can shut down earlier."
+msgstr "“原厂”使用标准关机策略。“自定义限制”使用下方的最长驻车时间和电压截止值；其他保护机制可能会更早关机。"
+
+#: openpilot/starpilot/ui/power_owner.py
+msgid "Stock uses the standard shutdown policy. Custom limits use the maximum parked time and voltage cutoff below; other protections can shut down earlier. Invalid saved policy; choose Stock to repair"
+msgstr "“原厂”使用标准关机策略。“自定义限制”使用下方的最长驻车时间和电压截止值；其他保护机制可能会更早关机。已保存的策略无效；选择“原厂”以修复"
+
+#: openpilot/starpilot/ui/power_owner.py
+msgid "Stock uses the standard shutdown policy. Custom limits use the maximum parked time and voltage cutoff below; other protections can shut down earlier. Saved policy cannot be read"
+msgstr "“原厂”使用标准关机策略。“自定义限制”使用下方的最长驻车时间和电压截止值；其他保护机制可能会更早关机。无法读取已保存的策略"
+
+#: openpilot/starpilot/ui/power_owner.py
+msgid "Stock uses the standard shutdown policy. Custom limits use the maximum parked time and voltage cutoff below; other protections can shut down earlier. Stock limits apply until a custom policy is saved"
+msgstr "“原厂”使用标准关机策略。“自定义限制”使用下方的最长驻车时间和电压截止值；其他保护机制可能会更早关机。保存自定义策略前沿用原厂限制"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Stop acceleration"
+msgstr "停车加速度"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Stop distance adjustment"
+msgstr "停车距离调整"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Stop speed"
+msgstr "停车速度"
+
+#: openpilot/starpilot/ui/vehicle_feature_rows.py
+msgid "Stop-and-Go Hack"
+msgstr "跟停破解"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Stopping rate"
+msgstr "停车速率"
+
+#: openpilot/starpilot/ui/onroad_uniden.py
+msgid "Strong signal"
+msgstr "强信号"
+
+#: openpilot/starpilot/ui/umbra/menu_update.py
+msgid "Swipe down to return"
+msgstr "向下滑动返回"
+
+#: openpilot/starpilot/ui/tesla_screen_feature.py
+msgid "Switch to Offroad after 3 seconds in Park with driving controls disengaged. Shift to Reverse or Drive to return to Auto."
+msgstr "在 P 挡停留 3 秒且驾驶控制未启用时，切换到停车状态。换入 R 挡或 D 挡即可恢复为“自动”。"
+
+#: openpilot/selfdrive/ui/layouts/arabesque/tools/filesystem.py
+msgid "Symbolic link → {}"
+msgstr "符号链接 → {}"
+
+#: openpilot/system/ui/tici_reset.py
+msgid "System Reset"
+msgstr "系统重置"
+
+#: openpilot/system/ui/tici_reset.py
+msgid "System reset triggered. Press confirm to erase all content and settings. Press cancel to resume boot."
+msgstr "已触发系统重置。按“确认”以清除所有内容和设置。按“取消”以继续启动。"
+
+#: openpilot/starpilot/ui/spacepilot/render.py
+msgid "TAP OR + / – TO BOOST"
+msgstr "点按或按 + / – 推进"
+
+#: openpilot/starpilot/ui/spacepilot/render.py
+msgid "TOUCH OR PAIRED CONTROLLER"
+msgstr "触屏或已配对的控制器"
+
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Take Comma Selfie"
+msgstr "拍摄 comma 自拍"
+
+#: openpilot/starpilot/ui/umbra/umbra_vehicle_tools.py
+msgid "Takes effect"
+msgstr "生效时间"
+
+#: openpilot/starpilot/ui/umbra/umbra_pair_phone.py
+msgid "Tap Pair in the StarPilot app."
+msgstr "在 StarPilot App 中点按“配对”。"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "Tap the alert to continue"
+msgstr "点按警报以继续"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "Tap the brake pedal to continue"
+msgstr "点按刹车踏板以继续"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "Tap the driver to continue"
+msgstr "点按驾驶员以继续"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "Tap the driving path to continue"
+msgstr "点按行驶路径以继续"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "Tap the lead car indicator"
+msgstr "点按前车指示标志"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "Tap the max speed to continue"
+msgstr "点按最高速度以继续"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "Tap the steering wheel to continue"
+msgstr "点按方向盘以继续"
+
+#: openpilot/starpilot/ui/onroad_now_playing.py
+msgid "Tap to move the music to {}"
+msgstr "点按将音乐转到 {} 播放"
+
+#: openpilot/starpilot/ui/umbra/umbra_bluetooth.py
+msgid "Tap to pair"
+msgstr "点按配对"
+
+#: openpilot/starpilot/ui/onroad_now_playing.py
+msgid "Tap to play on {}"
+msgstr "点按以播放到 {}"
+
+#: openpilot/starpilot/ui/spacepilot/render.py
+msgid "Tap to retry"
+msgstr "点按重试"
+
+#: openpilot/starpilot/ui/speed_limit_widget.py
+msgid "Tap to review"
+msgstr "点按查看"
+
+#: openpilot/starpilot/ui/spacepilot/render.py
+msgid "Tap to start"
+msgstr "点按开始"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "Tap “SET” in the image to continue"
+msgstr "点按图中的“SET”以继续"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Terms & conditions"
+msgstr "条款与条件"
+
+#: openpilot/starpilot/ui/tesla_set_speed_feature.py
+msgid "Tesla CAN add-on cable"
+msgstr "Tesla CAN 附加线束"
+
+#: openpilot/starpilot/ui/tesla_coop_feature.py
+msgid "Tesla Co-op Steering"
+msgstr "Tesla 协同转向"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Tesla can add-on cable"
+msgstr "Tesla CAN 附加线束"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Tesla co-op steering"
+msgstr "Tesla 协同转向"
+
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Tesla screen / Three-finger tap: set speed"
+msgstr "Tesla 屏幕 / 三指点击：设定速度"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Tesla screen / three-finger tap"
+msgstr "Tesla 屏幕 / 三指点击"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+#: openpilot/starpilot/ui/umbra/umbra_wifi.py
+msgid "Tethering password"
+msgstr "网络共享密码"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "The Driving Path"
+msgstr "行驶路径"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "The Lead Car Indicator"
+msgstr "前车指示标志"
+
+#: openpilot/starpilot/ui/onroad_customization.py
+msgid "The default position stays on the left for either driving side."
+msgstr "无论靠哪侧驾驶，默认位置都在左侧。"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "The lead car indicator is displayed as a triangle under the lead car."
+msgstr "前车指示标志显示为前车下方的三角形。"
+
+#: openpilot/starpilot/ui/onroad_customization.py
+msgid "The next maneuver on the comma screen. StarPort has its own layout."
+msgstr "在 comma 屏幕上显示下一步操作。StarPort 有独立的布局。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/toggles.py
+msgid "The path colors show acceleration and braking."
+msgstr "路径颜色表示加速和制动。"
+
+#: openpilot/selfdrive/ui/layouts/arabesque/tools/browser_session.py
+msgid "The pre-update Firefox profile snapshot is missing"
+msgstr "缺少更新前的 Firefox 配置文件快照"
+
+#: openpilot/starpilot/ui/gm_tune_feature.py
+msgid "The saved tune belongs to a different vehicle. Vehicle Default is used until you choose an applicable tune. Updates within half a second."
+msgstr "已保存的调校属于其他车辆。在选择适用的调校前，将使用车辆默认值。半秒内更新。"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "The sequence of turn signal and wheel nudge will prompt StarPilot to change lanes."
+msgstr "先打转向灯、再轻推方向盘，即可让 StarPilot 开始变道。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/toggles.py
+msgid "These are alpha features. Expect mistakes."
+msgstr "这些是 Alpha 功能，可能会出错。"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "These are usually located on the steering wheel or on a control lever near the steering column."
+msgstr "这些按键通常位于方向盘上，或转向柱附近的控制拨杆上。"
+
+#: openpilot/starpilot/ui/feature_settings_owner.py
+msgid "Third source"
+msgstr "第三来源"
+
+#: openpilot/starpilot/ui/feature_settings_owner.py
+msgid "This Crosstrek uses factory EyeSight cruise. Subaru Alpha Longitudinal is disabled in this build. End to End, Enhanced Stops and Curve Speed Controller require StarPilot control of acceleration and braking."
+msgstr "这辆 Crosstrek 使用原厂 EyeSight 巡航。此版本已停用 Subaru Alpha 纵向控制。端到端、增强停车和弯道速度控制器需要由 StarPilot 控制加速和制动。"
+
+#: openpilot/starpilot/ui/wheel_feature.py
+msgid "This button still controls factory cruise. Choose another button to adopt a speed limit."
+msgstr "此按键仍控制原厂巡航。请选择其他按键来采用限速。"
+
+#: openpilot/selfdrive/ui/layouts/arabesque/tools/filesystem.py
+msgid "This folder changed. Refresh and try again."
+msgstr "此文件夹已更改，请刷新后重试。"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "This guide can be replayed at any time from the device settings."
+msgstr "您可以随时在设备设置中重新查看本指南。"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "This is only a maximum, not a set speed. StarPilot may drive slower for curves, the road scene, red lights, and stop signs."
+msgstr "这只是速度上限，而非固定车速。遇到弯道、路况变化、红灯和停车标志时，StarPilot 可能会以更低的速度行驶。"
+
+#: openpilot/selfdrive/ui/layouts/arabesque/tools/filesystem.py
+msgid "This item changed. Refresh and try again."
+msgstr "此项目已更改，请刷新后重试。"
+
+#: openpilot/selfdrive/ui/layouts/arabesque/tools/filesystem.py
+msgid "This location is read-only in Files."
+msgstr "此位置在“文件”中为只读。"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "This means StarPilot is designed to work with you, not without you."
+msgstr "这意味着 StarPilot 需要与您协同工作，而不能脱离您独立驾驶。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/developer.py
+msgid "This requests openpilot longitudinal control after a verified vehicle takeover at startup."
+msgstr "此选项会在启动时完成车辆接管验证后，请求 openpilot 纵向控制。"
+
+#: openpilot/starpilot/ui/spacepilot/render.py
+msgid "Thread the gates. Chase the stars."
+msgstr "穿越关卡，追逐星辰。"
+
+#: openpilot/starpilot/ui/onroad_uniden.py
+msgid "Timed mute"
+msgstr "定时静音"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid "To take over steering, hold the wheel and steer yourself."
+msgstr "如需接管转向，请握住方向盘自行转向。"
+
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "To the next 5 km/h"
+msgstr "调至下一个 5 km/h 的整倍数"
+
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "To the next 5 mph"
+msgstr "调至下一个 5 mph 的整倍数"
+
+#: openpilot/starpilot/ui/controller_feature.py
+msgid "Torque Controller"
+msgstr "扭矩控制器"
+
+#: openpilot/starpilot/ui/onroad_customization.py
+msgid "Torque command or lateral-acceleration demand. Full width reflects the configured display scale."
+msgstr "扭矩指令或横向加速度需求。满格对应所设置的显示比例。"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Traffic personality"
+msgstr "拥堵风格"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Traffic profile"
+msgstr "拥堵配置"
+
+#: openpilot/starpilot/ui/models_state.py
+msgid "Try another filter"
+msgstr "请尝试其他筛选条件"
+
+#: openpilot/starpilot/ui/umbra/umbra_connection_details.py
+msgid "Try prime for 30 days"
+msgstr "试用 prime 30 天"
+
+#: openpilot/selfdrive/ui/mici/layouts/offroad_alerts.py
+msgid "Turn ignition off, then tap to acknowledge. Have the cause checked before re-engaging."
+msgstr "请熄火后点按以确认。重新启用前，请先检查原因。"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Turn off comma screen"
+msgstr "关闭 comma 屏幕"
+
+#: openpilot/starpilot/ui/ford_bluepilot_feature.py
+msgid "Turn on Custom Tuning Profile first"
+msgstr "请先开启“自定义调校配置”"
+
+#: openpilot/starpilot/ui/appearance_owner.py
+msgid "Turn on Turn-by-turn first"
+msgstr "请先开启逐向导航"
+
+#: openpilot/starpilot/ui/appearance_owner.py
+msgid "Turn on Turn-by-turn only when needed first"
+msgstr "请先开启“仅在需要时显示逐向导航”"
+
+#: openpilot/starpilot/ui/vehicle_feature_rows.py
+msgid "Turn this on to use your car's factory adaptive cruise instead of StarPilot's"
+msgstr "开启后将使用车辆的原厂自适应巡航，而非 StarPilot 的自适应巡航"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/developer.py
+msgid "Turn-by-turn navigation with a route map. Set a destination from comma connect."
+msgstr "带路线地图的逐向导航。可在 comma connect 中设置目的地。"
+
+#: openpilot/starpilot/ui/appearance_owner.py
+msgid "Turn-by-turn only when needed"
+msgstr "仅在需要时显示逐向导航"
+
+#: openpilot/starpilot/ui/appearance_owner.py
+msgid "Turn-by-turn pop-out"
+msgstr "逐向导航弹出内容"
+
+#: openpilot/starpilot/ui/onroad_lane_alerts.py
+msgid "Turning Left"
+msgstr "正在左转"
+
+#: openpilot/starpilot/ui/onroad_lane_alerts.py
+msgid "Turning Right"
+msgstr "正在右转"
+
+#: openpilot/starpilot/ui/umbra/umbra_vehicle_tools.py
+msgid "UI debug mode"
+msgstr "界面调试模式"
+
+#: openpilot/selfdrive/ui/layouts/settings/software.py
+msgid "UPDATE ANYWAY"
+msgstr "仍然更新"
+
+#: openpilot/selfdrive/ui/mici/layouts/offroad_alerts.py
+msgid "Unable to acknowledge"
+msgstr "无法确认"
+
+#: openpilot/system/ui/tici_reset.py
+msgid "Unable to mount data partition. Partition may be corrupted. Press confirm to erase and reset your device."
+msgstr "无法挂载数据分区。分区可能已损坏。按“确认”以清除数据并重置您的设备。"
+
+#: openpilot/selfdrive/selfdrived/events.py
+msgid "Unavailable Until Restart"
+msgstr "重启前不可用"
+
+#: openpilot/starpilot/ui/runtime_app.py
+msgid "Unavailable: Comma Connect"
+msgstr "不可用：comma Connect"
+
+#: openpilot/starpilot/ui/runtime_app.py
+msgid "Unavailable: End to End owner"
+msgstr "不可用：端到端控制"
+
+#: openpilot/starpilot/ui/runtime_app.py
+msgid "Unavailable: model action; turn the vehicle off and try again"
+msgstr "不可用：模型操作；请关闭车辆后重试"
+
+#: openpilot/starpilot/ui/runtime_app.py
+msgid "Unavailable: model list changed; try again"
+msgstr "不可用：模型列表已更改，请重试"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Uninstall openpilot"
+msgstr "卸载 openpilot"
+
+#: openpilot/starpilot/ui/feature_settings_owner.py
+msgid "Unlocks assistance for a signaled turn once speed reaches 2 mph or less. Existing steering limits still apply. Never at standstill. Applies next drive."
+msgstr "车速降至 2 mph 或以下时，为已打转向灯的转弯解锁辅助。现有转向限制仍然适用。静止时不会启用。下次行驶生效。"
+
+#: openpilot/selfdrive/ui/layouts/arabesque/tools/browser.py
+#: openpilot/selfdrive/ui/layouts/arabesque/tools/files.py
+#: openpilot/selfdrive/ui/layouts/arabesque/tools/terminal.py
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Up"
+msgstr "上"
+
+#: openpilot/starpilot/ui/umbra/menu_update.py
+msgid "Up to date"
+msgstr "已是最新"
+
+#: openpilot/selfdrive/ui/layouts/arabesque/tools/browser.py
+msgid "Update Firefox"
+msgstr "更新 Firefox"
+
+#: openpilot/system/ui/tici_updater.py
+msgid "Update Required"
+msgstr "需要更新"
+
+#: openpilot/starpilot/ui/umbra/menu_update.py
+msgid "Update accepted"
+msgstr "已接受更新"
+
+#: openpilot/selfdrive/ui/mici/layouts/offroad_alerts.py
+msgid ""
+"Update available\n"
+"Click to update"
+msgstr ""
+"有可用更新\n"
+"点按以更新"
+
+#: openpilot/selfdrive/ui/mici/layouts/offroad_alerts.py
+msgid ""
+"Update available\n"
+"StarPilot {}, {}\n"
+"Click to update"
+msgstr ""
+"有可用更新\n"
+"StarPilot {}，{}\n"
+"点按以更新"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+msgid "Update selected branch"
+msgstr "更新所选分支"
+
+#: openpilot/starpilot/ui/umbra/menu_update.py
+msgid "Update stopped"
+msgstr "更新已停止"
+
+#: openpilot/starpilot/ui/umbra/menu_update.py
+msgid "Update unavailable"
+msgstr "无法更新"
+
+#: openpilot/starpilot/ui/umbra/menu_update.py
+msgid "Updating system"
+msgstr "正在更新系统"
+
+#: openpilot/starpilot/ui/umbra/menu_update.py
+msgid "Updating system…"
+msgstr "正在更新系统…"
+
+#: openpilot/starpilot/ui/umbra/umbra_connection_details.py
+msgid "Upgrade to prime"
+msgstr "升级到 prime"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/toggles.py
+msgid "Upload cabin camera data to help improve driver monitoring."
+msgstr "上传车内摄像头数据，帮助改进驾驶员监控。"
+
+#: openpilot/starpilot/ui/pip_owner.py
+msgid "Use Adj Spot Camera"
+msgstr "使用盲区摄像头"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/developer.py
+msgid "Use Android Debug Bridge (ADB) over USB or the network."
+msgstr "通过 USB 或网络使用 Android 调试桥（ADB）。"
+
+#: openpilot/starpilot/ui/sounds_owner.py
+msgid "Use Auto AOL Engage / Disengage"
+msgstr "“AOL 启用 / 脱离”使用自动音量"
+
+#: openpilot/starpilot/ui/sounds_owner.py
+msgid "Use Auto Cruise Engage / Disengage"
+msgstr "“巡航启用 / 脱离”使用自动音量"
+
+#: openpilot/starpilot/ui/sounds_owner.py
+msgid "Use Auto Distracted Driver"
+msgstr "“驾驶员分心”使用自动音量"
+
+#: openpilot/starpilot/ui/sounds_owner.py
+msgid "Use Auto Engagement Refused"
+msgstr "“拒绝启用”使用自动音量"
+
+#: openpilot/starpilot/ui/sounds_owner.py
+msgid "Use Auto General Prompt"
+msgstr "“一般提示”使用自动音量"
+
+#: openpilot/starpilot/ui/sounds_owner.py
+msgid "Use Auto Immediate Warning"
+msgstr "“紧急警告”使用自动音量"
+
+#: openpilot/starpilot/ui/sounds_owner.py
+msgid "Use Auto Soft Warning"
+msgstr "“轻柔警告”使用自动音量"
+
+#: openpilot/starpilot/ui/vehicle_feature_rows.py
+msgid "Use Factory ACC"
+msgstr "使用原厂 ACC"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/developer.py
+msgid "Use StarPilot speed control instead of stock adaptive cruise control."
+msgstr "使用 StarPilot 速度控制代替原厂自适应巡航控制。"
+
+#: openpilot/selfdrive/ui/layouts/arabesque/tools/filesystem.py
+msgid "Use a name of 1–255 bytes without a slash."
+msgstr "请使用 1–255 字节且不含斜杠的名称。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/developer.py
+msgid "Use alpha openpilot longitudinal control instead of stock ACC. This may disable Automatic Emergency Braking (AEB)."
+msgstr "使用 Alpha 版 openpilot 纵向控制代替原厂 ACC。这可能会禁用自动紧急制动（AEB）。"
+
+#: openpilot/system/ui/tici_setup.py
+msgid "Use caution when installing third-party software."
+msgstr "安装第三方软件时请谨慎。"
+
+#: openpilot/starpilot/ui/long_profile_feature.py
+msgid "Use global preset"
+msgstr "使用全局预设"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Use metric units"
+msgstr "使用公制单位"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Use pinion yaw sensor"
+msgstr "使用小齿轮横摆传感器"
+
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Use small model"
+msgstr "使用小模型"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Use starpilot longitudinal planner"
+msgstr "使用 StarPilot 纵向规划器"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Use starpilot widgets"
+msgstr "使用 StarPilot 组件"
+
+#: openpilot/starpilot/ui/vehicle_feature_rows.py
+msgid "Use the factory distance button to select your StarPilot driving personality. Applies after the next startup."
+msgstr "使用原厂车距按键选择 StarPilot 驾驶风格。下次启动后生效。"
+
+#: openpilot/selfdrive/ui/layouts/settings/toggles.py
+msgid "Use the openpilot system for adaptive cruise control and lane keep driver assistance. Your attention is required at all times to use this feature."
+msgstr "使用 openpilot 系统进行自适应巡航控制和车道保持驾驶辅助。使用此功能时，您必须始终保持注意力集中。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/toggles.py
+msgid "Use the steering wheel distance button on supported cars."
+msgstr "在受支持的车辆上，可使用方向盘上的车距按键切换。"
+
+#: openpilot/starpilot/ui/unified_speed_presentation.py
+msgid "Using speed limit"
+msgstr "使用限速"
+
+#: openpilot/starpilot/ui/gm_tune_feature.py
+msgid "Vehicle Default preserves the vehicle's normal tune. ACC Tune softens low-speed acceleration and adjusts the braking handoff. Updates within half a second."
+msgstr "车辆默认值保留车辆的常规调校。ACC 调校会使低速加速更柔和，并调整制动交接。半秒内更新。"
+
+#: openpilot/starpilot/ui/umbra/umbra_vehicle_tools.py
+msgid "Vehicle makes"
+msgstr "车辆品牌"
+
+#: openpilot/starpilot/ui/torque_feature.py
+msgid "Vehicle tune, controller or effect definition changed. Reset this manual tune before editing."
+msgstr "车辆调校、控制器或效果定义已更改。编辑前请先重置此手动调校。"
+
+#: openpilot/starpilot/ui/feature_settings_compact.py
+msgid "Vehicle-specific controls"
+msgstr "车辆专属控制"
+
+#: openpilot/starpilot/ui/delay_feature.py
+msgid "Vehicle/controller changed; saved delay is paused. Reset uses automatic delay."
+msgstr "车辆或控制器已更改；已保存的延迟已暂停。重置将使用自动延迟。"
+
+#: openpilot/starpilot/ui/umbra/menu_update.py
+msgid "Verifying build"
+msgstr "正在校验版本"
+
+#: openpilot/starpilot/ui/umbra/menu_update.py
+msgid "Verifying build…"
+msgstr "正在校验版本…"
+
+#: openpilot/selfdrive/ui/layouts/arabesque/tools/browser_session.py
+msgid "Verifying the Firefox update..."
+msgstr "正在验证 Firefox 更新…"
+
+#: openpilot/system/ui/tici_setup.py
+msgid "WARNING: Custom Software"
+msgstr "警告：自定义软件"
+
+#: openpilot/system/ui/tici_setup.py
+msgid "WARNING: Low Voltage"
+msgstr "警告：电压过低"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/developer.py
+msgid "WARNING: alpha longitudinal control may disable Automatic Emergency Braking (AEB)"
+msgstr "警告：Alpha 纵向控制可能会禁用自动紧急制动（AEB）"
+
+#: openpilot/starpilot/ui/spacepilot/render.py
+msgid "Waiting for driving services to stop"
+msgstr "正在等待驾驶服务停止"
+
+#: openpilot/starpilot/ui/onroad_uniden.py
+msgid "Waiting for fresh alerts"
+msgstr "正在等待新的警报"
+
+#: openpilot/system/ui/tici_setup.py
+msgid "Waiting for internet"
+msgstr "正在等待网络连接"
+
+#: openpilot/starpilot/ui/sentry_owner.py
+msgid "Waiting for monitor: The monitor has not responded recently."
+msgstr "正在等待动作监测：动作监测近期没有响应。"
+
+#: openpilot/starpilot/ui/umbra/menu_update.py
+msgid "Waiting for restart"
+msgstr "等待重启"
+
+#: openpilot/selfdrive/ui/mici/onroad/navigation.py
+msgid "Waiting for route"
+msgstr "等待路线"
+
+#: openpilot/starpilot/ui/feature_settings_compact.py
+msgid "Waiting for vehicle data · More settings appear when StarPilot recognizes a supported vehicle."
+msgstr "正在等待车辆数据 · StarPilot 识别到受支持的车辆后将显示更多设置。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/toggles.py
+msgid "Warn when you drift across a detected lane line."
+msgstr "当您偏离并越过检测到的车道线时发出警告。"
+
+#: openpilot/starpilot/ui/vasm_owner.py
+msgid "Warning delay"
+msgstr "警告延迟"
+
+#: openpilot/selfdrive/ui/layouts/settings/developer.py
+msgid "Warning: This grants SSH access to all public keys in your GitHub settings. Never enter a GitHub username other than your own. A comma employee will NEVER ask you to add their GitHub username."
+msgstr "警告：这会向您 GitHub 设置中的所有公钥授予 SSH 访问权限。切勿输入您本人以外的 GitHub 用户名。comma 员工绝不会要求您添加他们的 GitHub 用户名。"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "Welcome to StarPilot"
+msgstr "欢迎使用 StarPilot"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "What is StarPilot?"
+msgstr "StarPilot 是什么？"
+
+#: openpilot/starpilot/ui/appearance_owner.py
+msgid "What opens from the nav icon when a turn is coming up"
+msgstr "即将转弯时从导航图标弹出的内容"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/firehose.py
+msgid "What's a good USB-C adapter?"
+msgstr "用什么 USB-C 充电器比较好？"
+
+#: openpilot/starpilot/ui/umbra/settings.py
+msgid "Wheel & vehicle"
+msgstr "方向盘与车辆"
+
+#: openpilot/starpilot/ui/umbra/menu_deck.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "Wheel controls"
+msgstr "方向盘按键"
+
+#: openpilot/starpilot/ui/wheel_feature.py
+msgid "When AOL is enabled, this button can still toggle it by default. Using only the other button requires assigning Toggle AOL to it and restarting."
+msgstr "启用 AOL 后，此按键默认仍可切换 AOL。若只想使用另一个按键，需要为其分配“切换 AOL”并重启。"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "When StarPilot controls speed, it can slow the car as alerts escalate."
+msgstr "当 StarPilot 控制车速时，它可能会随着警报升级而降低车速。"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid "When available, signal and nudge the wheel to initiate. Availability depends on your vehicle and settings."
+msgstr "可用时，打开转向灯并轻推方向盘即可开始变道。是否可用取决于您的车辆和设置。"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "When it's safe, gently nudge the steering wheel towards your desired lane."
+msgstr "确认安全后，朝目标车道方向轻推方向盘。"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "When you are ready to engage StarPilot at a comfortable speed, engage the cruise control system and press “SET” to begin."
+msgstr "准备好在舒适的车速下启用 StarPilot 时，请开启巡航控制系统并按下“SET”开始。"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "While StarPilot is engaged, you may keep your hands on the wheel to override steering controls."
+msgstr "StarPilot 启用期间，您可以手扶方向盘，随时超控转向。"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid "While engaged, you can override the accelerator and steering at any time."
+msgstr "启用期间，您可以随时通过油门和转向进行超控。"
+
+#: openpilot/starpilot/ui/umbra/settings.py
+msgid "Wi-Fi & cellular"
+msgstr "Wi-Fi 与蜂窝网络"
+
+#: openpilot/starpilot/ui/traffic_feature.py
+msgid "With Custom Driving Profiles On, blends toward saved Aggressive values; otherwise defaults apply"
+msgstr "“自定义驾驶配置”开启时，逐渐向已存的“激进”值过渡；否则使用默认值"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid "With End to End and a supported setup, it may slow for curves, stop signs, and red lights."
+msgstr "在端到端模式及受支持的配置下，它可能会为弯道、停车标志和红灯减速。"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "With StarPilot engaged, turn on your signal and check your surroundings."
+msgstr "在 StarPilot 启用时，打开转向灯并观察周围情况。"
+
+#: openpilot/selfdrive/ui/layouts/arabesque/tools/browser_x11.py
+msgid "X keyboard character map is full; reopen Firefox"
+msgstr "X 键盘字符映射表已满；请重新打开 Firefox"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/firehose.py
+msgid "Yes, only upstream openpilot (and particular forks) are able to be used for training."
+msgstr "有影响，只有上游 openpilot（以及特定分支）的数据才能用于训练。"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid "You must accept the Terms & Conditions to use openpilot."
+msgstr "您必须接受条款与条件才能使用 openpilot。"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "You must pay attention at all times."
+msgstr "您必须始终保持专注。"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "You must stay alert and be ready to retake control of the vehicle at all times."
+msgstr "您必须保持警觉，随时准备重新接管车辆。"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "Your attention is required at all times to drive with StarPilot."
+msgstr "使用 StarPilot 驾驶时，您必须始终保持专注。"
+
+#: openpilot/selfdrive/ui/layouts/arabesque/tools/browser.py
+msgid "Your current browser data will be saved separately."
+msgstr "您当前的浏览器数据将另行保存。"
+
+#: openpilot/selfdrive/ui/layouts/training_guide.py
+msgid "Your preference can be changed at any time in Settings. Would you like to share your data?"
+msgstr "您可以随时在设置中更改此偏好。是否愿意分享您的数据？"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/prime.py
+msgid "account"
+msgstr "账号"
+
+#: openpilot/starpilot/ui/models_compact.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "active big"
+msgstr "当前大模型"
+
+#: openpilot/starpilot/ui/models_state.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "active models"
+msgstr "当前模型"
+
+#: openpilot/starpilot/ui/models_compact.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "active small"
+msgstr "当前小模型"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "actuator delay"
+msgstr "执行器延迟"
+
+#: openpilot/starpilot/ui/feature_settings_compact.py
+msgid "actuator delay — automatic"
+msgstr "执行器延迟 — 自动"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "add extra boost"
+msgstr "额外助推"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/esim_ui.py
+msgid "add profile"
+msgstr "添加配置文件"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "adopt higher limits early"
+msgstr "提前采用更高限速"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "adopt lower limits early"
+msgstr "提前采用更低限速"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "after an accelerator override"
+msgstr "踩加速踏板干预后"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "aggressive personality"
+msgstr "激进风格"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid "allow data uploading"
+msgstr "允许上传数据"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "allow lane changes"
+msgstr "允许变道"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/developer.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "alpha longitudinal"
+msgstr "Alpha 纵向控制"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "always on lateral"
+msgstr "全时横向控制"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/toggles.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "always-on driver monitor"
+msgstr "始终启用驾驶员监控"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "aol engage / disengage"
+msgstr "AOL 启用 / 脱离"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/network_layout.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "apn settings"
+msgstr "APN 设置"
+
+#: openpilot/selfdrive/ui/lib/prime_state.py
+msgid "apple account"
+msgstr "Apple 账号"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "approaching lead buffer"
+msgstr "接近前车缓冲"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "automatic conditions"
+msgstr "自动切换条件"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "automatic lane-change delay"
+msgstr "自动变道延时"
+
+#: openpilot/starpilot/ui/lane_change_feature.py
+msgid "automatic turn initiation"
+msgstr "自动发起转弯"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/software.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+#: openpilot/starpilot/ui/umbra/menu_update.py
+msgid "automatic updates"
+msgstr "自动更新"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "blindspot alert while lateral is off"
+msgstr "横向控制关闭时的盲区警报"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "bluepilot controller options"
+msgstr "BluePilot 控制器选项"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "brake pause below"
+msgstr "刹车暂停阈值"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "c4 red blind-spot border"
+msgstr "C4 红色盲区边框"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "c4 turn signal animation"
+msgstr "C4 转向灯动画"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid "cabin camera data"
+msgstr "车内摄像头数据"
+
+#: openpilot/selfdrive/ui/mici/onroad/augmented_road_view.py
+msgid "camera switching"
+msgstr "正在切换摄像头"
+
+#: openpilot/system/ui/mici_setup.py
+msgid ""
+"caution: installing\n"
+"3rd party software"
+msgstr ""
+"注意：正在安装\n"
+"第三方软件"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/network_layout.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "cellular metered"
+msgstr "蜂窝计量"
+
+#: openpilot/selfdrive/ui/mici/onroad/augmented_road_view.py
+msgid "check alerts"
+msgstr "请查看警报"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/software.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "check for updates"
+msgstr "检查更新"
+
+#: openpilot/system/ui/mici_setup.py
+msgid "choose software"
+msgstr "选择软件"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/prime.py
+msgid ""
+"claim\n"
+"prime trial"
+msgstr ""
+"领取\n"
+"prime 试用"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+msgid "claim prime trial"
+msgstr "领取 prime 试用"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "close lane-change gap"
+msgstr "缩小变道间距"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "coast downhills"
+msgstr "下坡滑行"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "comma can set speed on tesla dashboard"
+msgstr "comma 可设置 Tesla 仪表盘速度"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "compiled artifact"
+msgstr "编译产物"
+
+#: openpilot/starpilot/ui/appearance_compact.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "confirm limits"
+msgstr "确认限速"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/prime.py
+msgid "connect lets you review recent driving footage and bookmark events."
+msgstr "借助 connect，您可以回看近期的行车录像并为事件添加书签。"
+
+#: openpilot/system/ui/mici_setup.py
+msgid ""
+"connect to\n"
+"continue"
+msgstr ""
+"连接网络\n"
+"以继续"
+
+#: openpilot/system/ui/mici_setup.py
+msgid ""
+"connect to\n"
+"internet"
+msgstr ""
+"连接到\n"
+"互联网"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/__init__.py
+msgid "connecting..."
+msgstr "连接中…"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "cruise engage / disengage"
+msgstr "巡航启用 / 脱离"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "curve speed controller"
+msgstr "弯道速度控制器"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "curves with lead"
+msgstr "有前车的弯道"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "custom display settings"
+msgstr "自定义显示设置"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "custom following and jerk"
+msgstr "自定义跟车与急动度"
+
+#: openpilot/system/ui/mici_setup.py
+msgid "custom software URL..."
+msgstr "自定义软件 URL…"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid ""
+"decline &\n"
+"uninstall"
+msgstr ""
+"拒绝并\n"
+"卸载"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "developer parameters"
+msgstr "开发者参数"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+msgid "device ID"
+msgstr "设备 ID"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/developer.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "disable cellular"
+msgstr "禁用蜂窝网络"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "disengage aol on brake"
+msgstr "刹车时脱离 AOL"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/toggles.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "disengage on accelerator"
+msgstr "踩下加速踏板时脱离"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "distracted driver"
+msgstr "驾驶员分心"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid "do you want to share video data for training?"
+msgstr "是否分享视频数据用于训练？"
+
+#: openpilot/system/ui/mici_updater.py
+msgid ""
+"download\n"
+"& install"
+msgstr ""
+"下载\n"
+"并安装"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+msgid ""
+"driver\n"
+"camera preview"
+msgstr ""
+"驾驶员\n"
+"摄像头预览"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "driver camera on reverse"
+msgstr "倒车时显示驾驶员摄像头"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "driver camera preview"
+msgstr "驾驶员摄像头预览"
+
+#: openpilot/selfdrive/ui/mici/onroad/augmented_road_view.py
+msgid "driver camera unavailable"
+msgstr "驾驶员摄像头不可用"
+
+#: openpilot/selfdrive/ui/mici/onroad/cabin_camera_dialog.py
+msgid "driver detected"
+msgstr "已检测到驾驶员"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid ""
+"driver monitoring\n"
+"check"
+msgstr ""
+"驾驶员监控\n"
+"检查"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "driving brightness"
+msgstr "驾驶亮度"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "driving interaction timeout"
+msgstr "驾驶操作超时"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "driving mode"
+msgstr "驾驶模式"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "driving modes"
+msgstr "驾驶模式"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "driving personalities"
+msgstr "驾驶风格"
+
+#: openpilot/starpilot/ui/umbra/umbra_wifi.py
+msgid "eSIM error"
+msgstr "eSIM 错误"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/developer.py
+msgid "enable ADB"
+msgstr "启用 ADB"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/developer.py
+msgid "enable SSH"
+msgstr "启用 SSH"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/developer.py
+msgid ""
+"enable alpha\n"
+"longitudinal"
+msgstr ""
+"启用 Alpha\n"
+"纵向控制"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "enable always on lateral"
+msgstr "启用 AOL"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "enable lane centering"
+msgstr "启用车道居中"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/toggles.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "enable openpilot"
+msgstr "启用 openpilot"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/network_layout.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "enable roaming"
+msgstr "启用漫游"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/network_layout.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "enable tethering"
+msgstr "启用网络共享"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/developer.py
+msgid "enabling alpha longitudinal"
+msgstr "启用 Alpha 纵向控制"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "end to end boost strength"
+msgstr "端到端助推强度"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "engagement refused"
+msgstr "拒绝启用"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "enhanced stops"
+msgstr "增强停车"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/network_layout.py
+msgid "enter APN..."
+msgstr "输入 APN…"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/developer.py
+msgid "enter GitHub username..."
+msgstr "输入 GitHub 用户名…"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/esim_ui.py
+msgid "enter a nickname..."
+msgstr "输入昵称…"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/network_layout.py
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/wifi_ui.py
+msgid "enter password..."
+msgstr "输入密码…"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/esim_ui.py
+msgid "esim error"
+msgstr "eSIM 错误"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "extra stopped-lead distance"
+msgstr "前车静止时的额外距离"
+
+#: openpilot/system/ui/mici_reset.py
+msgid "factory reset"
+msgstr "恢复出厂设置"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "faster takeoffs"
+msgstr "快速起步"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/prime.py
+msgid "finish setup"
+msgstr "完成设置"
+
+#: openpilot/system/ui/tici_setup.py
+msgid "for Custom Software"
+msgstr "用于自定义软件"
+
+#: openpilot/starpilot/ui/umbra/umbra_wifi.py
+msgid "for networks"
+msgstr "附近的网络"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "ford hands-free cluster display"
+msgstr "Ford 脱手仪表显示"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "general prompt"
+msgstr "一般提示"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "gentle curve slowdown"
+msgstr "弯道平缓减速"
+
+#: openpilot/selfdrive/ui/lib/prime_state.py
+msgid "github account"
+msgstr "GitHub 账号"
+
+#: openpilot/selfdrive/ui/lib/prime_state.py
+msgid "google account"
+msgstr "Google 账号"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "green light alert"
+msgstr "绿灯提醒"
+
+#: openpilot/starpilot/ui/appearance_owner.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "hide personality alerts"
+msgstr "隐藏风格提示"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "high speed factor"
+msgstr "高速系数"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "high speed straight factor"
+msgstr "高速直道系数"
+
+#: openpilot/starpilot/ui/appearance_compact.py
+msgid "higher only"
+msgstr "仅较高"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "higher-speed values"
+msgstr "较高速度的值"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/esim_ui.py
+#: openpilot/starpilot/ui/umbra/umbra_connection_details.py
+msgid "hold QR code to camera"
+msgstr "将二维码对准摄像头"
+
+#: openpilot/system/ui/mici_setup.py
+msgid ""
+"how to restore to a\n"
+"factory state later"
+msgstr ""
+"之后如何恢复到\n"
+"出厂状态"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "immediate warning"
+msgstr "紧急警告"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/initial_cruise_speed.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "initial max speed"
+msgstr "初始最高速度"
+
+#: openpilot/system/ui/mici_setup.py
+msgid "install openpilot"
+msgstr "安装 openpilot"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/esim_ui.py
+#: openpilot/starpilot/ui/umbra/umbra_connection_details.py
+msgid "installing profile"
+msgstr "正在安装配置文件"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/developer.py
+msgid ""
+"joystick debug\n"
+"mode"
+msgstr ""
+"摇杆调试\n"
+"模式"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "joystick debug mode"
+msgstr "摇杆调试模式"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "lane centering"
+msgstr "车道居中"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "lane centering strength"
+msgstr "车道居中强度"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "lane change factor"
+msgstr "变道系数"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "lane change speed"
+msgstr "变道速度"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "lane changes"
+msgstr "变道"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/toggles.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "lane departure warnings"
+msgstr "车道偏离警示"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "lane offset"
+msgstr "车道偏移"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "lane-change follow gap"
+msgstr "变道跟车间距"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "lead departing alert"
+msgstr "前车起步提醒"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "lead indicator"
+msgstr "前车指示"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "lead vehicle"
+msgstr "前车"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "loaded variant"
+msgstr "已加载变体"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/developer.py
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/__init__.py
+msgid "loading..."
+msgstr "加载中…"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "long planner"
+msgstr "纵向规划器"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+#: openpilot/selfdrive/ui/mici/onroad/cabin_camera_dialog.py
+msgid "looking for driver"
+msgstr "正在寻找驾驶员"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "loud blindspot alert"
+msgstr "大声盲区警报"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "low speed factor"
+msgstr "低速系数"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "low-speed cruise start"
+msgstr "低速巡航启动"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "low-voltage cutoff"
+msgstr "低电压切断"
+
+#: openpilot/starpilot/ui/appearance_compact.py
+msgid "lower only"
+msgstr "仅较低"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid ""
+"make sure comma\n"
+"four can see your face"
+msgstr ""
+"请确保 comma four\n"
+"能看到您的脸"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/prime.py
+msgid "manage prime"
+msgstr "管理 prime"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "manual steering tune"
+msgstr "手动转向调校"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "manual tune"
+msgstr "手动调校"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "maximum acceleration"
+msgstr "最大加速度"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "maximum parked time"
+msgstr "最长驻车时间"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "model catalog"
+msgstr "模型目录"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "model library"
+msgstr "模型库"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "model path preference"
+msgstr "模型路径偏好"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "model stop time"
+msgstr "模型停车时间"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "mute blindspot alert at standstill"
+msgstr "静止时静音盲区警报"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/developer.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "navigation (alpha)"
+msgstr "导航（Alpha）"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/network_layout.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "network usage"
+msgstr "网络计量"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/__init__.py
+msgid "no sim"
+msgstr "无 SIM 卡"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid "no, don't upload"
+msgstr "不，不上传"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid "not a self-driving car"
+msgstr "不是自动驾驶汽车"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/esim_ui.py
+#: openpilot/starpilot/ui/umbra/umbra_connection_details.py
+msgid "not an LPA code"
+msgstr "不是 LPA 代码"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/__init__.py
+msgid "not connected"
+msgstr "未连接"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/wifi_ui.py
+msgid "not in range"
+msgstr "不在范围内"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/developer.py
+msgid "not set"
+msgstr "未设置"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/prime.py
+msgid "not subscribed"
+msgstr "未订阅"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/__init__.py
+msgid "obtaining IP..."
+msgstr "正在获取 IP…"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "offset policy"
+msgstr "偏移策略"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "on-road screen off timer"
+msgstr "行驶中熄屏计时"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "one change per signal"
+msgstr "每次打灯仅变道一次"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "open road"
+msgstr "开阔道路"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid "openpilot adaptive cruise control"
+msgstr "openpilot 自适应巡航控制"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid "openpilot can perform assisted lane changes."
+msgstr "openpilot 可以执行辅助变道。"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid "openpilot is a driver assistance system."
+msgstr "openpilot 是一套驾驶辅助系统。"
+
+#: openpilot/selfdrive/ui/layouts/settings/device.py
+msgid "openpilot is continuously calibrating, resetting is rarely required. Resetting calibration will restart openpilot if the car is powered on."
+msgstr "openpilot 会持续进行校准，很少需要重置。若车辆通电，重置校准将重启 openpilot。"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid "openpilot is not a self-driving car. You are fully responsible for driving the car."
+msgstr "openpilot 不是自动驾驶汽车。您需对驾驶车辆负全部责任。"
+
+#: openpilot/selfdrive/ui/layouts/settings/firehose.py
+#: openpilot/selfdrive/ui/mici/layouts/settings/firehose.py
+msgid ""
+"openpilot learns to drive by watching humans, like you, drive.\n"
+"\n"
+"Firehose Mode allows you to maximize your training data uploads to improve openpilot's driving models. More data means bigger models, which means better End to End."
+msgstr ""
+"openpilot 通过观察像您这样的人类驾驶来学习驾驶。\n"
+"\n"
+"Firehose 模式可让您最大化上传训练数据，以改进 openpilot 的驾驶模型。数据越多，模型就越大，端到端模式的表现也就越好。"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid "openpilot uses the cabin camera to monitor driver attentiveness."
+msgstr "openpilot 使用车内摄像头监测驾驶员的注意力。"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid "openpilot uses your set speed as a maximum, not a target speed to drive."
+msgstr "openpilot 将您的设定速度作为上限，而不是要达到的目标车速。"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid "or go to https://comma.ai/terms"
+msgstr "或访问 https://comma.ai/terms"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+#: openpilot/starpilot/ui/umbra/umbra_connection_details.py
+msgid "pair to connect"
+msgstr "配对以连接"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "parked brightness"
+msgstr "驻车亮度"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "parked screen timeout"
+msgstr "驻车屏幕超时"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "pause on signal"
+msgstr "转向灯时暂停"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "pause only while signaling"
+msgstr "仅在打转向灯时暂停"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "pause steering below"
+msgstr "低于此速度暂停转向"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "pause while following a lead"
+msgstr "跟随前车时暂停"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/esim_ui.py
+msgid "please wait..."
+msgstr "请稍候..."
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/esim_ui.py
+msgid "please wait{}"
+msgstr "请稍候{}"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+msgid "power off"
+msgstr "关机"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "primary source"
+msgstr "主来源"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/prime.py
+msgid "prime adds 24/7 LTE to device and 1 year of cloud storage in connect."
+msgstr "prime 为设备提供全天候 LTE 网络，并在 connect 中提供 1 年云存储。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/prime.py
+msgid "prime also includes commacare extended device warranty."
+msgstr "prime 还包含 commacare 设备延长保修。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/prime.py
+msgid "prime lets you view live video and GPS location remotely in connect."
+msgstr "借助 prime，您可以在 connect 中远程查看实时视频和 GPS 位置。"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid "read more about openpilot limitations"
+msgstr "详细了解 openpilot 的局限"
+
+#: openpilot/system/ui/mici_reset.py
+#: openpilot/system/ui/mici_setup.py
+msgid ""
+"reboot\n"
+"device"
+msgstr ""
+"重启\n"
+"设备"
+
+#: openpilot/system/ui/mici_reset.py
+msgid "reboot to try again"
+msgstr "重启后重试"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/toggles.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "record & upload cabin camera"
+msgstr "录制并上传车内摄像头"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/toggles.py
+msgid "record & upload mic audio"
+msgstr "录制并上传麦克风音频"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "regulatory info"
+msgstr "法规信息"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "relaxed personality"
+msgstr "从容风格"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "requested model"
+msgstr "请求的模型"
+
+#: openpilot/starpilot/ui/feature_settings_compact.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "require cruise for automatic lane changes"
+msgstr "自动变道需开启巡航"
+
+#: openpilot/system/ui/mici_reset.py
+msgid ""
+"reset &\n"
+"erase"
+msgstr ""
+"重置并\n"
+"清除"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "reset calibration"
+msgstr "重置校准"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+msgid ""
+"reset driver\n"
+"monitoring"
+msgstr ""
+"重置\n"
+"驾驶员监控"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "reset driver monitoring"
+msgstr "重置驾驶员监控"
+
+#: openpilot/system/ui/mici_reset.py
+msgid "reset failed"
+msgstr "重置失败"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "reset profile to default"
+msgstr "将配置重置为默认值"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "reset saved curve learning"
+msgstr "重置已保存的弯道学习"
+
+#: openpilot/system/ui/mici_reset.py
+msgid ""
+"reset triggered by\n"
+"tapping the screen"
+msgstr ""
+"已通过点按屏幕\n"
+"触发重置"
+
+#: openpilot/system/ui/mici_reset.py
+msgid "resetting device"
+msgstr "正在重置设备"
+
+#: openpilot/system/ui/mici_reset.py
+msgid ""
+"resetting erases\n"
+"all user content & data"
+msgstr ""
+"重置将清除\n"
+"所有用户内容和数据"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/software.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "restart device"
+msgstr "重启设备"
+
+#: openpilot/starpilot/ui/feature_settings_compact.py
+msgid "restore automatic delay learning"
+msgstr "恢复自动延迟学习"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/software.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "restore previous version"
+msgstr "恢复上一版本"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "retain color saturation through all engagement levels"
+msgstr "在所有启用状态下保持色彩饱和度"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+msgid ""
+"review\n"
+"training guide"
+msgstr ""
+"查看\n"
+"训练指南"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "review training guide"
+msgstr "查看训练指南"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/toggles.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "right hand driving"
+msgstr "右舵驾驶"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "right scroll wheel / fast scroll down"
+msgstr "右侧滚轮 / 快速向下滚动"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "right scroll wheel / fast scroll up"
+msgstr "右侧滚轮 / 快速向上滚动"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "right scroll wheel / nudge left"
+msgstr "右侧滚轮 / 向左拨动"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "right scroll wheel / nudge left — hold"
+msgstr "右侧滚轮 / 向左拨动 — 按住"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "right scroll wheel / nudge right"
+msgstr "右侧滚轮 / 向右拨动"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "right scroll wheel / nudge right — hold"
+msgstr "右侧滚轮 / 向右拨动 — 按住"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "right scroll wheel / scroll down"
+msgstr "右侧滚轮 / 向下滚动"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "right scroll wheel / scroll up"
+msgstr "右侧滚轮 / 向上滚动"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "right stalk / down"
+msgstr "右侧拨杆 / 向下"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "right stalk / down — full press while engaged"
+msgstr "右侧拨杆 / 向下 — 启用时全按"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "right stalk / down — half press while engaged"
+msgstr "右侧拨杆 / 向下 — 启用时半按"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "right stalk / down — hold"
+msgstr "右侧拨杆 / 向下 — 按住"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "right stalk / up"
+msgstr "右侧拨杆 / 向上"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/toggles.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "safe mode"
+msgstr "安全模式"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "saved cornering comfort"
+msgstr "已保存的过弯舒适度"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "saved learning"
+msgstr "已保存的学习数据"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/esim_ui.py
+msgid "scan QR code"
+msgstr "扫描二维码"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/prime.py
+msgid "scan QR code or visit https://connect.comma.ai"
+msgstr "扫描二维码或访问 https://connect.comma.ai"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/prime.py
+msgid "scan QR code or visit https://stable.konik.ai"
+msgstr "扫描二维码或访问 https://stable.konik.ai"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/prime.py
+msgid "scan to claim trial"
+msgstr "扫码领取试用"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/prime.py
+msgid ""
+"scan to manage\n"
+"prime status"
+msgstr ""
+"扫码管理\n"
+"prime 状态"
+
+#: openpilot/starpilot/ui/umbra/umbra_connection_details.py
+msgid "scan to manage prime status"
+msgstr "扫码管理 prime 状态"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/prime.py
+msgid ""
+"scan to open\n"
+"device prime settings"
+msgstr ""
+"扫码打开\n"
+"设备 prime 设置"
+
+#: openpilot/starpilot/ui/umbra/umbra_connection_details.py
+msgid "scan to open device prime settings"
+msgstr "扫码打开设备 prime 设置"
+
+#: openpilot/selfdrive/ui/mici/widgets/dialog.py
+msgid "scroll for details"
+msgstr "滚动查看详情"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid "scroll to continue"
+msgstr "滚动以继续"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/wifi_ui.py
+msgid "searching for networks"
+msgstr "正在搜索网络"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "secondary source"
+msgstr "次来源"
+
+#: openpilot/starpilot/ui/feature_settings_owner.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "selected acceleration profile"
+msgstr "所选加速配置"
+
+#: openpilot/starpilot/ui/feature_settings_owner.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "selected deceleration profile"
+msgstr "所选减速配置"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+msgid "serial"
+msgstr "序列号"
+
+#: openpilot/starpilot/ui/models_compact.py
+#: openpilot/starpilot/ui/umbra/extra_glyphs.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "set active big"
+msgstr "设为当前大模型"
+
+#: openpilot/starpilot/ui/models_compact.py
+#: openpilot/starpilot/ui/umbra/extra_glyphs.py
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "set active small"
+msgstr "设为当前小模型"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "show curve status"
+msgstr "显示弯道状态"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "show speed limit signs"
+msgstr "显示限速标志"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "signal lane detection"
+msgstr "转向灯车道检测"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "signal lane width"
+msgstr "转向灯车道宽度"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "signal speed"
+msgstr "转向灯速度"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/__init__.py
+msgid "sim (...{})"
+msgstr "SIM 卡（…{}）"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+msgid ""
+"slide to\n"
+"power off"
+msgstr ""
+"滑动以\n"
+"关机"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+msgid ""
+"slide to\n"
+"reboot"
+msgstr ""
+"滑动以\n"
+"重启"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+msgid ""
+"slide to\n"
+"reset"
+msgstr ""
+"滑动以\n"
+"重置"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+msgid ""
+"slide to\n"
+"reset driver monitoring"
+msgstr ""
+"滑动以\n"
+"重置驾驶员监控"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+msgid ""
+"slide to\n"
+"restore previous version"
+msgstr ""
+"滑动以\n"
+"恢复上一版本"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+msgid ""
+"slide to\n"
+"uninstall"
+msgstr ""
+"滑动以\n"
+"卸载"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+msgid ""
+"slide to\n"
+"update and restart"
+msgstr ""
+"滑动以\n"
+"更新并重启"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+msgid ""
+"slide to\n"
+"update anyway"
+msgstr ""
+"滑动以\n"
+"仍然更新"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+msgid ""
+"slide to\n"
+"update selected branch"
+msgstr ""
+"滑动以\n"
+"更新所选分支"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/esim_ui.py
+msgid "slide to delete"
+msgstr "滑动以删除"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/wifi_ui.py
+msgid "slide to forget"
+msgstr "滑动以忘记"
+
+#: openpilot/system/ui/mici_setup.py
+msgid ""
+"slide to install\n"
+"custom software"
+msgstr ""
+"滑动以安装\n"
+"自定义软件"
+
+#: openpilot/system/ui/mici_setup.py
+msgid ""
+"slide to install\n"
+"openpilot"
+msgstr ""
+"滑动以安装\n"
+"openpilot"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "slower lead"
+msgstr "较慢的前车"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "soft warning"
+msgstr "轻柔警告"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "speed limit controller"
+msgstr "限速控制器"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "speed threshold"
+msgstr "速度阈值"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "speed with lead"
+msgstr "有前车时的速度"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/developer.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+#: openpilot/starpilot/ui/umbra/umbra_vehicle_tools.py
+msgid "ssh keys"
+msgstr "SSH 密钥"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "standard personality"
+msgstr "标准风格"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "start acceleration"
+msgstr "起步加速度"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "start speed"
+msgstr "起步速度"
+
+#: openpilot/selfdrive/ui/mici/onroad/augmented_road_view.py
+msgid "start the car"
+msgstr "启动车辆"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "steering & torque"
+msgstr "转向与扭矩"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "steering resume delay"
+msgstr "转向恢复延迟"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "stop acceleration"
+msgstr "停车加速度"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "stop distance adjustment"
+msgstr "停车距离调整"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "stop lights"
+msgstr "红绿灯"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "stop speed"
+msgstr "停车速度"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "stopped lead"
+msgstr "静止的前车"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "stopping rate"
+msgstr "停车速率"
+
+#: openpilot/system/ui/mici_setup.py
+msgid ""
+"swipe down to go\n"
+"back and try again"
+msgstr ""
+"向下滑动以返回\n"
+"并重试"
+
+#: openpilot/system/ui/mici_setup.py
+msgid "swipe down to go back"
+msgstr "向下滑动以返回"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid "swipe for QR code"
+msgstr "滑动查看二维码"
+
+#: openpilot/selfdrive/ui/mici/onroad/augmented_road_view.py
+msgid "system booting"
+msgstr "系统启动中"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/software.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "target branch"
+msgstr "目标分支"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+msgid ""
+"terms &\n"
+"conditions"
+msgstr ""
+"条款\n"
+"与条件"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "terms & conditions"
+msgstr "条款与条件"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "tesla can add-on cable"
+msgstr "Tesla CAN 附加线束"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "tesla co-op steering"
+msgstr "Tesla 协同转向"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "tesla screen / three-finger tap"
+msgstr "Tesla 屏幕 / 三指点击"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/network_layout.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "tethering password"
+msgstr "网络共享密码"
+
+#: openpilot/system/ui/mici_updater.py
+msgid ""
+"the download size\n"
+"is approximately 1 GB"
+msgstr ""
+"下载大小\n"
+"约为 1 GB"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "third source"
+msgstr "第三来源"
+
+#: openpilot/starpilot/ui/galaxy_access.py
+msgid "this comma's name"
+msgstr "此 comma 的名称"
+
+#: openpilot/system/ui/mici_reset.py
+msgid ""
+"this may take up to\n"
+"a minute..."
+msgstr ""
+"最多可能需要\n"
+"一分钟..."
+
+#: openpilot/system/ui/mici_reset.py
+msgid ""
+"this may take up to\n"
+"a minute{}"
+msgstr ""
+"最多可能需要\n"
+"一分钟{}"
+
+#: openpilot/selfdrive/ui/mici/onroad/augmented_road_view.py
+msgid "to use StarPilot"
+msgstr "以使用 StarPilot"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "traffic personality"
+msgstr "拥堵风格"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "traffic profile"
+msgstr "拥堵配置"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/prime.py
+msgid ""
+"try prime for\n"
+"30 days"
+msgstr ""
+"试用 prime\n"
+"30 天"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "turn off comma screen"
+msgstr "关闭 comma 屏幕"
+
+#: openpilot/selfdrive/ui/body/layouts/onroad.py
+msgid "turn on ignition to use"
+msgstr "请打开点火开关后使用"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "turn-by-turn only when needed"
+msgstr "仅在需要时显示逐向导航"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "turn-by-turn pop-out"
+msgstr "逐向导航弹出方式"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/developer.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+#: openpilot/starpilot/ui/umbra/umbra_vehicle_tools.py
+msgid "ui debug mode"
+msgstr "界面调试模式"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/software.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "uninstall openpilot"
+msgstr "卸载 openpilot"
+
+#: openpilot/starpilot/ui/umbra/menu_update.py
+msgid "update and restart"
+msgstr "更新并重启"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/software.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "update anyway"
+msgstr "仍然更新"
+
+#: openpilot/system/ui/mici_updater.py
+msgid "update failed"
+msgstr "更新失败"
+
+#: openpilot/system/ui/mici_updater.py
+msgid "update required"
+msgstr "需要更新"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/software.py
+msgid "update selected branch"
+msgstr "更新所选分支"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/prime.py
+msgid ""
+"upgrade\n"
+"to prime"
+msgstr ""
+"升级到\n"
+"prime"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/prime.py
+msgid "upgrade to prime"
+msgstr "升级到 prime"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/toggles.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "use metric units"
+msgstr "使用公制单位"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "use pinion yaw sensor"
+msgstr "使用小齿轮横摆传感器"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "use starpilot longitudinal planner"
+msgstr "使用 StarPilot 纵向规划器"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "use starpilot widgets"
+msgstr "使用 StarPilot 组件"
+
+#: openpilot/system/ui/mici_reset.py
+msgid ""
+"user data partition\n"
+"could not be mounted"
+msgstr ""
+"无法挂载\n"
+"用户数据分区"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "vehicle settings"
+msgstr "车辆设置"
+
+#: openpilot/system/ui/mici_setup.py
+msgid ""
+"waiting for\n"
+"internet..."
+msgstr ""
+"正在等待\n"
+"网络连接…"
+
+#: openpilot/selfdrive/ui/mici/layouts/onboarding.py
+msgid "welcome to openpilot"
+msgstr "欢迎使用 openpilot"
+

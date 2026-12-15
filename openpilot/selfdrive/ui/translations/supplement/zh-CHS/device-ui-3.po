@@ -1,0 +1,130 @@
+# StarPilot fork supplement for zh-CHS: fills strings missing from app_zh-CHS.po.
+# Upstream translations win; keep each file under 120 KiB.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh-CHS\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: openpilot/starpilot/ui/appearance_owner.py
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "wheel brake and acceleration colors"
+msgstr "方向盘制动与加速颜色"
+
+#: openpilot/starpilot/ui/umbra/menu_icons.py
+msgid "wheel controls"
+msgstr "方向盘按键"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/wifi_ui.py
+msgid "wrong password"
+msgstr "密码错误"
+
+#: openpilot/starpilot/ui/replay_settings.py
+#: openpilot/starpilot/ui/umbra/umbra_replay_menu.py
+msgid "{label}. Choose another route."
+msgstr "{label}。请选择其他路线。"
+
+#: openpilot/selfdrive/ui/layouts/arabesque/tools/browser_session.py
+msgid "{label}. Close Firefox and reopen it to retry."
+msgstr "{label}。请关闭 Firefox 后重新打开以重试。"
+
+#: openpilot/starpilot/ui/models_state.py
+msgid "{} - Selections apply at next start"
+msgstr "{} - 所选项将在下次启动时生效"
+
+#: openpilot/starpilot/ui/onroad_uniden.py
+msgid "{} Below limit"
+msgstr "{} 个低于限速"
+
+#: openpilot/starpilot/ui/onroad_uniden.py
+msgid "{} Filtered"
+msgstr "{} 个已过滤"
+
+#: openpilot/starpilot/ui/onroad_uniden.py
+msgid "{} Frequency rule"
+msgstr "{} 个频率规则"
+
+#: openpilot/starpilot/ui/onroad_uniden.py
+msgid "{} Lockout"
+msgstr "{} 个屏蔽点"
+
+#: openpilot/starpilot/ui/onroad_uniden.py
+msgid "{} MUTED"
+msgstr "{} 个已静音"
+
+#: openpilot/starpilot/ui/onroad_uniden.py
+msgid "{} Manual mute"
+msgstr "{} 个手动静音"
+
+#: openpilot/starpilot/ui/sentry_owner.py
+msgid "{} Motion events can include camera snapshots. Notification settings are in Cameras & Monitoring."
+msgstr "{} 动作事件可能包含摄像头快照。通知设置在“摄像头与监控”中。"
+
+#: openpilot/starpilot/ui/onroad_uniden.py
+msgid "{} Mute Memory"
+msgstr "{} 个静音记忆"
+
+#: openpilot/starpilot/ui/onroad_uniden.py
+msgid "{} Muted"
+msgstr "{} 个已静音"
+
+#: openpilot/starpilot/ui/onroad_uniden.py
+msgid "{} Q-Ride"
+msgstr "{} 个 Q-Ride"
+
+#: openpilot/starpilot/ui/onroad_uniden.py
+msgid "{} Timed mute"
+msgstr "{} 个定时静音"
+
+#: openpilot/starpilot/ui/umbra/menu_rows.py
+msgid "{} installed · {} in catalog"
+msgstr "已安装 {} 个 · 目录共 {} 个"
+
+#: openpilot/starpilot/ui/models_state.py
+msgid "{} installed, {} available"
+msgstr "已安装 {} 个，可用 {} 个"
+
+#: openpilot/starpilot/ui/slc_offset_feature.py
+msgid "{} km/h offset"
+msgstr "{} km/h 偏移"
+
+#: openpilot/selfdrive/ui/mici/onroad/navigation.py
+msgid "{} min / {}"
+msgstr "{} 分钟 / {}"
+
+#: openpilot/starpilot/ui/slc_offset_feature.py
+msgid "{} mph offset"
+msgstr "{} mph 偏移"
+
+#: openpilot/starpilot/ui/replay_settings.py
+msgid "{} recorded route - Newest first"
+msgstr "{} 条录制路线 - 最新优先"
+
+#: openpilot/starpilot/ui/replay_settings.py
+msgid "{} recorded routes - Newest first"
+msgstr "{} 条录制路线 - 最新优先"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/firehose.py
+msgid "{} segment of your driving is in the training dataset so far."
+msgstr "目前已有 {} 个您的驾驶片段被纳入训练数据集。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/firehose.py
+msgid "{} segments of your driving is in the training dataset so far."
+msgstr "目前已有 {} 个您的驾驶片段被纳入训练数据集。"
+
+#: openpilot/starpilot/ui/onroad_navigation.py
+msgid "{} | {} min"
+msgstr "{} | {} 分钟"
+
+#: openpilot/system/ui/mici_setup.py
+msgid "• It has not been tested by comma."
+msgstr "• 它未经 comma 测试。"
+
+#: openpilot/system/ui/mici_setup.py
+msgid "• It may damage your device and/or vehicle."
+msgstr "• 它可能会损坏您的设备和/或车辆。"
+
+#: openpilot/system/ui/mici_setup.py
+msgid "• It may not comply with safety standards."
+msgstr "• 它可能不符合安全标准。"
+

@@ -1,0 +1,280 @@
+# StarPilot fork supplement for zh-CHS: fills strings missing from app_zh-CHS.po.
+# Upstream translations win; keep each file under 120 KiB.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh-CHS\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: openpilot/starpilot/flm/offroad_worker.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Unreadable automatic tuning setting"
+msgstr "无法读取自动调校设置"
+
+#: openpilot/starpilot/flm/offroad_worker.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Unreadable evidence history setting"
+msgstr "无法读取依据历史设置"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Unreadable local logger identity"
+msgstr "无法读取本地记录器标识"
+
+#: openpilot/starpilot/flm/manual_coordinates.py
+#: openpilot/starpilot/flm/segment_review.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Unreadable manual coordinate settings"
+msgstr "无法读取手动坐标设置"
+
+#: openpilot/starpilot/flm/offroad_runtime.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Unreadable or invalid startup turn-assist choice"
+msgstr "启动时的转弯辅助选项无法读取或无效"
+
+#: openpilot/starpilot/flm/offroad_runtime.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Unreadable saved steering settings"
+msgstr "无法读取已保存的转向设置"
+
+#: openpilot/starpilot/soloist/client.py
+msgid "Unsupported Spotify control"
+msgstr "不支持的 Spotify 控制操作"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Update complete. Device is rebooting; please wait for reconnection."
+msgstr "更新完成。设备正在重启，请等待重新连接。"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Update failed; restoring the previous installed version."
+msgstr "更新失败，正在恢复之前安装的版本。"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Update installed. Device is restarting; please wait for reconnection."
+msgstr "更新已安装。设备正在重启，请等待重新连接。"
+
+#: openpilot/starpilot/software/fast_update.py
+#: openpilot/system/updated/updated.py
+msgid "Update requires a different or unverified operating system"
+msgstr "此更新需要不同的或未经验证的操作系统"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Update target changed. Review the new update before continuing."
+msgstr "更新目标已更改。请先查看新的更新再继续。"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Update would overwrite untracked data. Choose Update anyway to back up the conflicting files and continue."
+msgstr "更新会覆盖未跟踪的数据。选择“仍然更新”可备份冲突的文件并继续。"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Updater operation stopped"
+msgstr "更新程序操作已停止"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Upload Spotify Soloist to finish setup."
+msgstr "上传 Spotify Soloist 以完成设置。"
+
+#: openpilot/starpilot/galaxy_bluetooth/bridge/proxy.py
+msgid "Upload exceeds the 1 MiB Bluetooth limit"
+msgstr "上传内容超出了蓝牙 1 MiB 的上限"
+
+#: openpilot/starpilot/connect/settings.py
+msgid "Use Konik"
+msgstr "使用 Konik"
+
+#: openpilot/starpilot/soloist/preferences.py
+msgid "Use a device name of 1–40 characters"
+msgstr "设备名称须为 1–40 个字符"
+
+#: openpilot/starpilot/connect/settings.py
+msgid "Use comma connect"
+msgstr "使用 comma connect"
+
+#: openpilot/starpilot/favorites/actions.py
+msgid "Use the qualified control on the device"
+msgstr "请在设备上使用符合条件的控制项"
+
+#: openpilot/starpilot/favorites/actions.py
+msgid "Use this control on the device"
+msgstr "请在设备上使用此控制项"
+
+#: openpilot/starpilot/speed_limits/runtime_settings.py
+#: openpilot/starpilot/ui/slc_policy_feature.py
+msgid "Use your SET speed"
+msgstr "使用您的设定速度"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Use your phone for playback and volume controls"
+msgstr "请使用手机控制播放和音量"
+
+#: openpilot/starpilot/connect/settings.py
+msgid "Use {} after the next device reboot. No automatic reboot."
+msgstr "下次设备重启后使用 {}。不会自动重启。"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Using the downloaded version available offline."
+msgstr "正在使用已下载、可离线使用的版本。"
+
+#: openpilot/starpilot/flm/offroad_runtime.py
+#: openpilot/starpilot/galaxy/flm_diagnostics.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Valid manual coordinate settings required"
+msgstr "需要有效的手动坐标设置"
+
+#: openpilot/starpilot/drive_state/evidence.py
+msgid "Vehicle CAN data is invalid or timed out"
+msgstr "车辆 CAN 数据无效或已超时"
+
+#: openpilot/starpilot/car/gm/tune_preferences.py
+msgid "Vehicle Default"
+msgstr "车辆默认值"
+
+#: openpilot/starpilot/flm/segment_review.py
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Vehicle setup changed during review"
+msgstr "检查期间车辆配置已更改"
+
+#: openpilot/starpilot/drive_state/evidence.py
+msgid "Vehicle status could not be read"
+msgstr "无法读取车辆状态"
+
+#: openpilot/starpilot/drive_state/evidence.py
+msgid "Vehicle status source is closed"
+msgstr "车辆状态来源已关闭"
+
+#: openpilot/starpilot/favorites/layout_actions.py
+msgid "Visual"
+msgstr "视觉"
+
+#: openpilot/starpilot/soloist/preferences.py
+msgid "Volume must be 0–100"
+msgstr "音量须为 0–100"
+
+#: openpilot/starpilot/sentry_mode/notifications.py
+msgid "Wait a minute before sending more tests"
+msgstr "请等待 1 分钟后再发送更多测试"
+
+#: openpilot/starpilot/models/laboratory.py
+msgid "Wait for the model download to finish"
+msgstr "请等待模型下载完成"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Wait for the model download to finish before deleting a model"
+msgstr "请等待模型下载完成后再删除模型"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Wait for the model download to finish before selecting a model"
+msgstr "请等待模型下载完成后再选择模型"
+
+#: openpilot/starpilot/galaxy_bluetooth/bootstrap.py
+msgid "Waiting for Bluetooth. Enable Bluetooth on comma."
+msgstr "正在等待蓝牙。请在 comma 上启用蓝牙。"
+
+#: openpilot/starpilot/uniden/service.py
+msgid "Waiting for a GPS fix"
+msgstr "正在等待 GPS 定位"
+
+#: openpilot/starpilot/galaxy_bluetooth/bootstrap.py
+msgid "Waiting for the comma Bluetooth service"
+msgstr "正在等待 comma 蓝牙服务"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Waiting for your phone. Select the comma as its Bluetooth audio output."
+msgstr "正在等待您的手机。请将 comma 选为其蓝牙音频输出。"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Waiting for {} to connect."
+msgstr "正在等待 {} 连接。"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Waiting for {}. Select the comma as its Bluetooth audio output."
+msgstr "正在等待 {}。请将 comma 选为其蓝牙音频输出。"
+
+#: openpilot/starpilot/flm/offroad_processor.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Whole-drive proposal window bound exceeded"
+msgstr "整段行程的建议窗口数超出上限"
+
+#: openpilot/starpilot/flm/offroad_processor.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Whole-drive tracking window bound exceeded"
+msgstr "整段行程的跟踪窗口数超出上限"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Will retry in a few minutes."
+msgstr "将在几分钟后重试。"
+
+#: openpilot/starpilot/flm/log_decode.py
+msgid "corrupt Cereal Event segment"
+msgstr "片段中的 Cereal 事件数据已损坏"
+
+#: openpilot/starpilot/flm/log_decode.py
+msgid "corrupt or incomplete compressed segment"
+msgstr "压缩片段已损坏或不完整"
+
+#: openpilot/starpilot/audio/downloads.py
+#: openpilot/system/ui/mici_setup.py
+msgid "download failed"
+msgstr "下载失败"
+
+#: openpilot/starpilot/audio/downloads.py
+msgid "download job not active"
+msgstr "下载任务未在进行"
+
+#: openpilot/starpilot/models/laboratory.py
+msgid "eGPU variant deleted"
+msgstr "eGPU 变体已删除"
+
+#: openpilot/starpilot/models/jetlink_settings.py
+msgid "fallback / reconnecting"
+msgstr "回退 / 正在重新连接"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+#: openpilot/starpilot/ui/bluetooth_compact.py
+msgid "last used {} {}"
+msgstr "上次使用：{} {}"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+#: openpilot/starpilot/ui/bluetooth_compact.py
+msgid "not used yet"
+msgstr "尚未使用"
+
+#: openpilot/starpilot/flm/log_decode.py
+msgid "unsupported or oversized compressed segment"
+msgstr "压缩片段格式不受支持或过大"
+
+#: openpilot/starpilot/connect/settings.py
+msgid ""
+"use after\n"
+"next reboot"
+msgstr ""
+"下次重启后\n"
+"使用"
+
+#: openpilot/starpilot/models/jetlink_settings.py
+msgid "waiting for disengagement"
+msgstr "等待脱离控制"
+
+#: openpilot/starpilot/models/manager.py
+msgid "{} download not published"
+msgstr "{} 下载尚未发布"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "{} of {} original recorded segments reviewed"
+msgstr "已审查 {} / {} 个原始录制片段"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "{} saved for the StarPilot app only (no Bluetooth music pairing)"
+msgstr "{} 部手机仅为 StarPilot App 保存（未配对蓝牙音乐）"
+
+#: openpilot/starpilot/models/manager.py
+msgid "{} · from the Jetlink app"
+msgstr "{} · 来自 JetLink App"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+#: openpilot/starpilot/ui/umbra/umbra_pair_phone.py
+msgid "{}:{} left"
+msgstr "剩余 {}:{}"
+
