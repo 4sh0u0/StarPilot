@@ -173,9 +173,11 @@ function launch {
     if ! "$DIR/scripts/install_boot_logo.sh"; then
       echo "StarPilot boot image update failed; continuing startup."
     fi
-    # Opt-in Cloudflare Mesh node (scripts/cloudflare_mesh.sh register). Runs in
-    # the background and never blocks startup.
-    "$DIR/scripts/cloudflare_mesh.sh" boot || echo "Cloudflare Mesh start skipped."
+    # Cloudflare Mesh support was removed: clear what an earlier build installed.
+    if [ -d /data/cloudflare-mesh ]; then
+      sudo -n systemctl stop starpilot-cloudflare-mesh 2>/dev/null || true
+      sudo -n rm -rf /data/cloudflare-mesh /run/cloudflare-warp || echo "Cloudflare Mesh cleanup skipped."
+    fi
   fi
 
   # write tmux scrollback to a file
