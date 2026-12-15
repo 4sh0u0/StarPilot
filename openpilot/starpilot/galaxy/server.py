@@ -21,7 +21,7 @@ from openpilot.starpilot.galaxy.batch_routes import change_drive_state, delete_r
 from openpilot.starpilot.audio.preview import AlertPreview, AlertPreviewError
 from openpilot.starpilot.galaxy.access import AccessStatus, default_owner
 from openpilot.starpilot.galaxy.auth import LocalSessions
-from openpilot.starpilot.galaxy.http_server import (_LocalHTTPHandler, _LocalHTTPServer, allowed_authority,
+from openpilot.starpilot.galaxy.http_server import (_LocalHTTPHandler, _LocalHTTPServer, ReverseProxy, allowed_authority,
                                                   direct_local_connection, dns_authority_name, install_origin_allowed)
 from openpilot.starpilot.galaxy.camera_snapshot import CameraSnapshot, SnapshotDenied, SnapshotUnavailable
 from openpilot.starpilot.galaxy.remote import default_remote_pairing, gateway_cookie_valid
@@ -661,9 +661,35 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
     def send_recording(self, lease, content_type='video/mp4'):
       send_recording(self, lease, content_type)
 
+    def via_tunnel(self):
+      """A request cloudflared forwarded: its own listener, or the main one over loopback with Cloudflare's client header."""
+      if getattr(self.server, 'tunnel_transport', False):
+        return True
+      return not getattr(self.server, 'remote_transport', False) and self.client_address[0] == '127.0.0.1' and \
+             len(self.headers.get_all('Cf-Connecting-Ip', [])) == 1
+
+    def request_host(self):
+      # cloudflared keeps the public Host unless the tunnel sets httpHostHeader, which moves it to X-Forwarded-Host.
+      if self.via_tunnel() and len(self.headers.get_all('X-Forwarded-Host', [])) == 1:
+        return self.headers.get('X-Forwarded-Host', '')
+      return self.headers.get('Host', '')
+
+    def active_proxy(self):
+      if self.via_tunnel():
+        # Only cloudflared (or the comma itself) reaches these loopback requests. Treat it as a reverse proxy for the
+        # public hostname the browser used: password sign-in, and Origin must match that host.
+        host = self.request_host()
+        if not TUNNEL_HOST.fullmatch(host):
+          return None
+        try:
+          return ReverseProxy.validated(self.client_address[0], f'https://{host}')
+        except ValueError:
+          return None
+      return reverse_proxy if reverse_proxy is not None else proxy_settings.current
+
     def local_request(self, *, mutation=False):
-      proxy = reverse_proxy if reverse_proxy is not None else proxy_settings.current
-      host = self.headers.get('Host', '')
+      proxy = self.active_proxy()
+      host = self.request_host()
       origin = self.headers.get('Origin')
       if len(self.headers.get_all('Host', [])) != 1 or len(self.headers.get_all('Origin', [])) > 1:
         self.json(403, {'error': 'Ambiguous request origin'})
@@ -689,6 +715,9 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
         return True
       if proxy is not None and proxy.allows(self.client_address[0], host, origin, mutation=mutation):
         return True
+      if self.via_tunnel():
+        self.json(403, {'error': 'Cloudflare Tunnel request denied'})
+        return False
       # curl can override Host without the nonstandard port. Permit that form
       # only for the inert landing document, never API/session reads or writes.
       portless_landing = self.command in ('GET', 'HEAD') and self.path == '/' and origin is None
@@ -724,14 +753,15 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
       return access.status().status
 
     def direct_local(self):
-      proxy = reverse_proxy if reverse_proxy is not None else proxy_settings.current
+      proxy = self.active_proxy()
       return not getattr(self.server, 'remote_transport', False) and \
+             not self.via_tunnel() and \
              not (proxy is not None and proxy.matches_peer(self.client_address[0])) and \
              direct_local_connection(self.client_address[0], self.connection.getsockname()[0], self.headers)
 
     def spotify_install_allowed(self):
-      proxy = reverse_proxy if reverse_proxy is not None else proxy_settings.current
-      if proxy is not None and proxy.matches_peer(self.client_address[0]):
+      proxy = self.active_proxy()
+      if self.via_tunnel() or proxy is not None and proxy.matches_peer(self.client_address[0]):
         return False
       return install_origin_allowed(self.client_address[0], self.connection.getsockname()[0], self.headers,
                                     getattr(self.server, 'remote_transport', False))
@@ -3582,6 +3612,16 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
       remove_legacy_google_files()
   server.maintain_starport = maintain_starport
   server.start_drive_history = lambda: statistics_owner().start()
+  return server
+
+
+TUNNEL_HOST = re.compile(r'[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?(?::[0-9]{1,5})?')
+
+
+def make_tunnel_server(local_server, *, port=8085):
+  """Loopback listener for cloudflared: same owners and sessions, always password auth, never local access."""
+  server = _LocalHTTPServer(('127.0.0.1', port), local_server.RequestHandlerClass)
+  server.tunnel_transport = True
   return server
 
 

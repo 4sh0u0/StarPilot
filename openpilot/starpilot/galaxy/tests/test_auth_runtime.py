@@ -13,7 +13,7 @@ from unittest import mock
 from openpilot.common.test import require_value
 from openpilot.starpilot.galaxy.access import GalaxyAccessOwner
 from openpilot.starpilot.galaxy.http_server import ReverseProxy
-from openpilot.starpilot.galaxy.server import _LocalHTTPServer, allowed_authority, direct_local_connection, make_server
+from openpilot.starpilot.galaxy.server import _LocalHTTPServer, allowed_authority, direct_local_connection, make_server, make_tunnel_server
 
 
 class AuthRuntimeTest(unittest.TestCase):
@@ -46,6 +46,46 @@ class AuthRuntimeTest(unittest.TestCase):
     self.assertEqual(code, 200)
     cookie = response_headers['Set-Cookie'].split(';', 1)[0]
     self.assertEqual(self.request('/api/system/monitor', headers={**headers, 'Cookie': cookie}, local=True)[0], 200)
+
+  def test_cloudflared_listener_requires_password_and_matching_origin(self):
+    tunnel = make_tunnel_server(self.server, port=0)
+    worker = threading.Thread(target=tunnel.serve_forever, kwargs={'poll_interval': 0.01}, daemon=True)
+    worker.start()
+    local_server = self.server
+    self.server = tunnel
+    try:
+      headers = {'Host': 'starpilot.example.com', 'Origin': 'https://starpilot.example.com'}
+      # Plain loopback without proxy headers is still never passwordless on this listener.
+      self.assertEqual(self.request('/api/system/monitor', headers={'Host': 'starpilot.example.com'}, local=True)[0], 503)
+      self.assertTrue(self.owner.configure('password123', lambda: True))
+      self.assertEqual(self.request('/api/system/monitor', headers={'Host': 'starpilot.example.com'}, local=True)[0], 401)
+      status, body, _ = self.request('/api/auth/session', headers={'Host': 'starpilot.example.com'}, local=True)
+      self.assertEqual(status, 200)
+      self.assertFalse(json.loads(body).get('localAccess'))
+      self.assertEqual(self.request('/api/auth/session', headers={'Host': 'bad host'}, local=True)[0], 403)
+      self.assertEqual(self.post('/api/auth/login', {'password': 'password123'},
+                                 headers={**headers, 'Origin': 'https://evil.example'}, local=True)[0], 403)
+      self.assertEqual(self.post('/api/auth/login', {'password': 'password123'},
+                                 headers={'Host': 'starpilot.example.com', 'Origin': 'http://starpilot.example.com'}, local=True)[0], 403)
+      code, _, response_headers = self.post('/api/auth/login', {'password': 'password123'}, headers=headers, local=True)
+      self.assertEqual(code, 200)
+      cookie = response_headers['Set-Cookie'].split(';', 1)[0]
+      self.assertEqual(self.request('/api/system/monitor', headers={'Host': 'starpilot.example.com', 'Cookie': cookie}, local=True)[0], 200)
+      # A tunnel with httpHostHeader set moves the public host to X-Forwarded-Host.
+      moved = {'Host': 'localhost:8085', 'X-Forwarded-Host': 'starpilot.example.com', 'Cookie': cookie}
+      self.assertEqual(self.request('/api/system/monitor', headers=moved, local=True)[0], 200)
+      # A route still pointed at the main port is recognised by Cloudflare's client header on loopback.
+      self.server = local_server
+      forwarded = {'Host': 'starpilot.example.com', 'Cf-Connecting-Ip': '203.0.113.8'}
+      self.assertEqual(self.request('/api/system/monitor', headers=forwarded, local=True)[0], 401)
+      self.assertEqual(self.request('/api/system/monitor', headers={**forwarded, 'Cookie': cookie}, local=True)[0], 200)
+      self.assertEqual(self.post('/api/auth/logout', {}, headers={**forwarded, 'Origin': 'https://evil.example', 'Cookie': cookie},
+                                 local=True)[0], 403)
+    finally:
+      self.server = local_server
+      tunnel.shutdown()
+      worker.join(timeout=2)
+      tunnel.server_close()
 
   def test_socket_destination_authority_rejects_dns_rebinding_and_mismatch(self):
     port = 8082
