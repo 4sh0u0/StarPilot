@@ -154,19 +154,25 @@ def load_translations(path) -> tuple[dict[str, str], dict[str, list[str]]]:
   return translations, plurals
 
 
+def supplement_files(code: str) -> list:
+  """supplement/<code>/*.po in load order. Font atlases built from a language's .po text must read these too."""
+  supplement = SUPPLEMENT_DIR.joinpath(code)
+  if not supplement.is_dir():
+    return []
+  return sorted((entry for entry in supplement.iterdir() if entry.name.endswith(".po")), key=lambda entry: entry.name)
+
+
 def load_catalog(code: str) -> tuple[dict[str, str], dict[str, list[str]]]:
   """Load app_<code>.po, then fill its missing or empty translations from supplement/<code>/*.po.
 
   Upstream translations always win, so syncing upstream never needs to touch the supplement files.
   """
   translations, plurals = load_translations(TRANSLATIONS_DIR.joinpath(f"app_{code}.po"))
-  supplement = SUPPLEMENT_DIR.joinpath(code)
-  if supplement.is_dir():
-    for path in sorted((entry for entry in supplement.iterdir() if entry.name.endswith(".po")), key=lambda entry: entry.name):
-      extra, _ = load_translations(path)
-      for msgid, msgstr in extra.items():
-        if msgstr and not translations.get(msgid):
-          translations[msgid] = msgstr
+  for path in supplement_files(code):
+    extra, _ = load_translations(path)
+    for msgid, msgstr in extra.items():
+      if msgstr and not translations.get(msgid):
+        translations[msgid] = msgstr
   return translations, plurals
 
 

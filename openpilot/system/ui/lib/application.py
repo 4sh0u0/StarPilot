@@ -21,7 +21,7 @@ from typing import NamedTuple
 from importlib.resources import as_file, files
 from openpilot.common.swaglog import cloudlog
 from openpilot.common.hardware import HARDWARE, PC
-from openpilot.system.ui.lib.multilang import FONT_FALLBACK_LANGUAGES, TRANSLATIONS_DIR, multilang
+from openpilot.system.ui.lib.multilang import FONT_FALLBACK_LANGUAGES, TRANSLATIONS_DIR, multilang, supplement_files
 from openpilot.common.realtime import Ratekeeper
 
 _DEFAULT_FPS = int(os.getenv("FPS", {'tizi': 20}.get(HARDWARE.get_device_type(), 60)))
@@ -152,6 +152,9 @@ def _po_chars(language: str) -> set[str]:
   po_path = TRANSLATIONS_DIR.joinpath(f"app_{language}.po")
   if po_path.is_file():
     chars.update(po_path.read_text(encoding="utf-8"))
+  # Fallback atlases are built once from these characters, so text only the supplement translates needs them too.
+  for supplement_path in supplement_files(language):
+    chars.update(supplement_path.read_text(encoding="utf-8"))
   return chars
 
 

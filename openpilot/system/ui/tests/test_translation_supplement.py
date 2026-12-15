@@ -29,8 +29,11 @@ def test_supplement_only_fills_missing_translations(tmp_path, monkeypatch):
   monkeypatch.setattr(multilang, 'SUPPLEMENT_DIR', tmp_path / 'supplement')
   translations, _ = load_catalog('xx')
   assert translations == {'Save': 'Base save', 'Empty': 'Filled', 'New': 'First file'}
+  # Font atlases read the same files, in the same order, to include every character they may draw.
+  assert [path.name for path in multilang.supplement_files('xx')] == ['a.po', 'b.po']
   write_po(tmp_path / 'app_yy.po', {'Save': 'Only base'})
   assert load_catalog('yy')[0] == {'Save': 'Only base'}
+  assert multilang.supplement_files('yy') == []
 
 
 def test_active_language_uses_supplement():
