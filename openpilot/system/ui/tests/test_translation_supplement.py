@@ -72,5 +72,6 @@ def test_supplement_entries_are_safe_display_templates(path):
     assert placeholders_match(source, target), entry.msgid
     if source:
       literal = re.sub(r'\{[^{}]*\}', '', entry.msgid).lower()
-      # All-stop-word templates match any digit-bearing text and produce broken mixed-language output.
-      assert any(word not in STOP_WORDS for word in re.findall(r'[a-z]+', literal)), entry.msgid
+      # An all-stop-word template ("{} to {}") only matches when every value before its last one is a number;
+      # with a single field ("to {}") nothing but a digit guards it, so it would swallow ordinary prose.
+      assert len(source) > 1 or any(word not in STOP_WORDS for word in re.findall(r'[a-z]+', literal)), entry.msgid

@@ -108,10 +108,12 @@ def install():
     wifi_init(self,*args)
     from openpilot.system.ui.lib.application import FontWeight
     from .menu_rows import lines
+    from openpilot.system.ui.lib.display_translation import DisplayText
     def ssid(rect):
+      name=DisplayText(self.text)  # a network name, never translated
       size=36
-      while size>28 and len(lines(self.text,size,True,self.LABEL_WIDTH))>1:size-=1
-      chunks=lines(self.text,size,True,self.LABEL_WIDTH)
+      while size>28 and len(lines(name,size,True,self.LABEL_WIDTH))>1:size-=1
+      chunks=lines(name,size,True,self.LABEL_WIDTH)
       for i,line in enumerate(chunks[:2]):
         rl.draw_text_ex(gui_app.font(FontWeight.BOLD),line,rl.Vector2(rect.x,rect.y+5+i*size),size,0,rl.WHITE)
     self._label.render=ssid

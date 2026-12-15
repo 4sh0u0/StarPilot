@@ -1,7 +1,7 @@
 """Parked Galaxy access: complete scan target and connection details in one screen."""
 from .menu_theme import rl,card,LOW,ICON_PURPLE,SECONDARY,INK,MUTED
 from .menu_icons import draw_label
-from .menu_rows import lines
+from .menu_rows import lines,shown
 from openpilot.system.ui.lib.application import gui_app,FontWeight
 
 def paint(page,rect,local):
@@ -14,7 +14,7 @@ def paint(page,rect,local):
   card(rl.Rectangle(x+8,y+8,wide,216),secondary=local)
   draw_label(label,x+22,y+24,40,SECONDARY if local else ICON_PURPLE)
   def text(value,left,top,size,bold=False,ink=INK):
-    rl.draw_text_ex(gui_app.font(FontWeight.BOLD if bold else FontWeight.MEDIUM),value,rl.Vector2(left,top),size,0,ink)
+    rl.draw_text_ex(gui_app.font(FontWeight.BOLD if bold else FontWeight.MEDIUM),shown(value),rl.Vector2(left,top),size,0,ink)
   text(label,x+23,y+75,29,True)
   contents=[str(info.value)]
   if not local and page._remote_state.is_visible:contents.append(page._remote_state.value)

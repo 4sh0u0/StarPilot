@@ -1,5 +1,6 @@
 """Umbra forms, swipe confirmations, and reading sheets in the private C4 preview."""
 import math
+import re
 
 from openpilot.starpilot.ui.raylib import rl
 from openpilot.system.ui.lib.application import FontWeight, gui_app
@@ -7,8 +8,10 @@ from openpilot.system.ui.lib.text_measure import measure_text_cached
 from openpilot.system.ui.widgets import Widget
 from openpilot.system.ui.widgets.scroller import Scroller
 from .menu_icons import texture
-from .menu_rows import lines
+from .menu_rows import lines,shown
 from .menu_theme import page_lines, card, ICON_PURPLE, INK, LOW, MUTED, SECONDARY, SURFACE
+
+CJK = re.compile('[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]')
 
 
 def text(value,x,y,size,color=INK,bold=False):
@@ -77,9 +80,12 @@ def render_form(self,_):
 
 
 def title_layout(title,max_width,max_height):
+  title=shown(title)
+  # Words never break mid-word, but CJK text has no spaces and wraps between characters.
+  words=[word for word in title.split() if not CJK.search(word)]
   for size in (35,32,29,26,23,20,18):
     chunks=lines(title,size,True,max_width)
-    if all(width(word,size,True)<=max_width for word in title.split()) and len(chunks)*(size+2)<=max_height:return size,chunks
+    if all(width(word,size,True)<=max_width for word in words) and len(chunks)*(size+2)<=max_height:return size,chunks
   return size,chunks
 
 
@@ -110,7 +116,7 @@ def draw_slide(slider,rect,danger):
   start_x=track.x+track.width-slider._circle_bg_txt.width
   x=start_x+slider._scroll_x_circle_filter.x
   thumb=rl.Rectangle(x+4,track.y+5,slider._circle_bg_txt.width-8,track.height-10)
-  label='Slide left to confirm'
+  label=shown('Slide left to confirm')
   alpha=max(0,round(255*(1-min(1,fraction*2))))
   if alpha:text(label,track.x+23,track.y+track.height/2-14,24,rl.Color(MUTED.r,MUTED.g,MUTED.b,alpha))
   corner(thumb,13,rl.Color(100,36,54,255) if danger else rl.Color(36,68,78,255))

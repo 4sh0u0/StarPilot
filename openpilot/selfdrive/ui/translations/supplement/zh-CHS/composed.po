@@ -1,0 +1,265 @@
+# StarPilot fork supplement for zh-CHS: strings the UI composes at runtime (labels, sentences).
+# Upstream translations win; keep each file under 120 KiB.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh-CHS\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: openpilot/starpilot/galaxy/web/js/galaxy-setting-row.js
+msgid "{} to {}"
+msgstr "{} 至 {}"
+
+msgid "Step: {}"
+msgstr "步长：{}"
+
+msgid "Auto at right"
+msgstr "最右侧为自动"
+
+#: openpilot/starpilot/ui/feature_settings_owner.py
+msgid "Aggressive Acceleration"
+msgstr "激进风格 · 加速"
+
+msgid "Aggressive Braking"
+msgstr "激进风格 · 刹车"
+
+msgid "Aggressive Following"
+msgstr "激进风格 · 跟车"
+
+msgid "Standard Acceleration"
+msgstr "标准风格 · 加速"
+
+msgid "Standard Braking"
+msgstr "标准风格 · 刹车"
+
+msgid "Standard Following"
+msgstr "标准风格 · 跟车"
+
+msgid "Relaxed Acceleration"
+msgstr "从容风格 · 加速"
+
+msgid "Relaxed Braking"
+msgstr "从容风格 · 刹车"
+
+msgid "Relaxed Following"
+msgstr "从容风格 · 跟车"
+
+msgid "Traffic Acceleration"
+msgstr "拥堵风格 · 加速"
+
+msgid "Traffic Braking"
+msgstr "拥堵风格 · 刹车"
+
+msgid "Traffic Following"
+msgstr "拥堵风格 · 跟车"
+
+msgid "Sport+"
+msgstr "运动+"
+
+msgid "Fahrenheit"
+msgstr "华氏度"
+
+msgid "Celsius"
+msgstr "摄氏度"
+
+#: openpilot/starpilot/ui/pip_owner.py
+msgid "Vehicle left crop"
+msgstr "车辆左侧裁剪"
+
+msgid "Vehicle left crop X"
+msgstr "车辆左侧裁剪 X"
+
+msgid "Vehicle left crop Y"
+msgstr "车辆左侧裁剪 Y"
+
+msgid "Vehicle right crop"
+msgstr "车辆右侧裁剪"
+
+msgid "Vehicle right crop X"
+msgstr "车辆右侧裁剪 X"
+
+msgid "Vehicle right crop Y"
+msgstr "车辆右侧裁剪 Y"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Requests End to End below this speed without a tracked lead, when the remaining driving conditions qualify."
+msgstr "车速低于此值且未跟踪到前车时请求端到端模式，前提是其余驾驶条件满足。"
+
+msgid "Requests End to End below this speed while following a lead, when the remaining driving conditions qualify."
+msgstr "车速低于此值且正在跟随前车时请求端到端模式，前提是其余驾驶条件满足。"
+
+msgid "Requests Chill at or above this speed without a tracked lead, when the remaining driving conditions qualify."
+msgstr "车速达到或高于此值且未跟踪到前车时请求安稳模式，前提是其余驾驶条件满足。"
+
+msgid "Requests Chill at or above this speed while following a lead, when the remaining driving conditions qualify."
+msgstr "车速达到或高于此值且正在跟随前车时请求安稳模式，前提是其余驾驶条件满足。"
+
+msgid "Distinguishes a turn from a lane change using the space beside the car. A signal requests End to End only when no adjacent lane is detected."
+msgstr "利用车旁的空间区分转弯和变道。仅在未检测到相邻车道时，打转向灯才会请求端到端模式。"
+
+msgid "Distinguishes a turn from a lane change using the space beside the car."
+msgstr "利用车旁的空间区分转弯和变道。"
+
+msgid "A signal requests End to End only when no adjacent lane is detected."
+msgstr "仅在未检测到相邻车道时，打转向灯才会请求端到端模式。"
+
+#: openpilot/starpilot/ui/wheel_feature.py, openpilot/starpilot/ui/conditional_feature.py
+msgid "Assigns the action performed by lkas press."
+msgstr "指定LKAS 键按下所执行的动作。"
+
+msgid "Assigns the action performed by main cruise press."
+msgstr "指定主巡航键按下所执行的动作。"
+
+msgid "Assigns the action performed by distance short press."
+msgstr "指定距离键短按所执行的动作。"
+
+msgid "Assigns the action performed by distance long press."
+msgstr "指定距离键长按所执行的动作。"
+
+msgid "Assigns the action performed by distance very long press."
+msgstr "指定距离键超长按所执行的动作。"
+
+msgid "Assigns the action performed by cancel short press."
+msgstr "指定取消键短按所执行的动作。"
+
+msgid "Assigns the action performed by cancel long press."
+msgstr "指定取消键长按所执行的动作。"
+
+msgid "Assigns the action performed by cancel very long press."
+msgstr "指定取消键超长按所执行的动作。"
+
+msgid "Assigns the action performed by mode press."
+msgstr "指定MODE 键短按所执行的动作。"
+
+msgid "Assigns the action performed by mode long press."
+msgstr "指定MODE 键长按所执行的动作。"
+
+msgid "Assigns the action performed by mode very long press."
+msgstr "指定MODE 键超长按所执行的动作。"
+
+msgid "Assigns the action performed by star button."
+msgstr "指定星标键所执行的动作。"
+
+msgid "Assigns the action performed by star long press."
+msgstr "指定星标键长按所执行的动作。"
+
+msgid "Assigns the action performed by star very long press."
+msgstr "指定星标键超长按所执行的动作。"
+
+msgid "Assigns the action performed by left paddle press."
+msgstr "指定左拨片按下所执行的动作。"
+
+msgid "Assigns the action performed by star button long press."
+msgstr "指定星标键长按所执行的动作。"
+
+msgid "Assigns the action performed by star button very long press."
+msgstr "指定星标键超长按所执行的动作。"
+
+msgid "Assigns the action performed by distance press."
+msgstr "指定距离键短按所执行的动作。"
+
+#: openpilot/starpilot/ui/torque_feature.py
+msgid "Friction threshold crawl"
+msgstr "蠕行摩擦阈值"
+
+msgid "Friction threshold low"
+msgstr "低速摩擦阈值"
+
+msgid "Friction threshold mid"
+msgstr "中速摩擦阈值"
+
+msgid "Friction threshold fast"
+msgstr "较高速摩擦阈值"
+
+msgid "Friction threshold highway"
+msgstr "高速公路摩擦阈值"
+
+msgid "Ff gain left"
+msgstr "左转转向增益"
+
+msgid "Ff gain right"
+msgstr "右转转向增益"
+
+msgid "Turn in boost left"
+msgstr "左转入弯增强"
+
+msgid "Turn in boost right"
+msgstr "右转入弯增强"
+
+msgid "Unwind taper left"
+msgstr "左转回正衰减"
+
+msgid "Unwind taper right"
+msgstr "右转回正衰减"
+
+msgid "Center taper max"
+msgstr "中心衰减"
+
+msgid "Highway center taper max"
+msgstr "高速公路中心衰减"
+
+msgid "Center deadband crawl deg"
+msgstr "蠕行中心死区"
+
+msgid "Center deadband low deg"
+msgstr "低速中心死区"
+
+msgid "Center deadband mid deg"
+msgstr "中速中心死区"
+
+msgid "Center deadband fast deg"
+msgstr "较高速中心死区"
+
+msgid "Center deadband highway deg"
+msgstr "高速公路中心死区"
+
+msgid "Turn in threshold reduction left"
+msgstr "左转入弯阈值"
+
+msgid "Turn in threshold reduction right"
+msgstr "右转入弯阈值"
+
+msgid "Unwind threshold increase left"
+msgstr "左转回正阈值"
+
+msgid "Unwind threshold increase right"
+msgstr "右转回正阈值"
+
+msgid "Crawl turn in ff boost left"
+msgstr "左转蠕行入弯增强"
+
+msgid "Crawl turn in ff boost right"
+msgstr "右转蠕行入弯增强"
+
+msgid "Low speed angle assist max torque"
+msgstr "低速角度辅助"
+
+msgid "Curvy speed min"
+msgstr "回正范围 · 下限车速"
+
+msgid "Curvy speed max"
+msgstr "回正范围 · 上限车速"
+
+msgid "Curvy turn in trim speed min"
+msgstr "入弯范围 · 下限车速"
+
+msgid "Curvy turn in trim speed max"
+msgstr "入弯范围 · 上限车速"
+
+msgid "Curvy turn in trim left"
+msgstr "左转入弯微调"
+
+msgid "Curvy turn in trim right"
+msgstr "右转入弯微调"
+
+msgid "Curvy unwind floor relief left"
+msgstr "左转回正下限放宽"
+
+msgid "Curvy unwind floor relief right"
+msgstr "右转回正下限放宽"
+
+msgid "Curvy unwind extra reduction left"
+msgstr "左转回正额外放宽"
+
+msgid "Curvy unwind extra reduction right"
+msgstr "右转回正额外放宽"

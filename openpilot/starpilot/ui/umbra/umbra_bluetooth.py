@@ -5,14 +5,15 @@ from openpilot.system.ui.widgets import Widget
 from openpilot.system.ui.widgets.scroller import Scroller
 from openpilot.selfdrive.ui.mici.widgets.button import GreyBigButton
 from .menu_theme import page_lines, rl, card, INK, MUTED, ICON_PURPLE, SECONDARY
-from .menu_rows import lines
+from .menu_rows import lines,shown
+from openpilot.system.ui.lib.display_translation import DisplayText
 from .menu_icons import draw_label, EXACT
 from .extra_glyphs import install as install_glyphs
 
 def txt(s,x,y,size,tint=INK,weight=FontWeight.BOLD):
-  rl.draw_text_ex(gui_app.font(weight),s,rl.Vector2(round(x),round(y)),size,0,tint)
+  rl.draw_text_ex(gui_app.font(weight),shown(s),rl.Vector2(round(x),round(y)),size,0,tint)
 
-@lru_cache(256)
+@lru_cache(256,typed=True)
 def fit(s,maxsize,maxwidth,maxheight):
   for size in range(maxsize,15,-1):
     parts=lines(s,size,True,maxwidth)
@@ -56,6 +57,8 @@ def fill(item,kind,r):
   hero=kind=='hero'
   action=kind=='action'
   name=casing(item.text)
+  if kind=='result' or getattr(item,'umbra_bt_device',False):
+    name=DisplayText(name)  # a device alias is a name, never translated
   value=item.value
   hue=SECONDARY if hero or role=='device' else ICON_PURPLE
   card(r,secondary=hero or role=='device',pressed=interactive and item.is_pressed)
