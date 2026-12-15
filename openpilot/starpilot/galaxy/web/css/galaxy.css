@@ -20,7 +20,7 @@
 .gx-vasm__editor h3, .gx-vasm__editor p { margin: 0; }
 .gx-vasm__editor label { display: grid; gap: 8px; }
 .gx-vasm__editor input[type=file] { max-width: 100%; }
-.gx-vasm__canvas { display: block; width: 100%; height: auto; min-width: 0; border: 1px solid var(--glass-border); border-radius: var(--radius-sm); touch-action: none; }
+.gx-vasm__canvas { display: block; width: 100%; height: auto; min-width: 0; border: 1px solid var(--glass-border); border-radius: var(--radius-sm); touch-action: pinch-zoom; }
 .gx-map-manager { padding: var(--panel-padding); }
 .gx-map-manager > .gx-section__header { margin: calc(-1 * var(--panel-padding)) calc(-1 * var(--panel-padding)) 0; }
 .gx-map-manager__body { display: grid; gap: 14px; }
@@ -179,7 +179,7 @@ min-height: 100dvh;
 padding: 0;
 -webkit-tap-highlight-color: transparent;
 text-rendering: optimizeSpeed;
-touch-action: pan-x pan-y;
+/* No touch-action here: pan-x pan-y blocked pinch-zoom on the whole page, so once iPhone had zoomed the page in (e.g. a field taking focus) it could not be pinched back out (WCAG 1.4.4). */
 -webkit-text-size-adjust: 100%;
 text-size-adjust: 100%;
 }
@@ -1168,6 +1168,8 @@ mask: radial-gradient(farthest-side, transparent calc(100% - 18px), #000 calc(10
 .gx-version-gap { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); padding: var(--sp-2); }
 .gx-navigation-map { position:relative; border-radius:12px; overflow:hidden; background:#20303b; margin-bottom:16px; }
 .gx-navigation-map canvas { display:block; width:100%; height:360px; touch-action:none; cursor:grab; }
+/* Once the page is zoomed in, the maps give pinch and pan back to the browser so it can zoom out again (page-zoom.js). */
+html.gx-page-zoomed :is(.gx-navigation-map canvas, .gx-offline-roads__map canvas) { touch-action: manipulation; }
 .gx-navigation-map__controls { position:absolute; top:12px; right:12px; display:flex; gap:6px; }
 .gx-navigation-map__credits { position:absolute; bottom:0; right:0; background:#fff; color:#222; padding:3px 7px; font-size:11px; }
 .gx-navigation-map__credits a { color:#2563eb; }

@@ -9,6 +9,12 @@ import { BluetoothNotice, bluetoothConnection } from "./bluetooth-notice.js"
 import { SettingsFeed, isPipCropRow, settingsBusy } from "./settings.js"
 import { GalaxySettingRow } from "./galaxy-setting-row.js"
 import { displayPoint, FORMATS, maskDraft, sourcePoint } from "./pip-geometry.js"
+import { DraftGesture } from "./page-zoom.js"
+
+// A pinch over the canvas zooms the page and leaves the crop as it was.
+const touchDraft = (vm) => vm._touchDraft ||= new DraftGesture(
+  () => ({ centerLeft: vm.state.centerLeft, centerRight: vm.state.centerRight, cropSize: vm.state.cropSize, activeSide: vm.state.activeSide, localNote: vm.state.localNote }),
+  (before) => { Object.assign(vm.state, before); vm._gesture = null; vm.redraw?.() })
 
 const SIDES = [
   { key: "centerRight", label: "Left camera", color: "#5ee5ee" },
@@ -78,7 +84,7 @@ export const PipPage = {
   },
   methods: {
     pointerDown(event) {
-      if (!this.canEdit) return
+      if (!this.canEdit || !touchDraft(this).down(event)) return
       const canvas = this.$refs.canvas
       const point = sourcePoint(event.clientX, event.clientY, canvas.getBoundingClientRect(), this.state.width, this.state.height, this.state.invert)
       if (!point) return
@@ -97,7 +103,7 @@ export const PipPage = {
       const center = this.state[this.state.activeSide]
       if (point && center) this.resizeCrop(Math.round(2 * Math.hypot(point[0] - center[0], point[1] - center[1])))
     },
-    pointerUp() { this._gesture = null },
+    pointerUp(event) { touchDraft(this).up(event); this._gesture = null },
     choose(side) { if (this.canEdit) this.state.activeSide = side },
     place(event) {
       if (!this.canEdit) return

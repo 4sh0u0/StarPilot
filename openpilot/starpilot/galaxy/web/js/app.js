@@ -1,4 +1,5 @@
 import { installDisclosureMotion } from './disclosure.js'
+import { installPageZoomState } from './page-zoom.js'
 import { startLocalization } from "./localization.js"
 import { rememberInstallPrompt } from "./install-app.js"
 import { toggleHaptic } from "./haptics.js"
@@ -16,6 +17,7 @@ import { Tools } from "./tools.js"
 import { galaxyTabIndex } from "./bluetooth-tabs.js"
 window.addEventListener("beforeinstallprompt", rememberInstallPrompt)
 installDisclosureMotion()
+installPageZoomState()
 
 const Logs = page(() => import("./logs.js").then((module) => module.Logs))
 const SoftwarePage = page(() => import("./software-status.js").then((module) => module.SoftwarePage))
