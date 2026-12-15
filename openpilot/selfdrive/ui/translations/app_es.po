@@ -23519,3 +23519,147 @@ msgstr "Almacenamiento y cuenta"
 
 msgid "End to End"
 msgstr "De extremo a extremo"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Run a lightweight cloudflared connector so the hostnames you set up in Cloudflare reach this comma. No VPN interface or firewall changes."
+msgstr "Ejecuta un conector cloudflared ligero para que los nombres de host que configures en Cloudflare lleguen a este comma. Sin interfaz VPN ni cambios en el firewall."
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "In the Cloudflare dashboard, open Networking › Tunnels › Create a tunnel, choose Cloudflared, and copy the token or the whole install command."
+msgstr "En el panel de Cloudflare, abre Networking › Tunnels › Create a tunnel, elige Cloudflared y copia el token o el comando de instalación completo."
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Then add public hostnames for this tunnel and protect them with Cloudflare Access, for example:"
+msgstr "Después añade nombres de host públicos a este túnel y protégelos con Cloudflare Access, por ejemplo:"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "The first connection downloads cloudflared and can take a while. The token is only sent to this comma. Galaxy opened through the tunnel still asks for the Galaxy password."
+msgstr "La primera conexión descarga cloudflared y puede tardar un poco. El token solo se envía a este comma. Galaxy abierto a través del túnel sigue pidiendo la contraseña de Galaxy."
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Tunnel token"
+msgstr "Token del túnel"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Tunnel protocol"
+msgstr "Protocolo del túnel"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Automatic (QUIC, falls back to HTTP/2)"
+msgstr "Automático (QUIC, si falla HTTP/2)"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "HTTP/2 (TCP, best when cellular blocks QUIC)"
+msgstr "HTTP/2 (TCP, ideal si la red móvil bloquea QUIC)"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "QUIC only"
+msgstr "Solo QUIC"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Tunnel"
+msgstr "Túnel"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Protocol"
+msgstr "Protocolo"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Use HTTP/2 if the tunnel will not connect on cellular."
+msgstr "Usa HTTP/2 si el túnel no conecta con datos móviles."
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Client"
+msgstr "Cliente"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Connector"
+msgstr "Conector"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Starts automatically when the comma boots."
+msgstr "Se inicia automáticamente al arrancar el comma."
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Paused. The token is kept, so you can turn it back on without pasting it again."
+msgstr "En pausa. El token se conserva, así que puedes volver a activarlo sin pegarlo de nuevo."
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Connected to Cloudflare"
+msgstr "Conectado a Cloudflare"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Waiting for Cloudflare"
+msgstr "Esperando a Cloudflare"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Connect to your comma to set up Cloudflare Tunnel."
+msgstr "Conéctate a tu comma para configurar Cloudflare Tunnel."
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Checking Cloudflare Tunnel…"
+msgstr "Comprobando Cloudflare Tunnel…"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Cloudflare Tunnel is not available in this build."
+msgstr "Cloudflare Tunnel no está disponible en esta versión."
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "The last Cloudflare Tunnel task failed."
+msgstr "La última tarea de Cloudflare Tunnel falló."
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Last task output"
+msgstr "Salida de la última tarea"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Switching protocol"
+msgstr "Cambiando protocolo"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Switching protocol…"
+msgstr "Cambiando protocolo…"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Stopping"
+msgstr "Deteniendo"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Stopping…"
+msgstr "Deteniendo…"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Updating"
+msgstr "Actualizando"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Updating…"
+msgstr "Actualizando…"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Removing"
+msgstr "Eliminando"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Removing…"
+msgstr "Eliminando…"
+
+#: openpilot/starpilot/galaxy/cloudflared_tunnel.py
+msgid "Paste the tunnel token."
+msgstr "Pega el token del túnel."
+
+#: openpilot/starpilot/galaxy/cloudflared_tunnel.py
+msgid "That does not look like a Cloudflare Tunnel token."
+msgstr "Eso no parece un token de Cloudflare Tunnel."
+
+#: openpilot/starpilot/galaxy/cloudflared_tunnel.py
+msgid "Choose auto, HTTP/2 or QUIC."
+msgstr "Elige automático, HTTP/2 o QUIC."
+
+#: openpilot/starpilot/galaxy/cloudflared_tunnel.py
+msgid "Another Cloudflare Tunnel task is still running."
+msgstr "Otra tarea de Cloudflare Tunnel sigue en curso."
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Park before changing Cloudflare Tunnel."
+msgstr "Aparca antes de cambiar Cloudflare Tunnel."

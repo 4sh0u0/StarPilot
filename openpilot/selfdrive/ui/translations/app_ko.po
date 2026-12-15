@@ -23515,3 +23515,147 @@ msgstr "저장 공간 및 계정"
 
 msgid "End to End"
 msgstr "엔드투엔드"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Run a lightweight cloudflared connector so the hostnames you set up in Cloudflare reach this comma. No VPN interface or firewall changes."
+msgstr "가벼운 cloudflared 커넥터를 실행해 Cloudflare에서 설정한 호스트 이름으로 이 comma에 접속할 수 있게 합니다. VPN 인터페이스나 방화벽은 변경하지 않습니다."
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "In the Cloudflare dashboard, open Networking › Tunnels › Create a tunnel, choose Cloudflared, and copy the token or the whole install command."
+msgstr "Cloudflare 대시보드에서 Networking › Tunnels › Create a tunnel을 열고 Cloudflared를 선택한 다음 토큰 또는 설치 명령 전체를 복사하세요."
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Then add public hostnames for this tunnel and protect them with Cloudflare Access, for example:"
+msgstr "그다음 이 터널에 공개 호스트 이름을 추가하고 Cloudflare Access로 보호하세요. 예:"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "The first connection downloads cloudflared and can take a while. The token is only sent to this comma. Galaxy opened through the tunnel still asks for the Galaxy password."
+msgstr "처음 연결할 때 cloudflared를 다운로드하므로 시간이 걸릴 수 있습니다. 토큰은 이 comma로만 전송됩니다. 터널로 연 Galaxy도 Galaxy 비밀번호를 요구합니다."
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Tunnel token"
+msgstr "터널 토큰"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Tunnel protocol"
+msgstr "터널 프로토콜"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Automatic (QUIC, falls back to HTTP/2)"
+msgstr "자동 (QUIC, 실패 시 HTTP/2)"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "HTTP/2 (TCP, best when cellular blocks QUIC)"
+msgstr "HTTP/2 (TCP, 모바일 네트워크가 QUIC을 막을 때 적합)"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "QUIC only"
+msgstr "QUIC만"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Tunnel"
+msgstr "터널"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Protocol"
+msgstr "프로토콜"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Use HTTP/2 if the tunnel will not connect on cellular."
+msgstr "모바일 네트워크에서 연결되지 않으면 HTTP/2를 사용하세요."
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Client"
+msgstr "클라이언트"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Connector"
+msgstr "커넥터"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Starts automatically when the comma boots."
+msgstr "comma가 부팅되면 자동으로 시작됩니다."
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Paused. The token is kept, so you can turn it back on without pasting it again."
+msgstr "일시 중지됨. 토큰이 유지되므로 다시 붙여넣지 않고 켤 수 있습니다."
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Connected to Cloudflare"
+msgstr "Cloudflare에 연결됨"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Waiting for Cloudflare"
+msgstr "Cloudflare 대기 중"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Connect to your comma to set up Cloudflare Tunnel."
+msgstr "Cloudflare Tunnel을 설정하려면 comma에 연결하세요."
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Checking Cloudflare Tunnel…"
+msgstr "Cloudflare Tunnel 확인 중…"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Cloudflare Tunnel is not available in this build."
+msgstr "이 빌드에서는 Cloudflare Tunnel을 사용할 수 없습니다."
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "The last Cloudflare Tunnel task failed."
+msgstr "마지막 Cloudflare Tunnel 작업이 실패했습니다."
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Last task output"
+msgstr "마지막 작업 출력"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Switching protocol"
+msgstr "프로토콜 전환 중"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Switching protocol…"
+msgstr "프로토콜 전환 중…"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Stopping"
+msgstr "중지 중"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Stopping…"
+msgstr "중지 중…"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Updating"
+msgstr "업데이트 중"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Updating…"
+msgstr "업데이트 중…"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Removing"
+msgstr "제거 중"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Removing…"
+msgstr "제거 중…"
+
+#: openpilot/starpilot/galaxy/cloudflared_tunnel.py
+msgid "Paste the tunnel token."
+msgstr "터널 토큰을 붙여넣으세요."
+
+#: openpilot/starpilot/galaxy/cloudflared_tunnel.py
+msgid "That does not look like a Cloudflare Tunnel token."
+msgstr "Cloudflare Tunnel 토큰이 아닌 것 같습니다."
+
+#: openpilot/starpilot/galaxy/cloudflared_tunnel.py
+msgid "Choose auto, HTTP/2 or QUIC."
+msgstr "자동, HTTP/2, QUIC 중에서 선택하세요."
+
+#: openpilot/starpilot/galaxy/cloudflared_tunnel.py
+msgid "Another Cloudflare Tunnel task is still running."
+msgstr "다른 Cloudflare Tunnel 작업이 아직 실행 중입니다."
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Park before changing Cloudflare Tunnel."
+msgstr "Cloudflare Tunnel을 변경하기 전에 주차하세요."

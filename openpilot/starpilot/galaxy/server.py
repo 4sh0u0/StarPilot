@@ -2099,10 +2099,8 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
           self.json(202, result)
         return
       if path == '/api/galaxy/cloudflared':
-        # Changing the tunnel from a tunnelled request could cut that same request off.
-        if getattr(self.server, 'remote_transport', False) or not self.direct_local():
-          self.json(403, {'error': 'Change Cloudflare Tunnel from the local device network'})
-          return
+        # Remote sessions (e.g. Firestar Link) may change it too: the job runs in the
+        # background, so the response is sent before the tunnel restarts.
         if not self.require_session():
           return
         if not parked():

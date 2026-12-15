@@ -58,7 +58,7 @@ try {
   await vm.load()
   await nextTick()
   assert.ok(vm.connected)
-  assert.match(text(host), /4 connections to Cloudflare/)
+  assert.match(text(host), /Connected to Cloudflare/)
   assert.match(text(host), /cloudflared 2026\.12\.0/)
   const select = all(host).find(item => item.type === 'select' && item.props['aria-label'] === 'Tunnel protocol')
   assert.equal(select.props.value, 'http2')

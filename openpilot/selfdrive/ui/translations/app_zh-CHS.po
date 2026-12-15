@@ -23886,3 +23886,147 @@ msgstr "{}{} 份报告 · {}{} 已存储"
 msgid "✓ SUBSCRIBED"
 msgstr "✓ 已订阅"
 
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Run a lightweight cloudflared connector so the hostnames you set up in Cloudflare reach this comma. No VPN interface or firewall changes."
+msgstr "运行轻量的 cloudflared 连接器，让你在 Cloudflare 上设置的主机名可以访问这台 comma。不会创建 VPN 网卡，也不改防火墙。"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "In the Cloudflare dashboard, open Networking › Tunnels › Create a tunnel, choose Cloudflared, and copy the token or the whole install command."
+msgstr "在 Cloudflare 控制台打开 Networking › Tunnels › Create a tunnel，选择 Cloudflared，然后复制 token 或整条安装命令。"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Then add public hostnames for this tunnel and protect them with Cloudflare Access, for example:"
+msgstr "然后给这个隧道添加公网主机名，并用 Cloudflare Access 保护起来，例如："
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "The first connection downloads cloudflared and can take a while. The token is only sent to this comma. Galaxy opened through the tunnel still asks for the Galaxy password."
+msgstr "第一次连接会下载 cloudflared，可能需要一点时间。token 只会发送到这台 comma。通过隧道打开 Galaxy 时仍需要输入 Galaxy 密码。"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Tunnel token"
+msgstr "隧道 token"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Tunnel protocol"
+msgstr "隧道协议"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Automatic (QUIC, falls back to HTTP/2)"
+msgstr "自动（QUIC，失败时改用 HTTP/2）"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "HTTP/2 (TCP, best when cellular blocks QUIC)"
+msgstr "HTTP/2（TCP，蜂窝网络封锁 QUIC 时最稳）"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "QUIC only"
+msgstr "仅 QUIC"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Tunnel"
+msgstr "隧道"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Protocol"
+msgstr "协议"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Use HTTP/2 if the tunnel will not connect on cellular."
+msgstr "蜂窝网络下连不上时请改用 HTTP/2。"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Client"
+msgstr "客户端"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Connector"
+msgstr "连接器"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Starts automatically when the comma boots."
+msgstr "comma 开机时自动启动。"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Paused. The token is kept, so you can turn it back on without pasting it again."
+msgstr "已暂停。token 会保留，重新开启时不用再粘贴。"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Connected to Cloudflare"
+msgstr "已连接到 Cloudflare"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Waiting for Cloudflare"
+msgstr "正在等待 Cloudflare"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Connect to your comma to set up Cloudflare Tunnel."
+msgstr "连接到你的 comma 后才能设置 Cloudflare Tunnel。"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Checking Cloudflare Tunnel…"
+msgstr "正在检查 Cloudflare Tunnel…"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Cloudflare Tunnel is not available in this build."
+msgstr "此版本不包含 Cloudflare Tunnel。"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "The last Cloudflare Tunnel task failed."
+msgstr "上一次 Cloudflare Tunnel 操作失败。"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Last task output"
+msgstr "上次操作输出"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Switching protocol"
+msgstr "正在切换协议"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Switching protocol…"
+msgstr "正在切换协议…"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Stopping"
+msgstr "正在停止"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Stopping…"
+msgstr "正在停止…"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Updating"
+msgstr "正在更新"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Updating…"
+msgstr "正在更新…"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Removing"
+msgstr "正在删除"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Removing…"
+msgstr "正在删除…"
+
+#: openpilot/starpilot/galaxy/cloudflared_tunnel.py
+msgid "Paste the tunnel token."
+msgstr "请粘贴隧道 token。"
+
+#: openpilot/starpilot/galaxy/cloudflared_tunnel.py
+msgid "That does not look like a Cloudflare Tunnel token."
+msgstr "这看起来不像 Cloudflare Tunnel 的 token。"
+
+#: openpilot/starpilot/galaxy/cloudflared_tunnel.py
+msgid "Choose auto, HTTP/2 or QUIC."
+msgstr "请选择自动、HTTP/2 或 QUIC。"
+
+#: openpilot/starpilot/galaxy/cloudflared_tunnel.py
+msgid "Another Cloudflare Tunnel task is still running."
+msgstr "另一个 Cloudflare Tunnel 操作仍在进行中。"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Park before changing Cloudflare Tunnel."
+msgstr "请先停车再修改 Cloudflare Tunnel。"

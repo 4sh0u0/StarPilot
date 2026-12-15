@@ -31,7 +31,7 @@ export const CloudflaredTunnel = {
       return { text: 'Not set up', cls: 'gx-starport-pill--soon' }
     },
     connectionText() {
-      if (this.connected) return `${this.connections} connection${this.connections === 1 ? '' : 's'} to Cloudflare`
+      if (this.connected) return 'Connected to Cloudflare'
       if (!this.enabled) return 'Paused'
       return this.status?.running ? 'Waiting for Cloudflare' : 'Not running'
     },
@@ -94,7 +94,7 @@ export const CloudflaredTunnel = {
           <h3>Cloudflare Tunnel</h3>
           <span v-if="mode === 'local' && !loading && status" class="gx-starport-pill" :class="pill.cls">{{ pill.text }}</span>
         </div>
-        <p>Run a lightweight cloudflared connector so the hostnames you set up in Cloudflare (Galaxy, SSH) reach this comma. No VPN interface or firewall changes.</p>
+        <p>Run a lightweight cloudflared connector so the hostnames you set up in Cloudflare reach this comma. No VPN interface or firewall changes.</p>
       </div>
     </div>
     <div class="gx-step__body">
@@ -122,7 +122,8 @@ export const CloudflaredTunnel = {
             <div class="gx-row gx-remote-row">
               <div class="gx-row__info">
                 <span class="gx-row__label">Client</span>
-                <span class="gx-row__desc">{{ status.installedVersion ? 'cloudflared ' + status.installedVersion : 'Not downloaded' }}</span>
+                <span v-if="status.installedVersion" class="gx-row__desc" translate="no">cloudflared {{ status.installedVersion }}</span>
+                <span v-else class="gx-row__desc">Not downloaded</span>
               </div>
               <button type="button" class="gx-btn gx-btn--tonal" :disabled="working" @click="run('update')">Update</button>
             </div>
@@ -140,7 +141,12 @@ export const CloudflaredTunnel = {
           </div>
         </template>
         <template v-else>
-          <p>In the Cloudflare dashboard, open Networking › Tunnels › Create a tunnel, choose Cloudflared, and copy the token (or the whole install command). Then add public hostnames for this tunnel, for example Galaxy on http://localhost:8082 and SSH on ssh://localhost:22, and protect them with Cloudflare Access.</p>
+          <p>In the Cloudflare dashboard, open Networking › Tunnels › Create a tunnel, choose Cloudflared, and copy the token or the whole install command.</p>
+          <p>Then add public hostnames for this tunnel and protect them with Cloudflare Access, for example:</p>
+          <ul translate="no">
+            <li><code>Galaxy → http://localhost:8082</code></li>
+            <li><code>SSH → ssh://localhost:22</code></li>
+          </ul>
           <div class="gx-actions">
             <input class="gx-field gx-filter-field" type="password" v-model="token" autocomplete="off" spellcheck="false" placeholder="Tunnel token" aria-label="Tunnel token" @keydown.enter="token.trim() && run('setup')" />
             <select class="gx-field" aria-label="Tunnel protocol" :value="protocol" @change="protocol = $event.target.value">
@@ -148,7 +154,7 @@ export const CloudflaredTunnel = {
             </select>
             <button type="button" class="gx-btn" :disabled="!token.trim() || working" @click="run('setup')">{{ working ? 'Connecting…' : 'Connect' }}</button>
           </div>
-          <p class="gx-note">The first connection downloads cloudflared (about 40 MB). The token is only sent to this comma. Galaxy opened through the tunnel still asks for the Galaxy password.</p>
+          <p class="gx-note">The first connection downloads cloudflared and can take a while. The token is only sent to this comma. Galaxy opened through the tunnel still asks for the Galaxy password.</p>
         </template>
         <GxState v-if="working" loading>{{ workingLabel }}…</GxState>
         <GxNotice v-if="job && job.state === 'failed' && !working" tone="danger">The last Cloudflare Tunnel task failed.</GxNotice>

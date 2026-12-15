@@ -23506,3 +23506,147 @@ msgstr ""
 #: openpilot/starpilot/galaxy/web/js/spotify.js
 msgid "Storage & Account"
 msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Run a lightweight cloudflared connector so the hostnames you set up in Cloudflare reach this comma. No VPN interface or firewall changes."
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "In the Cloudflare dashboard, open Networking › Tunnels › Create a tunnel, choose Cloudflared, and copy the token or the whole install command."
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Then add public hostnames for this tunnel and protect them with Cloudflare Access, for example:"
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "The first connection downloads cloudflared and can take a while. The token is only sent to this comma. Galaxy opened through the tunnel still asks for the Galaxy password."
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Tunnel token"
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Tunnel protocol"
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Automatic (QUIC, falls back to HTTP/2)"
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "HTTP/2 (TCP, best when cellular blocks QUIC)"
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "QUIC only"
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Tunnel"
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Protocol"
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Use HTTP/2 if the tunnel will not connect on cellular."
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Client"
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Connector"
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Starts automatically when the comma boots."
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Paused. The token is kept, so you can turn it back on without pasting it again."
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Connected to Cloudflare"
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Waiting for Cloudflare"
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Connect to your comma to set up Cloudflare Tunnel."
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Checking Cloudflare Tunnel…"
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Cloudflare Tunnel is not available in this build."
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "The last Cloudflare Tunnel task failed."
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Last task output"
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Switching protocol"
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Switching protocol…"
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Stopping"
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Stopping…"
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Updating"
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Updating…"
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Removing"
+msgstr ""
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Removing…"
+msgstr ""
+
+#: openpilot/starpilot/galaxy/cloudflared_tunnel.py
+msgid "Paste the tunnel token."
+msgstr ""
+
+#: openpilot/starpilot/galaxy/cloudflared_tunnel.py
+msgid "That does not look like a Cloudflare Tunnel token."
+msgstr ""
+
+#: openpilot/starpilot/galaxy/cloudflared_tunnel.py
+msgid "Choose auto, HTTP/2 or QUIC."
+msgstr ""
+
+#: openpilot/starpilot/galaxy/cloudflared_tunnel.py
+msgid "Another Cloudflare Tunnel task is still running."
+msgstr ""
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Park before changing Cloudflare Tunnel."
+msgstr ""
