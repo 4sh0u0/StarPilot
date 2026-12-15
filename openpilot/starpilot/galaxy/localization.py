@@ -1,5 +1,7 @@
 """Read the device's shared language and expose its existing openpilot catalog."""
 
+import gzip
+import json
 from functools import lru_cache
 
 from openpilot.starpilot.galaxy.localization_settings import LANGUAGES
@@ -13,6 +15,13 @@ def catalog(code):
     return {}
   messages, _ = load_catalog(code)
   return {source: translated for source, translated in messages.items() if translated and source != translated}
+
+
+@lru_cache(maxsize=1)
+def compressed_catalog(code):
+  """The full snapshot for code as gzip JSON: CJK catalogs pass 1 MB as plain JSON and Galaxy allows the request 4 seconds."""
+  body = json.dumps({"language": code, "messages": catalog(code)}, ensure_ascii=False, allow_nan=False).encode()
+  return gzip.compress(body, compresslevel=6, mtime=0)
 
 
 def language_snapshot(params, previous=""):
