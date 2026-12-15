@@ -144,7 +144,7 @@ export const CloudflaredTunnel = {
           <p>In the Cloudflare dashboard, open Networking › Tunnels › Create a tunnel, choose Cloudflared, and copy the token or the whole install command.</p>
           <p>Then add public hostnames for this tunnel and protect them with Cloudflare Access, for example:</p>
           <ul translate="no">
-            <li><code>Galaxy → http://localhost:8082</code></li>
+            <li><code>Galaxy → http://localhost:8085</code></li>
             <li><code>SSH → ssh://localhost:22</code></li>
           </ul>
           <div class="gx-actions">

@@ -66,7 +66,7 @@ class _LocalHTTPServer(ThreadingHTTPServer):
     return request, address
 
   def loopback(self, request) -> bool:
-    if getattr(self, 'remote_transport', False):
+    if getattr(self, 'remote_transport', False) or getattr(self, 'tunnel_transport', False):
       return False
     try:
       return request.getpeername()[0] == request.getsockname()[0] == '127.0.0.1'

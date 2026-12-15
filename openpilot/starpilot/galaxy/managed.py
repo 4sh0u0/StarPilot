@@ -7,7 +7,7 @@ import time
 
 from openpilot.starpilot.galaxy.mdns import run as run_mdns
 from openpilot.starpilot.galaxy.server import make_server
-from openpilot.starpilot.galaxy.server import make_remote_server
+from openpilot.starpilot.galaxy.server import make_remote_server, make_tunnel_server
 from openpilot.starpilot.galaxy.remote import default_remote_pairing, make_gateway_auth_server
 from openpilot.starpilot.galaxy.remote_service import supervise_tunnel
 
@@ -116,12 +116,18 @@ def main() -> None:
     pairing = default_remote_pairing()
     remote_server = make_remote_server(server)
     try:
+      tunnel_server = make_tunnel_server(server)
+    except BaseException:
+      remote_server.server_close()
+      raise
+    try:
       from openpilot.common.params import Params
       params = Params()
       from openpilot.starpilot.connect.provider import galaxy_device_id
       auth_server = make_gateway_auth_server(pairing, lambda: galaxy_device_id(params))
     except BaseException:
       remote_server.server_close()
+      tunnel_server.server_close()
       raise
   except BaseException:
     server.server_close()
@@ -131,7 +137,7 @@ def main() -> None:
   mdns = threading.Thread(target=run_mdns, args=(mdns_stop, server.server_port), name='galaxy-mdns', daemon=True)
   mdns.start()
   try:
-    serve_managed(server, extra_servers=(remote_server, auth_server), tunnel=lambda stop: supervise_tunnel(stop, pairing))
+    serve_managed(server, extra_servers=(remote_server, tunnel_server, auth_server), tunnel=lambda stop: supervise_tunnel(stop, pairing))
   finally:
     mdns_stop.set()
     mdns.join(timeout=3)

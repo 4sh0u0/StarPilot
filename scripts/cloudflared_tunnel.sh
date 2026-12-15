@@ -4,7 +4,7 @@
 # cloudflared is a single static binary: no apt, no TUN interface and no
 # firewall rules. It only opens outbound connections to Cloudflare, which then
 # routes the public hostnames configured for the tunnel in the Cloudflare
-# dashboard (for example Galaxy on http://localhost:8082 or SSH on
+# dashboard (for example Galaxy on http://localhost:8085 or SSH on
 # ssh://localhost:22) to this device.
 #
 # Everything lives in /data/cloudflared, since / is read-only on AGNOS. The
