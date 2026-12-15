@@ -13,7 +13,7 @@ export const PROTOCOL_OPTIONS = [
 export const CloudflaredTunnel = {
   name: 'CloudflaredTunnel',
   components: { GxState, GxNotice },
-  props: { step: { type: Number, default: 4 }, mode: { type: String, required: true }, unauthorized: { type: Function, required: true } },
+  props: { step: { type: Number, default: 3 }, mode: { type: String, required: true }, unauthorized: { type: Function, required: true } },
   data: () => ({ loading: true, status: null, token: '', protocol: 'auto', busy: false, error: '', detailsOpen: false, generation: 0 }),
   computed: {
     protocols: () => PROTOCOL_OPTIONS,
