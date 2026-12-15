@@ -1054,11 +1054,11 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
           return
         if pairing_authority is not None:
           parked()
-        from openpilot.starpilot.galaxy.remote_service import frpc_binary
+        from openpilot.starpilot.galaxy.remote_service import TUNNEL_STATE, frpc_binary
         record = pairing.read()
         legacy_available = access.legacy_available()
         self.json(200, {'paired': record is not None, 'url': pairing.url(record['slug']) if record else '',
-                        'tunnelClientAvailable': frpc_binary() is not None,
+                        'tunnelClientAvailable': frpc_binary() is not None, 'tunnel': TUNNEL_STATE.snapshot(),
                         'legacyPassword': access.status().status == AccessStatus.LEGACY_IMPORT_AVAILABLE,
                         'legacyPairingAvailable': legacy_available is True})
       elif path == '/api/galaxy/qr.svg':

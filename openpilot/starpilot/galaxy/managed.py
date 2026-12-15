@@ -9,7 +9,7 @@ from openpilot.starpilot.galaxy.mdns import run as run_mdns
 from openpilot.starpilot.galaxy.server import make_server
 from openpilot.starpilot.galaxy.server import make_remote_server, make_tunnel_server
 from openpilot.starpilot.galaxy.remote import default_remote_pairing, make_gateway_auth_server
-from openpilot.starpilot.galaxy.remote_service import supervise_tunnel
+from openpilot.starpilot.galaxy.remote_service import TUNNEL_STATE, supervise_tunnel
 
 
 def serve_managed(server, *, extra_servers=(), tunnel=None) -> None:
@@ -124,7 +124,7 @@ def main() -> None:
       from openpilot.common.params import Params
       params = Params()
       from openpilot.starpilot.connect.provider import galaxy_device_id
-      auth_server = make_gateway_auth_server(pairing, lambda: galaxy_device_id(params))
+      auth_server = make_gateway_auth_server(pairing, lambda: galaxy_device_id(params), on_busy=TUNNEL_STATE.gateway_busy)
     except BaseException:
       remote_server.server_close()
       tunnel_server.server_close()
