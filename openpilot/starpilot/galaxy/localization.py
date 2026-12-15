@@ -4,14 +4,14 @@ from functools import lru_cache
 
 from openpilot.starpilot.galaxy.localization_settings import LANGUAGES
 from openpilot.starpilot.saved_source import read_saved
-from openpilot.system.ui.lib.multilang import TRANSLATIONS_DIR, load_translations
+from openpilot.system.ui.lib.multilang import load_catalog
 
 
 @lru_cache(maxsize=1)
 def catalog(code):
   if code == "en":
     return {}
-  messages, _ = load_translations(TRANSLATIONS_DIR.joinpath(f"app_{code}.po"))
+  messages, _ = load_catalog(code)
   return {source: translated for source, translated in messages.items() if translated and source != translated}
 
 

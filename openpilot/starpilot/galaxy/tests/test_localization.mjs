@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { translateText, localizeDocument, startLocalization, LANGUAGE_RECHECK_MS, LANGUAGE_RETRY_MS } from "../web/js/localization.js"
+import { translateText, localizeDocument, startLocalization, localize, LANGUAGE_RECHECK_MS, LANGUAGE_RETRY_MS } from "../web/js/localization.js"
 
 assert.equal(translateText("  Home\n", { Home: "ホーム" }), "  ホーム\n")
 assert.equal(translateText("SpeedLimitController", {}), "SpeedLimitController")
@@ -23,14 +23,16 @@ class Element {
 const text = value => ({ nodeType: 3, nodeValue: value })
 const label = text("Home"), dynamic = text("Save"), technical = text("Save")
 const input = new Element("input", { placeholder: "Search", value: "Home" })
+const group = new Element("optgroup", { label: "Home" })
 const root = new Element("main", {}, [new Element("button", { title: "Home" }, [label]),
   new Element("span", {}, [dynamic]), new Element("code", {}, [technical]), input,
-  new Element("span", { translate: "no" }, [text("Save")])])
+  new Element("span", { translate: "no" }, [text("Save")]), group])
 const records = new WeakMap()
 localizeDocument(root, { language: "ja", messages: { Home: "ホーム", Save: "保存", Search: "検索" } }, records)
 assert.equal(label.nodeValue, "ホーム")
 assert.equal(input.attrs.placeholder, "検索")
 assert.equal(input.attrs.value, "Home")
+assert.equal(group.attrs.label, "ホーム", "optgroup labels are visible headings")
 assert.equal(technical.nodeValue, "Save")
 assert.equal(doc.documentElement.lang, "ja")
 dynamic.nodeValue = "Home" // Vue changed the source while another language was active.
@@ -101,4 +103,39 @@ assert.equal(translateText('Reset Language to default', {Language:'Sprache','Res
   assert.equal(listeners.visibilitychange, undefined)
   globalThis.setTimeout = realSetTimeout; globalThis.clearTimeout = realClearTimeout
   delete globalThis.document; delete globalThis.MutationObserver
+}
+
+{
+  // Native confirm() text follows the last confirmed catalog, including its templates.
+  const realSetTimeout = globalThis.setTimeout
+  globalThis.MutationObserver = class { observe() {} disconnect() {} }
+  assert.equal(localize("Unpair from Galaxy?"), "Unpair from Galaxy?", "English until a catalog loads")
+  const fetcher = async () => new Response(JSON.stringify({ language: "zh-CHS", messages: {
+    "Unpair from Galaxy?": "要取消与 Galaxy 的配对吗？", "Delete all {} and their saved artifacts?": "要删除全部 {} 及其保存的文件吗？" } }),
+    { status: 200, headers: { "Content-Type": "application/json" } })
+  const stop = startLocalization(new Element("main", {}, [text("Home")]), fetcher)
+  await new Promise(resolve => realSetTimeout(resolve, 20))
+  stop()
+  assert.equal(localize("Unpair from Galaxy?"), "要取消与 Galaxy 的配对吗？")
+  assert.equal(localize("Delete all 3 drives and their saved artifacts?"), "要删除全部 3 drives 及其保存的文件吗？")
+  assert.equal(localize(undefined), undefined)
+  delete globalThis.MutationObserver
+}
+
+{
+  // Text Vue inserts while a pass is pending must not be lost when apply() disconnects the observer.
+  const realSetTimeout = globalThis.setTimeout
+  const late = text("Save"), host = new Element("section", {}, [late])
+  host.isConnected = true
+  let queued = []
+  globalThis.MutationObserver = class { observe() {} disconnect() { queued = [] } takeRecords() { const records = queued; queued = []; return records } }
+  const fetcher = async () => {
+    queued = [{ target: host }]
+    return new Response(JSON.stringify({ language: "ja", messages: { Save: "保存" } }), { status: 200, headers: { "Content-Type": "application/json" } })
+  }
+  const stop = startLocalization(new Element("main", {}, [text("Home")]), fetcher)
+  await new Promise(resolve => realSetTimeout(resolve, 20))
+  stop()
+  assert.equal(late.nodeValue, "保存")
+  delete globalThis.MutationObserver
 }

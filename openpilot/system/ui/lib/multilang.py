@@ -19,6 +19,8 @@ SYSTEM_UI_DIR = os.path.join(BASEDIR, "openpilot/system", "ui")
 UI_DIR = files("openpilot.selfdrive.ui")
 TRANSLATIONS_DIR = UI_DIR.joinpath("translations")
 LANGUAGES_FILE = TRANSLATIONS_DIR.joinpath("languages.json")
+# Fork-local catalogs (supplement/<code>/*.po) that only fill translations the upstream app_<code>.po lacks.
+SUPPLEMENT_DIR = TRANSLATIONS_DIR.joinpath("supplement")
 
 FONT_FALLBACK_LANGUAGES = [
   "th",
@@ -152,6 +154,22 @@ def load_translations(path) -> tuple[dict[str, str], dict[str, list[str]]]:
   return translations, plurals
 
 
+def load_catalog(code: str) -> tuple[dict[str, str], dict[str, list[str]]]:
+  """Load app_<code>.po, then fill its missing or empty translations from supplement/<code>/*.po.
+
+  Upstream translations always win, so syncing upstream never needs to touch the supplement files.
+  """
+  translations, plurals = load_translations(TRANSLATIONS_DIR.joinpath(f"app_{code}.po"))
+  supplement = SUPPLEMENT_DIR.joinpath(code)
+  if supplement.is_dir():
+    for path in sorted((entry for entry in supplement.iterdir() if entry.name.endswith(".po")), key=lambda entry: entry.name):
+      extra, _ = load_translations(path)
+      for msgid, msgstr in extra.items():
+        if msgstr and not translations.get(msgid):
+          translations[msgid] = msgstr
+  return translations, plurals
+
+
 class Multilang:
   def __init__(self):
     self._params = Params() if Params is not None else None
@@ -173,8 +191,7 @@ class Multilang:
 
   def setup(self):
     try:
-      po_path = TRANSLATIONS_DIR.joinpath(f'app_{self._language}.po')
-      self._translations, self._plurals = load_translations(po_path)
+      self._translations, self._plurals = load_catalog(self._language)
       self._plural_selector = PLURAL_SELECTORS.get(self._language, lambda n: 0)
       cloudlog.debug(f"Loaded translations for language: {self._language}")
     except FileNotFoundError:
