@@ -1,0 +1,2661 @@
+# StarPilot fork supplement for zh-CHS: fills strings missing from app_zh-CHS.po.
+# Upstream translations win; keep each file under 120 KiB.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh-CHS\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "Customize driving screen widgets, colors & layout"
+msgstr "自定义驾驶界面组件、颜色与布局"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "Customize quick select"
+msgstr "自定义快捷选择"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "DETECTOR"
+msgstr "探测器"
+
+#: openpilot/starpilot/galaxy/web/js/save-me.js
+msgid "Danger zone"
+msgstr "危险区域"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Dark veil under the line"
+msgstr "线条下方的暗化层"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Darken the edge of the picture so the line stands out in daylight."
+msgstr "调暗画面边缘，让线条在白天更醒目。"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Data limit"
+msgstr "流量计费"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Default 0%"
+msgstr "默认 0%"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Default public token"
+msgstr "Default public token（默认公共令牌）"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Delay-paired error"
+msgstr "延迟配对误差"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Delay-paired steering error"
+msgstr "延迟配对的转向误差"
+
+#: openpilot/starpilot/galaxy/web/js/sentry.js
+msgid "Delete All ({})"
+msgstr "全部删除（{}）"
+
+#: openpilot/starpilot/galaxy/web/js/sentry.js
+msgid "Delete alarm event"
+msgstr "删除警报事件"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Delete all Sentry events and their saved artifacts? This cannot be undone."
+msgstr "删除全部哨兵事件及其已保存的文件？此操作无法撤销。"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Delete all crash reports and their saved artifacts? This cannot be undone."
+msgstr "删除全部崩溃报告及其已保存的文件？此操作无法撤销。"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Delete all saved routes and logs, including preserved routes."
+msgstr "删除所有已保存的路线和日志，包括已保留的路线。"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Delete eGPU variant: {}"
+msgstr "删除 eGPU 变体：{}"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Delete files for {}"
+msgstr "删除 {} 的文件"
+
+#: openpilot/starpilot/galaxy/web/js/record-history.js
+#: openpilot/starpilot/galaxy/web/js/recording-actions.js
+msgid "Delete local driving recordings? This cannot be undone."
+msgstr "删除本地行驶录像？此操作无法撤销。"
+
+#: openpilot/starpilot/galaxy/web/js/sentry.js
+msgid "Delete low battery event"
+msgstr "删除低电量事件"
+
+#: openpilot/starpilot/galaxy/web/js/sentry.js
+msgid "Delete motion event"
+msgstr "删除动作事件"
+
+#: openpilot/starpilot/galaxy/web/js/sentry.js
+msgid "Delete selfie event"
+msgstr "删除自拍事件"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+#: openpilot/starpilot/sentry_mode/notifications.py
+msgid "Delivered to relay"
+msgstr "已投递到中继"
+
+#: openpilot/starpilot/galaxy/web/js/plots.js
+msgid "Desired"
+msgstr "期望"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Desired / actual · m/s² · Curvature × speed² estimate"
+msgstr "期望 / 实际 · m/s² · 曲率 × 速度² 估算"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Desired / actual · m/s² · Steering torque controller"
+msgstr "期望 / 实际 · m/s² · 转向扭矩控制器"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Desired / actual · m/s² · Unavailable"
+msgstr "期望 / 实际 · m/s² · 不可用"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+#: openpilot/starpilot/navigation/owner.py
+msgid "Destination name and coordinates are invalid"
+msgstr "目的地名称和坐标无效"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Detector"
+msgstr "探测器"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Detector connection"
+msgstr "探测器连接"
+
+#: openpilot/starpilot/galaxy/web/js/bluetooth.js
+msgid "Detector preferences and custom frequency rules."
+msgstr "探测器偏好与自定义频率规则。"
+
+#: openpilot/starpilot/galaxy/web/data/catalog.json
+msgid "Detector preferences, alert colors, frequency rules, and lockouts"
+msgstr "探测器偏好、警报颜色、频率规则与屏蔽点"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Detector unavailable"
+msgstr "探测器不可用"
+
+#: openpilot/starpilot/galaxy/web/js/bluetooth.js
+msgid "Detector, controller or audio device"
+msgstr "探测器、控制器或音频设备"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Device actions"
+msgstr "设备操作"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "Device only. Layout backups do not include this option."
+msgstr "仅限设备。布局备份不包含此选项。"
+
+#: openpilot/starpilot/galaxy/web/js/drive-state.js
+msgid "Device: Checking…"
+msgstr "设备：检查中…"
+
+#: openpilot/starpilot/galaxy/web/js/drive-state.js
+msgid "Device: Offroad"
+msgstr "设备：停车状态"
+
+#: openpilot/starpilot/galaxy/web/js/drive-state.js
+msgid "Device: Onroad"
+msgstr "设备：行驶状态"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Diagnostics & source details"
+msgstr "诊断与来源详情"
+
+#: openpilot/starpilot/galaxy/web/js/flm-review.js
+msgid "Different parts of the drive did not support the same change. Your tune was left unchanged."
+msgstr "行程中不同部分支持的更改并不一致，您的调校保持不变。"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+msgid "Different windows suggested different settings. No single setting is recommended."
+msgstr "不同窗口建议了不同的设置，因此不推荐任何单一设置。"
+
+#: openpilot/starpilot/galaxy/web/js/log-help.js
+msgid "Direct log sending from the comma remains available."
+msgstr "仍可直接从 comma 发送日志。"
+
+#: openpilot/starpilot/galaxy/web/js/live-camera.js
+msgid "Direct over the network"
+msgstr "通过网络直连"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Directions"
+msgstr "路线规划"
+
+#: openpilot/starpilot/galaxy/web/js/navigation-setup.js
+msgid "Directions details"
+msgstr "路线规划详情"
+
+#: openpilot/starpilot/galaxy/web/js/navigation-setup.js
+msgid "Directions options"
+msgstr "路线规划选项"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Directions: Google"
+msgstr "路线规划：Google"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Directions: Mapbox"
+msgstr "路线规划：Mapbox"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "Disarmed"
+msgstr "已撤防"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Discard"
+msgstr "放弃"
+
+#: openpilot/starpilot/galaxy/web/js/remote-access.js
+msgid "Disconnecting…"
+msgstr "正在断开连接…"
+
+#: openpilot/starpilot/galaxy/web/js/log-help.js
+msgid "Discord community support"
+msgstr "Discord 社区支持"
+
+#: openpilot/starpilot/galaxy/web/js/app-reminder.js
+msgid "Don't Remind Me"
+msgstr "不再提醒"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Download Big model: {}"
+msgstr "下载大模型：{}"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Download FLM logs"
+msgstr "下载 FLM 日志"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Download Small model: {}"
+msgstr "下载小模型：{}"
+
+#: openpilot/starpilot/galaxy/web/js/log-help.js
+msgid "Download ZIP instead"
+msgstr "改为下载 ZIP"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Download all"
+msgstr "全部下载"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Download and install selected version"
+msgstr "下载并安装所选版本"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Download and install {} and restart the device?"
+msgstr "下载并安装 {}，然后重启设备？"
+
+#: openpilot/starpilot/galaxy/web/js/local-access.js
+msgid "Download connection ZIP"
+msgstr "下载连接日志 ZIP"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Download console text"
+msgstr "下载控制台文本"
+
+#: openpilot/starpilot/galaxy/web/js/flm-backup.js
+msgid "Download manual sliders and saved Auto Learn setups as a backup file. Import reviews compatibility before anything changes."
+msgstr "将手动滑块和已保存的自动学习配置下载为备份文件。导入时会先检查兼容性，然后才会更改任何内容。"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Download pair variants: {}"
+msgstr "下载配对变体：{}"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+#: openpilot/starpilot/models/manager.py
+#: openpilot/starpilot/ui/models_state.py
+msgid "Download required"
+msgstr "需要下载"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Download stopped"
+msgstr "下载已停止"
+
+#: openpilot/starpilot/galaxy/web/js/flm-backup.js
+msgid "Download tune"
+msgstr "下载调校"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Downloaded {}"
+msgstr "已下载 {}"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Downloaded · Ready to install"
+msgstr "已下载 · 可以安装"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Downloading Big model: {}"
+msgstr "正在下载大模型：{}"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Downloading Big model: {}: {}%"
+msgstr "正在下载大模型：{}：{}%"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Downloading and installing AGNOS"
+msgstr "正在下载并安装 AGNOS"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Downloading eGPU variant: {}"
+msgstr "正在下载 eGPU 变体：{}"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Downloading eGPU variant: {}: {}%"
+msgstr "正在下载 eGPU 变体：{}：{}%"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Downloading selected version…"
+msgstr "正在下载所选版本…"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Downloading {}"
+msgstr "正在下载 {}"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Downloading {}%"
+msgstr "下载中 {}%"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Downloading {}% · {} MB/s"
+msgstr "下载中 {}% · {} MB/s"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Downloading {}% · {} MB/s · under 1 min"
+msgstr "下载中 {}% · {} MB/s · 不到 1 分钟"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Downloading {}% · {} MB/s · ~{} hr {} min"
+msgstr "下载中 {}% · {} MB/s · 约 {} 小时 {} 分钟"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Downloading {}% · {} MB/s · ~{} min"
+msgstr "下载中 {}% · {} MB/s · 约 {} 分钟"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Downloading {}: {}%"
+msgstr "正在下载 {}：{}%"
+
+#: openpilot/starpilot/galaxy/web/js/offline-road-maps.js
+msgid "Downloads road lines around and ahead of your car while the map overlay is on and internet is available. Saved lines keep the overlay visible offline; older driven areas are removed when its 600 MB cache fills."
+msgstr "在地图叠加层开启且可联网时，下载车辆周围及前方的道路线条。已保存的线条可让叠加层在离线时仍然显示；600 MB 缓存写满后会删除较早驶过的区域。"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "Drag {label} onto preview"
+msgstr "将“{label}”拖到预览上"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "Drag ⠿ to reorder. The top row is in front, and alerts stay above all widgets. Each Adj Spot Camera can be locked to the front; unlock it to move widgets above."
+msgstr "拖动 ⠿ 可重新排序。最上面一行位于最前，警报始终在所有组件之上。每个盲区摄像头都可锁定在最前；解锁后即可将其他组件移到其上方。"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Drawn around the driving screen during a live alert, above any openpilot alert. Each band uses the same warning in its own color."
+msgstr "实时警报期间绘制在驾驶界面四周，位于所有 openpilot 警报之上。每个频段使用相同样式的警告，但颜色各自不同。"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Drive analysis is partial"
+msgstr "行程分析不完整"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+msgid "Drive analysis is paused while the vehicle interface reports a fault."
+msgstr "车辆接口报告故障，行程分析已暂停。"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+msgid "Drive analysis is waiting for shutdown to finish."
+msgstr "行程分析正在等待关机完成。"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+msgid "Drive analysis is waiting for steering controls to disengage."
+msgstr "行程分析正在等待转向控制脱离。"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+msgid "Drive analysis is waiting for the vehicle to be offroad."
+msgstr "行程分析正在等待车辆进入停车状态。"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Drive finding"
+msgstr "行程发现"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Drive review"
+msgstr "行程评估"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Drive review could not finish"
+msgstr "行程评估未能完成"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Drive reviewed, ending missing"
+msgstr "行程已审查，缺少结尾部分"
+
+#: openpilot/starpilot/galaxy/web/js/offline-road-maps.js
+msgid "Driven {} GB"
+msgstr "行驶途经 {} GB"
+
+#: openpilot/starpilot/galaxy/web/js/offline-road-maps.js
+msgid "Driven {} KB"
+msgstr "行驶途经 {} KB"
+
+#: openpilot/starpilot/galaxy/web/js/offline-road-maps.js
+msgid "Driven {} MB"
+msgstr "行驶途经 {} MB"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Drives in steering evidence history"
+msgstr "转向依据历史中的行程数"
+
+#: openpilot/starpilot/galaxy/web/js/driving.js
+#: openpilot/starpilot/ui/feature_settings_owner.py
+msgid "Driving Modes"
+msgstr "驾驶模式"
+
+#: openpilot/starpilot/galaxy/web/js/log-help.js
+msgid "Driving behavior or general questions?"
+msgstr "驾驶表现或一般问题？"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Driving models"
+msgstr "驾驶模型"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Driving settings"
+msgstr "驾驶设置"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Driving settings · aol"
+msgstr "驾驶设置 · 全时横向控制"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Driving settings · conditional"
+msgstr "驾驶设置 · 驾驶模式"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Driving settings · curve"
+msgstr "驾驶设置 · 弯道速度控制器"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Driving settings · lane"
+msgstr "驾驶设置 · 车道居中"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Driving settings · lane change"
+msgstr "驾驶设置 · 变道"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Driving settings · profiles"
+msgstr "驾驶设置 · 纵向配置"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Driving settings · slc"
+msgstr "驾驶设置 · 限速控制器"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Driving settings · torque"
+msgstr "驾驶设置 · 扭矩调校"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Driving settings · traffic"
+msgstr "驾驶设置 · 拥堵模式"
+
+#: openpilot/starpilot/galaxy/web/js/driving-help.js
+msgid "Driving support on Discord"
+msgstr "在 Discord 上获取驾驶支持"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Duck music during alerts"
+msgstr "警报时压低音乐音量"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+#: openpilot/starpilot/uniden/protocol.py
+msgid "Each band needs a mute delay and warning strength"
+msgstr "每个频段都需要设置静音延迟和警告强度"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Earlier analysis shown while updating"
+msgstr "更新期间显示较早的分析"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Earlier analyzed drive"
+msgstr "较早分析的行程"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Earlier analyzed drive {}"
+msgstr "较早分析的行程 {}"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Earlier analyzed drive {}--{}"
+msgstr "较早分析的行程 {}--{}"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Earlier drive findings remain below while this analysis runs."
+msgstr "此分析进行期间，较早行程的发现仍会显示在下方。"
+
+#: openpilot/starpilot/galaxy/web/js/flm-review.js
+msgid "Earlier grouped findings"
+msgstr "较早的分组发现"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Earlier results are available below. Current steering activity is unknown."
+msgstr "下方仍可查看较早的结果。当前转向活动情况未知。"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Earlier saved Auto Learn values"
+msgstr "较早保存的自动学习值"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Earlier saved setup"
+msgstr "较早保存的配置"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+#: openpilot/starpilot/uniden/protocol.py
+msgid "Edge parts must be on or off"
+msgstr "边缘元素必须为开或关"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "Edit Lead Indicator"
+msgstr "编辑前车指示"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "Edit Screen Border"
+msgstr "编辑屏幕边框"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout.js
+msgid "Edit everything"
+msgstr "编辑全部"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "Edit in General preview"
+msgstr "在“通用预览”中编辑"
+
+#: openpilot/starpilot/galaxy/web/js/flm-review.js
+msgid "Eligible for Auto Learn"
+msgstr "可用于自动学习"
+
+#: openpilot/starpilot/galaxy/web/js/bluetooth.js
+msgid "Enable Bluetooth and open BT Pairing on the detector. Close other apps connected to it. After pairing, open the Uniden tab to select it."
+msgstr "请在探测器上启用蓝牙并打开 BT Pairing，并关闭与其连接的其他 App。配对后，打开 Uniden 标签页选择该探测器。"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Enable Uniden integration"
+msgstr "启用 Uniden 集成"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+msgid "Enable alerts"
+msgstr "启用提醒"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+msgid "Enable alerts to set up this comma and phone automatically."
+msgstr "启用提醒即可自动设置此 comma 和手机。"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Enable the integration below to receive alerts."
+msgstr "请在下方启用集成以接收警报。"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+#: openpilot/starpilot/sentry_mode/notifications.py
+msgid "Enable this notification channel first"
+msgstr "请先启用此通知渠道"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Enable three APIs."
+msgstr "启用三个 API。"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "End · {}s"
+msgstr "结束 · {} 秒"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+#: openpilot/starpilot/sentry_mode/notifications.py
+msgid "Enroll the relay before rotating its credential"
+msgstr "请先完成中继注册，再轮换其凭据"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+msgid "Enroll with custom relay"
+msgstr "使用自定义中继注册"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+msgid "Enrolling — waiting for the relay. Retries continue when internet returns."
+msgstr "正在注册 — 等待中继响应。网络恢复后会继续重试。"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Enter a frequency and tolerance."
+msgstr "请输入频率和容差。"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+#: openpilot/starpilot/sentry_mode/notifications.py
+msgid "Enter a notification URL"
+msgstr "请输入通知网址"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+#: openpilot/starpilot/navigation/owner.py
+msgid "Enter a valid Google Maps API key"
+msgstr "请输入有效的 Google Maps API 密钥"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+#: openpilot/starpilot/navigation/owner.py
+msgid "Enter a valid Mapbox access token"
+msgstr "请输入有效的 Mapbox 访问令牌"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+#: openpilot/starpilot/sentry_mode/notifications.py
+msgid "Enter a valid notification URL"
+msgstr "请输入有效的通知网址"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+#: openpilot/starpilot/navigation/owner.py
+msgid "Enter at least two characters to search"
+msgstr "请至少输入两个字符再搜索"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+msgid "Enter the PIN shown by your adapter."
+msgstr "请输入适配器上显示的 PIN。"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+#: openpilot/starpilot/sentry_mode/relay_enrollment.py
+msgid "Enter the operator’s enrollment code"
+msgstr "请输入运营方提供的注册码"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+msgid "Enter this code in your adapter."
+msgstr "请在适配器上输入此代码。"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+msgid "Enter your adapter’s passkey."
+msgstr "请输入适配器的配对密钥。"
+
+#: openpilot/starpilot/galaxy/web/js/log-help.js
+msgid "Enter your controller make and model."
+msgstr "请输入控制器的品牌和型号。"
+
+#: openpilot/starpilot/galaxy/web/js/log-help.js
+msgid "Enter your controller model and a short note above to send."
+msgstr "请在上方输入控制器型号并简要说明情况，然后再发送。"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Enterprise Wi-Fi (unsupported)"
+msgstr "企业级 Wi-Fi（不支持）"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Episode {} · All original endpoints. No interpolation."
+msgstr "过程 {} · 全部原始端点，未插值。"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Episode {} · Selected original endpoints. No interpolation."
+msgstr "过程 {} · 所选原始端点，未插值。"
+
+#: openpilot/starpilot/galaxy/web/js/layout-preview.js
+msgid "Equal limits"
+msgstr "限速相同"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Erase StarPilot data and restart. Wi-Fi and installed software are kept."
+msgstr "清除 StarPilot 数据并重启。Wi-Fi 设置和已安装的软件会保留。"
+
+#: openpilot/starpilot/galaxy/web/js/save-me.js
+msgid "Erase StarPilot data?"
+msgstr "清除 StarPilot 数据？"
+
+#: openpilot/starpilot/galaxy/web/js/save-me.js
+msgid "Erase data and restart"
+msgstr "清除数据并重启"
+
+#: openpilot/starpilot/galaxy/web/js/weather.js
+msgid "Estimate near last saved location"
+msgstr "基于上次保存位置附近的估算"
+
+#: openpilot/starpilot/galaxy/web/js/weather.js
+msgid "Estimate near last saved location ·"
+msgstr "基于上次保存位置附近的估算 ·"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Evaluating a trial"
+msgstr "正在评估试验"
+
+#: openpilot/starpilot/galaxy/web/js/sentry.js
+msgid "Event type"
+msgstr "事件类型"
+
+#: openpilot/starpilot/galaxy/web/js/sentry.js
+msgid "Events"
+msgstr "事件"
+
+#: openpilot/starpilot/galaxy/web/js/sentry.js
+msgid "Events ({})"
+msgstr "事件（{}）"
+
+#: openpilot/starpilot/galaxy/web/js/sentry.js
+msgid "Events on {} by time of day"
+msgstr "{} 各时段的事件"
+
+#: openpilot/starpilot/galaxy/web/js/live-camera.js
+msgid "Everything you watch away from the comma's network goes through the relay: live video, route footage and replays. Cloudflare's Realtime plan costs $0 and includes 1,000 GB of relayed data each month. Only data past that is billed, at about $0.05 per GB."
+msgstr "离开 comma 所在的网络时，您观看的所有内容都会经过中继：实时视频、路线录像和回放。Cloudflare 的 Realtime 套餐费用为 $0，每月包含 1,000 GB 中继流量。只有超出部分才会计费，约为每 GB $0.05。"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Evidence & exact values"
+msgstr "依据与精确值"
+
+#: openpilot/starpilot/galaxy/web/js/sentry.js
+msgid "Expand"
+msgstr "展开"
+
+#: openpilot/starpilot/galaxy/web/js/sentry.js
+msgid "Expand Cabin photo"
+msgstr "展开车内照片"
+
+#: openpilot/starpilot/galaxy/web/js/sentry.js
+msgid "Expand Road photo"
+msgstr "展开道路照片"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Explore your settings"
+msgstr "浏览您的设置"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "Export layout"
+msgstr "导出布局"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "External"
+msgstr "外接"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+msgid "FLM ran out of space in its review history. The latest analysis could not be saved; this does not mean your saved tune was erased."
+msgstr "FLM 审查记录的空间已用完，无法保存最新的分析；这并不表示您已保存的调校被清除。"
+
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "FLM segment review"
+msgstr "FLM 片段检查"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Fast center deadband"
+msgstr "较高速中心死区"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Fast center deadband: {}%"
+msgstr "较高速中心死区：{}%"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Fast friction threshold"
+msgstr "较高速摩擦阈值"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Fast friction threshold: {}%"
+msgstr "较高速摩擦阈值：{}%"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+#: openpilot/starpilot/uniden/protocol.py
+msgid "Filter toggles must be boolean"
+msgstr "过滤开关必须为开或关"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+msgid "Find adapter"
+msgstr "查找适配器"
+
+#: openpilot/starpilot/galaxy/web/js/driving-help.js
+msgid "Find the drive, then share the route link and approximate timestamp or segment. Describe what the car did and what you expected."
+msgstr "找到该次行程，然后分享路线链接以及大致时间戳或片段，并描述车辆的实际表现和您的预期。"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+#: openpilot/starpilot/system/starport/sdp.py
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Finding Android Auto: Could not find the car's Android Auto service: Head unit does not advertise Android Auto Wireless (SDP record missing)"
+msgstr "正在查找 Android Auto：找不到车辆的 Android Auto 服务：车机未通告 Android Auto 无线服务（缺少 SDP 记录）"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Finding Android Auto: Could not find the car's Android Auto service: {}"
+msgstr "正在查找 Android Auto：找不到车辆的 Android Auto 服务：{}"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Finish any device search or pairing. Connection will resume automatically."
+msgstr "请先完成设备搜索或配对，连接将自动恢复。"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+msgid "Finish connecting to your adapter"
+msgstr "完成与您适配器的连接"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+msgid "Finish connecting to your car"
+msgstr "完成与您车辆的连接"
+
+#: openpilot/starpilot/galaxy/web/js/replay.js
+#: openpilot/starpilot/replay/owner.py
+#: openpilot/starpilot/ui/replay_settings.py
+msgid "Finish downloading the previous replay before exporting another"
+msgstr "请先完成上一个回放的下载，再导出新的回放"
+
+#: openpilot/starpilot/galaxy/web/js/flm-review.js
+msgid "Finishing left turns"
+msgstr "左转回正"
+
+#: openpilot/starpilot/galaxy/web/js/flm-review.js
+msgid "Finishing right turns"
+msgstr "右转回正"
+
+#: openpilot/starpilot/galaxy/web/js/remote-access.js
+msgid "Firestar Link active when away from your comma."
+msgstr "Firestar Link 已启用，离开 comma 时可用。"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Five speed settings managed by Auto Learn, separate from the manual sliders."
+msgstr "由自动学习管理的五项车速设置，与手动滑块相互独立。"
+
+#: openpilot/starpilot/galaxy/web/js/record-history.js
+msgid "Footage and replays work on the comma's network. Set up a Cloudflare relay to watch from elsewhere."
+msgstr "录像和回放可在 comma 的网络中使用。设置 Cloudflare 中继后即可在其他地方观看。"
+
+#: openpilot/starpilot/galaxy/web/js/camera-viewer.js
+#: openpilot/starpilot/galaxy/web/js/replay-channel.js
+msgid "Footage could not load. Try again."
+msgstr "录像无法加载，请重试。"
+
+#: openpilot/starpilot/galaxy/web/js/camera-viewer.js
+msgid "Footage loads from the comma, directly or through your Cloudflare relay."
+msgstr "录像从 comma 加载，可直接加载，也可通过您的 Cloudflare 中继加载。"
+
+#: openpilot/starpilot/galaxy/web/js/replay-channel.js
+msgid "Footage stopped arriving. Try again."
+msgstr "录像传输已中断，请重试。"
+
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "For exports and downloads, open Galaxy on your comma’s local network."
+msgstr "如需导出和下载，请在 comma 的本地网络中打开 Galaxy。"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "For model pair"
+msgstr "用于模型对"
+
+#: openpilot/starpilot/galaxy/web/js/live-camera.js
+msgid "For testing the Cloudflare relay from home."
+msgstr "用于在家中测试 Cloudflare 中继。"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "For the widget and the full-screen warning. Each works without the other."
+msgstr "适用于组件和全屏警告，两者可各自独立使用。"
+
+#: openpilot/starpilot/galaxy/web/js/drive-state.js
+msgid "Force device offroad"
+msgstr "强制设备进入停车状态"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+msgid "Forget locally"
+msgstr "本地忘记"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Forward music from the selected phone. Playback and volume stay on your phone."
+msgstr "转发所选手机的音乐。播放和音量仍由手机控制。"
+
+#: openpilot/starpilot/galaxy/web/js/live-camera.js
+msgid "Free allowance used. Viewing away from home is off until the 1st; the comma's network still works."
+msgstr "免费额度已用完。下月 1 日前将无法离家观看；在 comma 所在的网络中仍可观看。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation-setup.js
+msgid "Free monthly allowance"
+msgstr "每月免费额度"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency (GHz)"
+msgstr "频率（GHz）"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 1"
+msgstr "频率 1"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 10"
+msgstr "频率 10"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 11"
+msgstr "频率 11"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 12"
+msgstr "频率 12"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 13"
+msgstr "频率 13"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 14"
+msgstr "频率 14"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 15"
+msgstr "频率 15"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 16"
+msgstr "频率 16"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 17"
+msgstr "频率 17"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 18"
+msgstr "频率 18"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 19"
+msgstr "频率 19"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 2"
+msgstr "频率 2"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 20"
+msgstr "频率 20"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 21"
+msgstr "频率 21"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 22"
+msgstr "频率 22"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 23"
+msgstr "频率 23"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 24"
+msgstr "频率 24"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 25"
+msgstr "频率 25"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 26"
+msgstr "频率 26"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 27"
+msgstr "频率 27"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 28"
+msgstr "频率 28"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 29"
+msgstr "频率 29"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 3"
+msgstr "频率 3"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 30"
+msgstr "频率 30"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 31"
+msgstr "频率 31"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 32"
+msgstr "频率 32"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 4"
+msgstr "频率 4"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 5"
+msgstr "频率 5"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 6"
+msgstr "频率 6"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 7"
+msgstr "频率 7"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 8"
+msgstr "频率 8"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency 9"
+msgstr "频率 9"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+#: openpilot/starpilot/uniden/protocol.py
+msgid "Frequency must be in the selected band, in GHz"
+msgstr "频率必须位于所选频段内，单位为 GHz"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Frequency rules"
+msgstr "频率规则"
+
+#: openpilot/starpilot/galaxy/web/js/flm-review.js
+msgid "From an earlier drive with the same setup. Separate parts of your drive support this suggestion. Auto Learn still needs to confirm the controller checks before saving it. Auto Learn will review it as more driving is recorded."
+msgstr "来自相同配置下的较早行程。您行程中多个独立部分都支持此建议。自动学习仍需确认控制器检查通过后才会保存。随着记录更多驾驶数据，自动学习会继续评估。"
+
+#: openpilot/starpilot/galaxy/web/js/flm-review.js
+msgid "From an earlier drive with the same setup. Separate parts of your drive support this suggestion. Auto Learn still needs to confirm the controller checks before saving it. You can review the suggested value and adjust this setting manually while parked."
+msgstr "来自相同配置下的较早行程。您行程中多个独立部分都支持此建议。自动学习仍需确认控制器检查通过后才会保存。您可以查看建议值，并在驻车时手动调整此设置。"
+
+#: openpilot/starpilot/galaxy/web/js/flm-review.js
+msgid "From an earlier drive with the same setup. This suggestion comes from intact sections of an incomplete recording. Auto Learn will not save it automatically. Auto Learn will review it as more driving is recorded."
+msgstr "来自相同配置下的较早行程。此建议来自一段不完整录制中的完好区段，自动学习不会自动保存它。随着记录更多驾驶数据，自动学习会继续评估。"
+
+#: openpilot/starpilot/galaxy/web/js/flm-review.js
+msgid "From an earlier drive with the same setup. This suggestion comes from intact sections of an incomplete recording. Auto Learn will not save it automatically. You can review the suggested value and adjust this setting manually while parked."
+msgstr "来自相同配置下的较早行程。此建议来自一段不完整录制中的完好区段，自动学习不会自动保存它。您可以查看建议值，并在驻车时手动调整此设置。"
+
+#: openpilot/starpilot/galaxy/web/js/flm-review.js
+msgid "From an earlier drive with the same setup. Your drive suggests this change, but Auto Learn needs more evidence before saving it automatically. Auto Learn will review it as more driving is recorded."
+msgstr "来自相同配置下的较早行程。您的行程表明可以进行此更改，但自动学习需要更多依据才会自动保存。随着记录更多驾驶数据，自动学习会继续评估。"
+
+#: openpilot/starpilot/galaxy/web/js/flm-review.js
+msgid "From an earlier drive with the same setup. Your drive suggests this change, but Auto Learn needs more evidence before saving it automatically. You can review the suggested value and adjust this setting manually while parked."
+msgstr "来自相同配置下的较早行程。您的行程表明可以进行此更改，但自动学习需要更多依据才会自动保存。您可以查看建议值，并在驻车时手动调整此设置。"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+#: openpilot/starpilot/ui/appearance_owner.py
+msgid "Full card"
+msgstr "完整卡片"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Full-screen warning"
+msgstr "全屏警告"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Fullscreen video"
+msgstr "全屏视频"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "GLOBAL original source capture"
+msgstr "GLOBAL 原始源采集"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "GLOBAL source observation refusals"
+msgstr "GLOBAL 源观测拒绝记录"
+
+#: openpilot/starpilot/galaxy/web/data/catalog.json
+#: openpilot/starpilot/galaxy/web/js/app.js
+#: openpilot/starpilot/galaxy/web/js/galaxy.js
+msgid "Galaxy Access & Connections"
+msgstr "Galaxy 访问与连接"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+msgid "Galaxy App Alerts"
+msgstr "Galaxy App 提醒"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Galaxy QR code"
+msgstr "Galaxy 二维码"
+
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+#: openpilot/starpilot/galaxy/web/js/startup.js
+msgid "Galaxy could not be reached If Wi-Fi disconnected, reconnect and reload to check whether settings saved."
+msgstr "无法连接 Galaxy。如果 Wi-Fi 已断开，请重新连接并刷新页面，确认设置是否已保存。"
+
+#: openpilot/starpilot/galaxy/web/js/update-restart.js
+msgid "Galaxy could not verify the update after five minutes. Your device may still be updating. Check its connection and refresh to read its status before trying another update."
+msgstr "Galaxy 在五分钟后仍无法确认更新结果。您的设备可能仍在更新中。请检查其连接并刷新以读取状态，然后再尝试其他更新。"
+
+#: openpilot/starpilot/galaxy/web/js/map-operations.js
+msgid "Galaxy couldn't confirm whether the map software is ready."
+msgstr "Galaxy 无法确认地图软件是否已就绪。"
+
+#: openpilot/starpilot/galaxy/web/js/live-camera.js
+msgid "Galaxy counts what this comma sends through the relay, with a little extra for Cloudflare's overhead, and stops relaying at 998 GB until the 1st of next month (UTC). Live video, route footage and replays share this count. Viewing on the comma's network never counts. An hour of live video is roughly 1 GB; replays use a little more, and a minute of full-quality footage is about 37 MB."
+msgstr "Galaxy 会统计这台 comma 通过中继发送的数据（并为 Cloudflare 的开销额外计入少量数据），达到 998 GB 时停止中继，直到下月 1 日（UTC）。实时视频、路线录像和回放共用此计数。在 comma 所在的网络中观看从不计入。一小时实时视频约为 1 GB；回放略多一些，一分钟全画质录像约为 37 MB。"
+
+#: openpilot/starpilot/galaxy/web/js/live-camera.js
+msgid "Galaxy keeps the API token on your comma and never shows it again. Each stream gets its own short-lived relay login."
+msgstr "Galaxy 会将 API 令牌保存在您的 comma 上，之后不会再次显示。每个视频流都会获得各自的短期中继登录凭据。"
+
+#: openpilot/starpilot/galaxy/web/js/restart-needs.js
+msgid "Galaxy lost the connection. Check whether the comma is restarting before trying again."
+msgstr "Galaxy 已断开连接。请先确认 comma 是否正在重启，然后再重试。"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Galaxy lost the connection. Check whether the device is restarting before trying again."
+msgstr "Galaxy 失去连接。请先确认设备是否正在重启，然后再重试。"
+
+#: openpilot/starpilot/galaxy/web/js/bluetooth-tabs.js
+msgid "Galaxy sections"
+msgstr "Galaxy 板块"
+
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+#: openpilot/starpilot/galaxy/web/js/startup.js
+msgid "Galaxy took too long to respond If Wi-Fi disconnected, reconnect and reload to check whether settings saved."
+msgstr "Galaxy 响应超时。如果 Wi-Fi 已断开，请重新连接并刷新页面，确认设置是否已保存。"
+
+#: openpilot/starpilot/galaxy/web/js/restart-needs.js
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Galaxy will disconnect briefly. If an update is ready, it may install during the restart."
+msgstr "Galaxy 将短暂断开连接。如果有可用更新，可能会在重启期间安装。"
+
+#: openpilot/starpilot/galaxy/web/js/live-camera.js
+msgid "Galaxy's remote link only carries the small setup message. The video itself is encrypted end to end between the comma and this browser."
+msgstr "Galaxy 的远程链接只传递很小的连接设置消息。视频本身在 comma 与此浏览器之间进行端到端加密。"
+
+#: openpilot/starpilot/galaxy/web/js/layout-preview.js
+msgid "General preview"
+msgstr "通用预览"
+
+#: openpilot/starpilot/galaxy/web/js/layout-preview.js
+msgid "General preview (all widgets)"
+msgstr "通用预览（全部组件）"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "General preview shows samples of all enabled widgets together. Scenarios hide widgets that would be absent, and the eyes follow the scenario. Eye changes stay with that scenario; your General preview eyes are remembered."
+msgstr "“通用预览”会同时显示所有已启用组件的示例。场景会隐藏此时不会出现的组件，眼睛图标跟随场景。眼睛图标的更改仅保留在该场景中；“通用预览”中的眼睛设置会被记住。"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "General preview · Pick a scenario above to test {label} on the road."
+msgstr "通用预览 · 在上方选择一个场景，即可在道路情境中测试“{label}”。"
+
+#: openpilot/starpilot/galaxy/web/js/app-downloads.js
+msgid "Get Galaxy"
+msgstr "获取 Galaxy"
+
+#: openpilot/starpilot/galaxy/web/data/catalog.json
+#: openpilot/starpilot/galaxy/web/js/galaxy.js
+#: openpilot/starpilot/galaxy/web/js/home.js
+msgid "Get help"
+msgstr "获取帮助"
+
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Get help with this drive"
+msgstr "获取此行程的帮助"
+
+#: openpilot/starpilot/galaxy/web/js/app-reminder.js
+msgid "Get the Galaxy app"
+msgstr "获取 Galaxy App"
+
+#: openpilot/starpilot/galaxy/web/js/galaxy.js
+msgid "Get the app"
+msgstr "获取 App"
+
+#: openpilot/starpilot/galaxy/web/js/starport-guided.js
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Getting car Wi-Fi"
+msgstr "正在获取车辆 Wi-Fi"
+
+#: openpilot/starpilot/galaxy/web/js/live-camera.js
+msgid "Give it any name, such as comma. Cloudflare then shows the"
+msgstr "可任意命名，例如 comma。随后 Cloudflare 会显示"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+msgid "Go back to the standard handshake. Your Bluetooth pairing is kept."
+msgstr "恢复为标准握手。您的蓝牙配对会保留。"
+
+#: openpilot/starpilot/galaxy/web/js/live-camera.js
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Go to"
+msgstr "前往"
+
+#: openpilot/starpilot/galaxy/web/js/alpha-why.js
+msgid "Go to Alpha Longitudinal"
+msgstr "前往 Alpha 纵向控制"
+
+#: openpilot/starpilot/galaxy/web/js/alpha-why.js
+msgid "Go to the cable"
+msgstr "前往线束说明"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Google Maps Platform API key"
+msgstr "Google Maps Platform API 密钥"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Google Maps or Apple Maps → Share → StarPilot. The route starts on your comma."
+msgstr "Google Maps 或 Apple Maps → 分享 → StarPilot。路线会在您的 comma 上开始。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Google Maps → Share → StarPilot. The route starts on your comma."
+msgstr "Google Maps → 分享 → StarPilot。路线会在您的 comma 上开始。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Google choices need both keys. Each one falls back to Mapbox if it can't work."
+msgstr "Google 选项需要两个密钥。任一项无法工作时都会回退到 Mapbox。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+#: openpilot/starpilot/navigation/google_routes.py
+msgid "Google could not find a route just now, so Mapbox routed this trip."
+msgstr "Google 暂时无法规划路线，因此本次行程改由 Mapbox 规划。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+#: openpilot/starpilot/navigation/google_routes.py
+msgid "Google could not find a route just now."
+msgstr "Google 暂时无法规划路线。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+#: openpilot/starpilot/navigation/google_places.py
+msgid "Google could not look up this place just now."
+msgstr "Google 暂时无法查询此地点。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+#: openpilot/starpilot/navigation/owner.py
+msgid "Google could not open this place; search again"
+msgstr "Google 无法打开此地点；请重新搜索"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Google couldn't search just now, so these places are from Mapbox."
+msgstr "Google 暂时无法搜索，以下地点来自 Mapbox。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Google isn't used until the Mapbox key above is added too."
+msgstr "在同时添加上方的 Mapbox 密钥之前，不会使用 Google。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Google key"
+msgstr "Google 密钥"
+
+#: openpilot/starpilot/galaxy/web/js/navigation-setup.js
+msgid "Google key with billing on"
+msgstr "已开启结算的 Google 密钥"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+#: openpilot/starpilot/navigation/google_places.py
+msgid "Google place search works with this key."
+msgstr "此密钥可正常用于 Google 地点搜索。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+#: openpilot/starpilot/navigation/google_places.py
+msgid "Google rejected the key for Places API (New). Check that it was copied whole and that its API restrictions allow Places API (New)."
+msgstr "Google 拒绝了用于 Places API (New) 的密钥。请检查密钥是否完整复制，以及其 API 限制是否允许 Places API (New)。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+#: openpilot/starpilot/navigation/google_tiles.py
+msgid "Google rejected the key for the Map Tiles API. Check that it was copied whole and that its API restrictions allow the Map Tiles API."
+msgstr "Google 拒绝了用于 Map Tiles API 的密钥。请检查密钥是否完整复制，以及其 API 限制是否允许 Map Tiles API。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+#: openpilot/starpilot/navigation/google_routes.py
+msgid "Google rejected the key for the Routes API. Check that it was copied whole and that its API restrictions allow the Routes API."
+msgstr "Google 拒绝了用于 Routes API 的密钥。请检查密钥是否完整复制，以及其 API 限制是否允许 Routes API。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+#: openpilot/starpilot/navigation/google_routes.py
+msgid "Google routing works with this key."
+msgstr "此密钥可正常用于 Google 路线规划。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Google use"
+msgstr "Google 用量"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Google's street map with traffic colors."
+msgstr "Google 街道地图，带路况颜色。"
+
+#: openpilot/starpilot/galaxy/web/js/starport-guided.js
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Got the Wi-Fi details for its network"
+msgstr "已获取其网络的 Wi-Fi 信息"
+
+#: openpilot/starpilot/galaxy/web/js/starport-guided.js
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Got the Wi-Fi details for {}"
+msgstr "已获取 {} 的 Wi-Fi 信息"
+
+#: openpilot/starpilot/galaxy/web/js/starport-guided.js
+msgid "Guided StarPort setup"
+msgstr "StarPort 引导设置"
+
+#: openpilot/starpilot/galaxy/web/js/starport-guided.js
+msgid "Handshake options"
+msgstr "握手选项"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+#: openpilot/starpilot/system/starport/session.py
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Head unit ended projection (reason {})"
+msgstr "车机已结束投屏（原因 {}）"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "Heading Up"
+msgstr "车头朝上"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Held on screen"
+msgstr "屏幕长按添加"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Hide Q-Ride alerts"
+msgstr "隐藏 Q-Ride 警报"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Hide alerts muted below the limit"
+msgstr "隐藏限速内被静音的警报"
+
+#: openpilot/starpilot/galaxy/web/js/app-reminder.js
+msgid "Hide app download reminder"
+msgstr "隐藏 App 下载提醒"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Hide lockouts and frequency rules"
+msgstr "隐藏屏蔽点和频率规则"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Hide mute memory alerts"
+msgstr "隐藏静音记忆警报"
+
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Hide password"
+msgstr "隐藏密码"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "Hide quiet and disconnected cards. Turn off to show detector readiness and connection status."
+msgstr "隐藏无警报和已断开的卡片。关闭此项可显示探测器的就绪状态和连接状态。"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "Hide when no alert"
+msgstr "无警报时隐藏"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout.js
+msgid "Hide {label} in this preview only"
+msgstr "仅在此预览中隐藏“{label}”"
+
+#: openpilot/starpilot/galaxy/web/js/flm-review.js
+msgid "Higher speeds"
+msgstr "较高速度"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Highway center deadband"
+msgstr "高速公路中心死区"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Highway center deadband: {}%"
+msgstr "高速公路中心死区：{}%"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Highway center taper"
+msgstr "高速公路中心衰减"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Highway center taper: {}%"
+msgstr "高速公路中心衰减：{}%"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Highway friction threshold"
+msgstr "高速公路摩擦阈值"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Highway friction threshold: {}%"
+msgstr "高速公路摩擦阈值：{}%"
+
+#: openpilot/starpilot/galaxy/web/js/flm-review.js
+msgid "Highway speed"
+msgstr "高速公路速度"
+
+#: openpilot/starpilot/galaxy/web/js/flm-review.js
+msgid "Highway steering smoothness"
+msgstr "高速公路转向平顺性"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Hold an alert on the driving screen to lock it out where you are. Lockouts only apply near that place."
+msgstr "在驾驶界面上长按警报，即可在当前位置将其屏蔽。屏蔽点仅在该位置附近生效。"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+#: openpilot/starpilot/sentry_mode/notifications.py
+msgid "Hosted alerts are not configured in this release yet"
+msgstr "此版本尚未配置托管提醒"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+msgid "Hosted alerts are not configured in this release yet."
+msgstr "此版本尚未配置托管提醒。"
+
+#: openpilot/starpilot/galaxy/web/js/home.js
+msgid "Hover or tap a segment"
+msgstr "悬停或点按某一段"
+
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "How hotspot access works"
+msgstr "热点访问的工作方式"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "How steering response differs between left and right curves."
+msgstr "左右弯道中转向响应的差异。"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "How steering settles as a turn ends."
+msgstr "出弯时转向如何回稳。"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "How steering starts a turn."
+msgstr "入弯时转向如何介入。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "How the Google limits work"
+msgstr "Google 限额如何运作"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "How to read these values"
+msgstr "如何解读这些数值"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "How to share a place from your phone"
+msgstr "如何从手机分享地点"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "How to share phone GPS from the StarPilot app"
+msgstr "如何从 StarPilot App 共享手机 GPS"
+
+#: openpilot/starpilot/galaxy/web/js/starport-guided.js
+msgid "How your car connects"
+msgstr "车辆连接方式"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "How your car followed the steering request"
+msgstr "车辆对转向请求的跟随情况"
+
+#: openpilot/starpilot/galaxy/web/js/log-help.js
+msgid "If Discord asks, sign in and tap"
+msgstr "如果 Discord 提示，请登录并点按"
+
+#: openpilot/starpilot/galaxy/web/js/map-operations.js
+msgid "If this keeps happening, send a screenshot of this message to support."
+msgstr "如果此问题反复出现，请将此消息的截图发送给支持人员。"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "Import layout"
+msgstr "导入布局"
+
+#: openpilot/starpilot/galaxy/web/js/flm-backup.js
+msgid "Import tune"
+msgstr "导入调校"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "In range, signal {}%"
+msgstr "在范围内，信号 {}%"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "In range, signal {}% · Auto-join"
+msgstr "在范围内，信号 {}% · 自动加入"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "In range, signal {}% · Auto-join · Metered"
+msgstr "在范围内，信号 {}% · 自动加入 · 按流量计费"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "In range, signal {}% · Auto-join · Unmetered"
+msgstr "在范围内，信号 {}% · 自动加入 · 不按流量计费"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "In range, signal {}% · Manual"
+msgstr "在范围内，信号 {}% · 手动"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "In range, signal {}% · Manual · Metered"
+msgstr "在范围内，信号 {}% · 手动 · 按流量计费"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "In range, signal {}% · Manual · Unmetered"
+msgstr "在范围内，信号 {}% · 手动 · 不按流量计费"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "In range, signal {}% · Parked only"
+msgstr "在范围内，信号 {}% · 仅驻车时"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "In range, signal {}% · Parked only · Metered"
+msgstr "在范围内，信号 {}% · 仅驻车时 · 按流量计费"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "In range, signal {}% · Parked only · Unmetered"
+msgstr "在范围内，信号 {}% · 仅驻车时 · 不按流量计费"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Include {} in Randomizer"
+msgstr "将 {} 纳入随机器"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+msgid "Independent trial windows showed lower steering error."
+msgstr "独立的试验窗口显示转向误差降低。"
+
+#: openpilot/starpilot/galaxy/web/js/log-help.js
+msgid "Individual session files"
+msgstr "单个会话文件"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Install selected version"
+msgstr "安装所选版本"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Install {} and restart the device?"
+msgstr "安装 {} 并重启设备？"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+msgid "Installation ID"
+msgstr "安装 ID"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+#: openpilot/starpilot/ui/software_update.py
+msgid "Installed version"
+msgstr "已安装的版本"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Installed · expired"
+msgstr "已安装 · 已过期"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Installed · expired on {}"
+msgstr "已安装 · 已于 {} 过期"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Installed · expired on {}. Your settings and Spotify sign-in stay as they are."
+msgstr "已安装 · 已于 {} 过期。您的设置和 Spotify 登录状态将保持不变。"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Installed · expired. Your settings and Spotify sign-in stay as they are."
+msgstr "已安装 · 已过期。您的设置和 Spotify 登录状态将保持不变。"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Installed · expires in {} day"
+msgstr "已安装 · {} 天后到期"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Installed · expires in {} day ({})"
+msgstr "已安装 · {} 天后到期（{}）"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Installed · expires in {} day ({}). Your settings and Spotify sign-in stay as they are."
+msgstr "已安装 · {} 天后到期（{}）。您的设置和 Spotify 登录状态将保持不变。"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Installed · expires in {} day. Your settings and Spotify sign-in stay as they are."
+msgstr "已安装 · {} 天后到期。您的设置和 Spotify 登录状态将保持不变。"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Installed · expires in {} days"
+msgstr "已安装 · {} 天后到期"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Installed · expires in {} days ({})"
+msgstr "已安装 · {} 天后到期（{}）"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Installed · expires in {} days ({}). Your settings and Spotify sign-in stay as they are."
+msgstr "已安装 · {} 天后到期（{}）。您的设置和 Spotify 登录状态将保持不变。"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Installed · expires in {} days. Your settings and Spotify sign-in stay as they are."
+msgstr "已安装 · {} 天后到期。您的设置和 Spotify 登录状态将保持不变。"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Installed · expires on {}"
+msgstr "已安装 · {} 到期"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Installed · expires on {}. Your settings and Spotify sign-in stay as they are."
+msgstr "已安装 · {} 到期。您的设置和 Spotify 登录状态将保持不变。"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Installed · expires within a day"
+msgstr "已安装 · 一天内到期"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Installed · expires within a day ({})"
+msgstr "已安装 · 一天内到期（{}）"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Installed · expires within a day ({}). Your settings and Spotify sign-in stay as they are."
+msgstr "已安装 · 一天内到期（{}）。您的设置和 Spotify 登录状态将保持不变。"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Installed · expires within a day. Your settings and Spotify sign-in stay as they are."
+msgstr "已安装 · 一天内到期。您的设置和 Spotify 登录状态将保持不变。"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Installed · expiry date unavailable"
+msgstr "已安装 · 到期日期不可用"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Installed · expiry date unavailable. Your settings and Spotify sign-in stay as they are."
+msgstr "已安装 · 到期日期不可用。您的设置和 Spotify 登录状态将保持不变。"
+
+#: openpilot/starpilot/galaxy/web/js/home.js
+msgid "Installed:"
+msgstr "已安装："
+
+#: openpilot/starpilot/galaxy/web/js/companion-updates.js
+msgid "Installed: {}. Connect over Wi-Fi to update."
+msgstr "已安装：{}。请通过 Wi-Fi 连接后更新。"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Installing model"
+msgstr "正在安装模型"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Integration off"
+msgstr "集成已关闭"
+
+#: openpilot/starpilot/galaxy/web/js/system-monitor.js
+msgid "Internal storage"
+msgstr "内部存储"
+
+#: openpilot/starpilot/galaxy/web/js/home.js
+msgid "Internal storage: Unavailable"
+msgstr "内部存储：不可用"
+
+#: openpilot/starpilot/galaxy/web/js/home.js
+msgid "Internal storage: {}"
+msgstr "内部存储：{}"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Internet from Android app"
+msgstr "来自 Android App 的网络"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+#: openpilot/starpilot/sentry_mode/notifications.py
+msgid "Invalid app subscription"
+msgstr "App 订阅无效"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+#: openpilot/starpilot/uniden/protocol.py
+msgid "Invalid detector address"
+msgstr "探测器地址无效"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+#: openpilot/starpilot/uniden/protocol.py
+msgid "Invalid detector configuration"
+msgstr "探测器配置无效"
+
+#: openpilot/starpilot/galaxy/web/js/log-help.js
+msgid "Invalid diagnostic capture"
+msgstr "诊断数据无效"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+#: openpilot/starpilot/uniden/protocol.py
+msgid "Invalid frequency rule"
+msgstr "频率规则无效"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Invalid network status"
+msgstr "网络状态无效"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+#: openpilot/starpilot/sentry_mode/notifications.py
+msgid "Invalid notification channel"
+msgstr "通知渠道无效"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+#: openpilot/starpilot/sentry_mode/notifications.py
+msgid "Invalid notification setting"
+msgstr "通知设置无效"
+
+#: openpilot/starpilot/galaxy/web/js/offline-road-maps.js
+#: openpilot/starpilot/navigation/offline_roads.py
+msgid "Invalid offline area"
+msgstr "离线区域无效"
+
+#: openpilot/starpilot/galaxy/web/js/offline-road-maps.js
+#: openpilot/starpilot/navigation/offline_owner.py
+msgid "Invalid offline map request"
+msgstr "离线地图请求无效"
+
+#: openpilot/starpilot/galaxy/web/js/offline-road-maps.js
+#: openpilot/starpilot/navigation/offline_roads.py
+msgid "Invalid offline map setting"
+msgstr "离线地图设置无效"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+#: openpilot/starpilot/sentry_mode/notifications.py
+msgid "Invalid push key request"
+msgstr "推送密钥请求无效"
+
+#: openpilot/starpilot/galaxy/web/js/starport-guided.js
+msgid "It hung up {} times before sending anything, so we stopped calling it."
+msgstr "它在发送任何数据之前已挂断 {} 次，因此我们停止了呼叫。"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "It stopped at {}%."
+msgstr "停止时进度为 {}%。"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "Jerk settings"
+msgstr "急动度设置"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Join"
+msgstr "加入"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Join automatically"
+msgstr "自动加入"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Join hidden network"
+msgstr "加入隐藏网络"
+
+#: openpilot/starpilot/galaxy/web/js/starport-guided.js
+msgid "Join the car’s Wi-Fi"
+msgstr "加入车辆的 Wi-Fi"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Join while StarPort is on"
+msgstr "StarPort 开启时也加入"
+
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Join your comma's network or set up a Cloudflare relay to watch remotely."
+msgstr "请加入 comma 的网络，或设置 Cloudflare 中继以远程观看。"
+
+#: openpilot/starpilot/galaxy/web/js/live-camera.js
+msgid "Join your comma’s network or set up a Cloudflare relay below to watch remotely."
+msgstr "请加入 comma 所在的网络，或在下方设置 Cloudflare 中继以远程观看。"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Join {}"
+msgstr "加入 {}"
+
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "Join {} (keep connected if warned of no Internet), then open or bookmark this link."
+msgstr "加入 {}（如提示无网络请保持连接），然后打开或收藏此链接。"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Joined in priority order when in range."
+msgstr "在范围内时按优先级顺序加入。"
+
+#: openpilot/starpilot/galaxy/web/js/starport-guided.js
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Joined its Wi-Fi"
+msgstr "已加入它的 Wi-Fi"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Joined {}."
+msgstr "已加入 {}。"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Joining car Wi-Fi failed. Scan contention is one possibility; the session log alone cannot prove it."
+msgstr "加入车辆 Wi-Fi 失败。可能是扫描冲突导致，但仅凭会话日志无法确认。"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+#: openpilot/starpilot/system/starport/bootstrap.py
+#: openpilot/starpilot/system/starport/network.py
+msgid "Joining car Wi-Fi: joining_wifi: Could not join the projection network"
+msgstr "正在加入车辆 Wi-Fi：无法加入投屏网络"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+#: openpilot/starpilot/system/starport/bootstrap.py
+#: openpilot/starpilot/system/starport/network.py
+msgid "Joining car Wi-Fi: joining_wifi: Joined the projection network but received no IPv4 address"
+msgstr "正在加入车辆 Wi-Fi：已加入投屏网络，但未获得 IPv4 地址"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+#: openpilot/starpilot/system/starport/bootstrap.py
+#: openpilot/starpilot/system/starport/network.py
+msgid "Joining car Wi-Fi: joining_wifi: NetworkManager could not join the projection network"
+msgstr "正在加入车辆 Wi-Fi：NetworkManager 无法加入投屏网络"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+#: openpilot/starpilot/system/starport/bootstrap.py
+#: openpilot/starpilot/system/starport/network.py
+msgid "Joining car Wi-Fi: joining_wifi: No Wi-Fi device found"
+msgstr "正在加入车辆 Wi-Fi：未找到 Wi-Fi 设备"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+#: openpilot/starpilot/system/starport/bootstrap.py
+#: openpilot/starpilot/system/starport/network.py
+msgid "Joining car Wi-Fi: joining_wifi: The projection network connection was removed (wrong key or out of range?)"
+msgstr "正在加入车辆 Wi-Fi：投屏网络连接已被移除（密钥错误或超出范围？）"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+#: openpilot/starpilot/system/starport/bootstrap.py
+#: openpilot/starpilot/system/starport/network.py
+msgid "Joining car Wi-Fi: joining_wifi: Timed out joining the projection network after {} s"
+msgstr "正在加入车辆 Wi-Fi：加入投屏网络超时（已等待 {} 秒）"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+#: openpilot/starpilot/system/starport/bootstrap.py
+#: openpilot/starpilot/system/starport/network.py
+msgid "Joining car Wi-Fi: joining_wifi: Wi-Fi is turned off on the comma"
+msgstr "正在加入车辆 Wi-Fi：comma 的 Wi-Fi 已关闭"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Joining car Wi-Fi: {}"
+msgstr "正在加入车辆 Wi-Fi：{}"
+
+#: openpilot/starpilot/galaxy/web/js/starport-guided.js
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Joining its Wi-Fi"
+msgstr "正在加入它的 Wi-Fi"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Joining pauses the Galaxy hotspot for up to 30 seconds. If your phone is on it, it reconnects afterwards."
+msgstr "加入网络时 Galaxy 热点最多暂停 30 秒。如果您的手机正连着热点，之后会自动重新连接。"
+
+#: openpilot/starpilot/galaxy/web/js/starport-guided.js
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Joining {}"
+msgstr "正在加入 {}"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Joining {}. The Galaxy hotspot pauses for up to 30 seconds; your phone should reconnect on its own and this page will update."
+msgstr "正在加入 {}。Galaxy 热点最多会暂停 30 秒；您的手机应会自动重新连接，此页面也会随之更新。"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Joining…"
+msgstr "正在加入…"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Just started"
+msgstr "刚开始"
+
+#: openpilot/starpilot/galaxy/web/js/uniden-preview.js
+msgid "K ahead"
+msgstr "前方 K 波段"
+
+#: openpilot/starpilot/galaxy/web/js/uniden-preview.js
+msgid "K ahead, weak"
+msgstr "前方 K 波段（弱）"
+
+#: openpilot/starpilot/galaxy/web/js/uniden-preview.js
+msgid "K behind"
+msgstr "后方 K 波段"
+
+#: openpilot/starpilot/galaxy/web/js/uniden-preview.js
+msgid "K drive-by: builds, gets muted, passes"
+msgstr "K 波段驶过：信号增强、被静音、驶离"
+
+#: openpilot/starpilot/galaxy/web/js/uniden-preview.js
+msgid "K in Chill mode"
+msgstr "安稳模式下的 K 波段"
+
+#: openpilot/starpilot/galaxy/web/js/uniden-preview.js
+msgid "K in End to End"
+msgstr "端到端模式下的 K 波段"
+
+#: openpilot/starpilot/galaxy/web/js/uniden-preview.js
+msgid "K muted on the detector"
+msgstr "K 波段已在探测器上静音"
+
+#: openpilot/starpilot/galaxy/web/js/uniden-preview.js
+msgid "K on an R4, no direction"
+msgstr "R4 上的 K 波段（无方向）"
+
+#: openpilot/starpilot/galaxy/web/js/uniden-preview.js
+msgid "K while curves are learning"
+msgstr "弯道学习中的 K 波段"
+
+#: openpilot/starpilot/galaxy/web/js/uniden-preview.js
+msgid "K while disengaged"
+msgstr "未启用时的 K 波段"
+
+#: openpilot/starpilot/galaxy/web/js/uniden-preview.js
+msgid "Ka ahead, strong"
+msgstr "前方 Ka 波段（强）"
+
+#: openpilot/starpilot/galaxy/web/js/uniden-preview.js
+msgid "Ka beside"
+msgstr "侧方 Ka 波段"
+
+#: openpilot/starpilot/galaxy/web/js/uniden-preview.js
+msgid "Ka in a tight curve"
+msgstr "急弯中的 Ka 波段"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Ka is the band most police radar uses. A learned Ka lockout keeps that signal quiet at that place on later drives, so a real radar set up there could go unannounced. StarPilot learns a Ka source only after five separate passes, and a signal stronger than any seen there still alerts."
+msgstr "Ka 是大多数警用雷达使用的频段。学习到的 Ka 屏蔽点会在之后的行程中让该位置的这一信号保持静默，因此若真有雷达设在那里，可能不会报警。StarPilot 只有在不同行程中经过五次后才会学习 Ka 信号源，且比该处以往任何信号都强的信号仍会报警。"
+
+#: openpilot/starpilot/galaxy/web/js/uniden-preview.js
+msgid "Ka with Switchback"
+msgstr "Switchback 下的 Ka 波段"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Keep"
+msgstr "保留"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Keep it off"
+msgstr "保持关闭"
+
+#: openpilot/starpilot/galaxy/web/js/log-help.js
+msgid "Keep the controller model to {} characters."
+msgstr "控制器型号请控制在 {} 个字符以内。"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Keep the detector on and close other apps connected to it. Retrying automatically."
+msgstr "请保持探测器开启，并关闭连接着它的其他 App。正在自动重试。"
+
+#: openpilot/starpilot/galaxy/web/js/log-help.js
+msgid "Keep the note to {} characters."
+msgstr "说明请控制在 {} 个字符以内。"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout.js
+msgid "Keep the speed widgets separate and clear of the torque bar."
+msgstr "请让车速组件彼此分开，并避开扭矩条。"
+
+#: openpilot/starpilot/galaxy/web/js/toggle-backup.js
+msgid "Keep the vehicle parked. Settings unavailable for this vehicle are left unchanged. Calibration, downloaded models, accounts and network credentials are kept."
+msgstr "请保持车辆驻车。此车辆不可用的设置将保持不变。校准、已下载的模型、账户和网络凭据都会保留。"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Keep tolerance at 0 unless the reading drifts."
+msgstr "除非读数有漂移，否则请将容差保持为 0。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Keep your Mapbox key; Google works alongside it. Paste the Google key below while parked, press"
+msgstr "保留您的 Mapbox 密钥；Google 会与其配合使用。请在驻车时将 Google 密钥粘贴到下方，按"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Key saved"
+msgstr "密钥已保存"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Key saved · {} of {} APIs working"
+msgstr "密钥已保存 · {} / {} 个 API 正常"
+
+#: openpilot/starpilot/galaxy/web/data/catalog.json
+msgid "Keys, map and route sources, and GPS"
+msgstr "密钥、地图与路线来源，以及 GPS"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "LAST REPORTED EXPERIMENT"
+msgstr "最近上报的试验"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "LEARNING ACTIVITY"
+msgstr "学习活动"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Laboratory output unavailable"
+msgstr "实验室输出不可用"
+
+#: openpilot/starpilot/galaxy/web/js/navigation-setup.js
+msgid "Lane arrows on the turn card"
+msgstr "转弯卡片上的车道箭头"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "Large UI Gamma Effect"
+msgstr "大号界面伽马效果"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Largest first"
+msgstr "最大优先"
+
+#: openpilot/starpilot/galaxy/web/js/uniden-preview.js
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Laser"
+msgstr "激光"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Laser full-screen warning"
+msgstr "激光全屏警告"
+
+#: openpilot/starpilot/galaxy/web/js/uniden-preview.js
+msgid "Laser in a tight curve"
+msgstr "急弯中的激光"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Laser is almost always police lidar aimed at you, and by the time it alerts the reading is usually taken. A learned laser lockout keeps laser quiet at that place on later drives. StarPilot learns a laser source only after five separate passes."
+msgstr "激光几乎总是警方对准您的激光测速仪，等到报警时通常已完成测速。学习到的激光屏蔽点会在之后的行程中让该位置的激光保持静默。StarPilot 只有在不同行程中经过五次后才会学习激光信号源。"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Laser is muted too. The detector mutes everything at once, so a new signal that arrives after a mute may stay quiet until the detector re-alerts."
+msgstr "激光也会被静音。探测器会一次性静音所有信号，因此静音后新出现的信号可能一直保持静默，直到探测器再次报警。"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Laser learning progress"
+msgstr "激光学习进度"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Laser warning color"
+msgstr "激光警告颜色"
+
+#: openpilot/starpilot/galaxy/web/js/log-help.js
+msgid "Last 20 StarPort sessions, StarPort settings, renderer logs, and masked device snapshot."
+msgstr "最近 20 次 StarPort 会话、StarPort 设置、渲染器日志，以及已遮盖敏感信息的设备快照。"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+msgid "Later comparable driving showed lower steering error."
+msgstr "后续的可比驾驶显示转向误差降低。"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Latest completed recording reviewed"
+msgstr "最近审查的已完成录制"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Latest features and fixes for testing. May introduce bugs."
+msgstr "用于测试的最新功能和修复，可能引入缺陷。"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Latest legacy fit"
+msgstr "最近一次旧版拟合"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Latest review incomplete ·"
+msgstr "最近一次评估未完成 ·"
+
+#: openpilot/starpilot/galaxy/web/js/layout-backup.js
+msgid "Layout file checksum does not match."
+msgstr "布局文件校验和不匹配。"
+
+#: openpilot/starpilot/galaxy/web/js/layout-backup.js
+msgid "Layout file is not valid JSON."
+msgstr "布局文件不是有效的 JSON。"
+
+#: openpilot/starpilot/galaxy/web/js/layout-backup.js
+msgid "Layout file is too large or unreadable."
+msgstr "布局文件过大或无法读取。"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout.js
+msgid "Layout file is too large."
+msgstr "布局文件过大。"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout.js
+msgid "Layout saved, but these display options did not change: {}. Reload and try again."
+msgstr "布局已保存，但以下显示选项未更改：{}。请重新加载后重试。"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout.js
+msgid "Layout saved, but these display options did not change: {}. Reload and try again. The map overlay is now off in the StarPort layout."
+msgstr "布局已保存，但以下显示选项未更改：{}。请重新加载后重试。StarPort 布局中的地图叠加层现已关闭。"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout.js
+msgid "Lead readout"
+msgstr "前车读数"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Learn"
+msgstr "学习"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Learn Ka lockouts"
+msgstr "学习 Ka 屏蔽点"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Learn Ka lockouts automatically?"
+msgstr "自动学习 Ka 屏蔽点？"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Learn Laser lockouts"
+msgstr "学习激光屏蔽点"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Learn laser lockouts automatically?"
+msgstr "自动学习激光屏蔽点？"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Learn lockouts automatically"
+msgstr "自动学习屏蔽点"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Learned tune in use"
+msgstr "正在使用学习到的调校"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Learning"
+msgstr "学习中"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Learning 1 source"
+msgstr "正在学习 1 个信号源"
+
+#: openpilot/starpilot/galaxy/web/js/flm-review.js
+msgid "Learning eligibility unavailable"
+msgstr "无法获取学习资格"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+msgid "Learning paused; current steering evidence unavailable"
+msgstr "学习已暂停，当前转向依据不可用"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Learning {} sources"
+msgstr "正在学习 {} 个信号源"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Learning: watching for repeat sources"
+msgstr "学习中：正在留意重复出现的信号源"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Left crawl turn-in boost"
+msgstr "左转蠕行入弯增强"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Left crawl turn-in boost: {}%"
+msgstr "左转蠕行入弯增强：{}%"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Left extra unwind relief"
+msgstr "左转回正额外放宽"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Left extra unwind relief: {}%"
+msgstr "左转回正额外放宽：{}%"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Left steering gain"
+msgstr "左转转向增益"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Left steering gain: {}%"
+msgstr "左转转向增益：{}%"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Left turn-in boost"
+msgstr "左转入弯增强"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Left turn-in boost: {}%"
+msgstr "左转入弯增强：{}%"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Left turn-in threshold"
+msgstr "左转入弯阈值"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Left turn-in threshold: {}%"
+msgstr "左转入弯阈值：{}%"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Left turn-in trim"
+msgstr "左转入弯微调"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Left turn-in trim: {}%"
+msgstr "左转入弯微调：{}%"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Left unwind floor relief"
+msgstr "左转回正下限放宽"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Left unwind floor relief: {}%"
+msgstr "左转回正下限放宽：{}%"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Left unwind taper"
+msgstr "左转回正衰减"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Left unwind taper: {}%"
+msgstr "左转回正衰减：{}%"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Left unwind threshold"
+msgstr "左转回正阈值"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Left unwind threshold: {}%"
+msgstr "左转回正阈值：{}%"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Legacy collector reason"
+msgstr "旧版采集器原因"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Legacy collector state"
+msgstr "旧版采集器状态"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+msgid "Legacy private relay URL"
+msgstr "旧版私有中继网址"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Legacy retained blocks"
+msgstr "旧版保留的数据块"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Let each new signal beep for a moment, then mute it. The alert stays on screen. If it reaches the chosen strength, the detector is unmuted, the card says Strong signal and the warning flashes. Choose Never to keep it quiet. Laser is never muted this way."
+msgstr "让每个新信号先鸣响片刻，然后将其静音。警报仍保留在屏幕上。若信号达到所选强度，探测器将取消静音，卡片显示“强信号”，警告也会闪烁。选择“从不”可保持静默。激光不会以此方式静音。"
+
+#: openpilot/starpilot/galaxy/web/js/layout-preview.js
+msgid "Limit unavailable"
+msgstr "限速不可用"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Line along the border"
+msgstr "沿边框的线条"
+
+#: openpilot/starpilot/galaxy/web/data/catalog.json
+#: openpilot/starpilot/galaxy/web/js/live-camera.js
+msgid "Live Camera"
+msgstr "实时摄像头"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Live camera"
+msgstr "实时摄像头"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Live learner reason"
+msgstr "实时学习器原因"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Live learner state"
+msgstr "实时学习器状态"
+
+#: openpilot/starpilot/galaxy/web/js/live-camera.js
+msgid "Live road camera"
+msgstr "实时道路摄像头"
+
+#: openpilot/starpilot/galaxy/web/js/live-camera.js
+msgid "Live wide camera"
+msgstr "实时广角摄像头"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Load {} collapsed version"
+msgstr "加载 {} 个已收起的版本"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Load {} collapsed versions"
+msgstr "加载 {} 个已收起的版本"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Load {} more older version"
+msgstr "再加载 {} 个更早的版本"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Load {} more older versions"
+msgstr "再加载 {} 个更早的版本"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Load {} of {} collapsed versions"
+msgstr "加载 {} 个已收起的版本（共 {} 个）"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "Loading Widgets"
+msgstr "正在加载组件"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Loading detector setup…"
+msgstr "正在加载探测器设置…"
+
+#: openpilot/starpilot/galaxy/web/js/camera-viewer.js
+msgid "Loading footage · {}%"
+msgstr "正在加载录像 · {}%"
+
+#: openpilot/starpilot/galaxy/web/js/camera-viewer.js
+msgid "Loading footage…"
+msgstr "正在加载录像…"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Loading network settings…"
+msgstr "正在加载网络设置…"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Loading saved manual tune…"
+msgstr "正在加载已保存的手动调校…"
+
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "Local Galaxy address"
+msgstr "本地 Galaxy 地址"
+
+#: openpilot/starpilot/galaxy/web/js/log-help.js
+msgid "Local network interfaces, Bonjour discovery, and Bluetooth bridge events (passwords & MACs masked)."
+msgstr "本地网络接口、Bonjour 发现和蓝牙桥接事件（密码和 MAC 地址已遮盖）。"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Local recordings and replay"
+msgstr "本地录像与回放"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Local system · Captured {}"
+msgstr "本机系统 · 采集于 {}"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "Lock Adj Spot Camera Left in front"
+msgstr "将左侧盲区摄像头锁定在最前"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "Lock Adj Spot Camera Right in front"
+msgstr "将右侧盲区摄像头锁定在最前"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "Lock Adj Spot Camera in front"
+msgstr "将盲区摄像头锁定在最前"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "Locked in front. Tap to unlock."
+msgstr "已锁定在最前。点按即可解锁。"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "Locked in front. Unlock to reorder."
+msgstr "已锁定在最前。解锁后可重新排序。"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Lockouts"
+msgstr "屏蔽点"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Locks out next pass"
+msgstr "下次经过即屏蔽"
+
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Log downloads and segment actions are on the comma's network."
+msgstr "日志下载和片段操作仅在 comma 的网络中可用。"
+
+#: openpilot/starpilot/galaxy/web/js/log-help.js
+msgid "Log report type"
+msgstr "日志报告类型"
+
+#: openpilot/starpilot/galaxy/web/js/log-help.js
+msgid "Log uploads here are only for StarPort, the phone app, and controllers. For driving behavior, alerts, or anything else, ask in the StarPilot Discord (if it's about a drive, share your car model and route link)."
+msgstr "此处上传的日志仅适用于 StarPort、手机 App 和控制器。关于驾驶表现、警报或其他问题，请在 StarPilot Discord 中提问（如果与某次行程有关，请附上您的车型和路线链接）。"
+
+#: openpilot/starpilot/galaxy/web/js/starport-guided.js
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Looking up its Android Auto service"
+msgstr "正在查找它的 Android Auto 服务"
+
+#: openpilot/starpilot/galaxy/web/js/sentry.js
+msgid "Low battery"
+msgstr "低电量"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+msgid "Low battery notifications"
+msgstr "低电量通知"
+
+#: openpilot/starpilot/galaxy/web/js/flm-review.js
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+msgid "Low speed"
+msgstr "低速"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Low-speed angle assistance"
+msgstr "低速角度辅助"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Low-speed angle assistance: {}%"
+msgstr "低速角度辅助：{}%"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Low-speed center deadband"
+msgstr "低速中心死区"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Low-speed center deadband: {}%"
+msgstr "低速中心死区：{}%"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Low-speed friction threshold"
+msgstr "低速摩擦阈值"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Low-speed friction threshold: {}%"
+msgstr "低速摩擦阈值：{}%"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Lower music to {}% while a comma alert plays."
+msgstr "播放 comma 警报时将音乐音量降至 {}%。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Lower starts later; higher starts earlier. Save while parked. Applies next drive."
+msgstr "数值越低开始越晚，越高开始越早。请在驻车时保存。下次行驶生效。"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "MANAGED BY AUTO LEARN"
+msgstr "由自动学习管理"
+
+#: openpilot/starpilot/galaxy/web/js/uniden-preview.js
+#: openpilot/starpilot/ui/onroad_uniden.py
+msgid "MUTED"
+msgstr "已静音"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Make sense of your tune"
+msgstr "了解您的调校"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "Manage Android Auto connection options"
+msgstr "管理 Android Auto 连接选项"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Manual"
+msgstr "手动"
+
+#: openpilot/starpilot/galaxy/web/js/flm-review.js
+msgid "Manual override"
+msgstr "手动覆盖"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Manual setting"
+msgstr "手动设置"
+
+#: openpilot/starpilot/galaxy/web/js/flm-backup.js
+msgid "Manual sliders"
+msgstr "手动滑块"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Manual tuning"
+msgstr "手动调校"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Manual tuning is locked while driving. Park to make changes."
+msgstr "行驶中手动调校已锁定。请驻车后再更改。"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Manual tuning is unavailable for this controller."
+msgstr "此控制器不支持手动调校。"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Manual tuning unavailable. Reconnecting…"
+msgstr "手动调校不可用，正在重新连接…"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Map Tiles API: {label}"
+msgstr "Map Tiles API：{label}"
+
+#: openpilot/starpilot/galaxy/web/js/navigation-map.js
+msgid "Map data © Google"
+msgstr "地图数据 © Google"
+
+#: openpilot/starpilot/galaxy/web/js/map-operations.js
+msgid "Map extent"
+msgstr "地图范围"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "Map orientation"
+msgstr "地图方向"
+
+#: openpilot/starpilot/galaxy/web/js/navigation-setup.js
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Map picture"
+msgstr "地图画面"
+
+#: openpilot/starpilot/galaxy/web/js/navigation-setup.js
+msgid "Map picture details"
+msgstr "地图画面详情"
+
+#: openpilot/starpilot/galaxy/web/js/navigation-setup.js
+msgid "Map picture options"
+msgstr "地图画面选项"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Map preview"
+msgstr "地图预览"
+
+#: openpilot/starpilot/galaxy/web/js/map-operations.js
+msgid "Map software passed its checks, but Galaxy couldn't load the list of regions."
+msgstr "地图软件已通过检查，但 Galaxy 无法加载区域列表。"
+
+#: openpilot/starpilot/galaxy/web/js/map-operations.js
+msgid "Map software passed its checks."
+msgstr "地图软件已通过检查。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Map tiles this month"
+msgstr "本月地图图块"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Map tiles today"
+msgstr "今日地图图块"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Map: Google"
+msgstr "地图：Google"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Map: Mapbox"
+msgstr "地图：Mapbox"
+
+#: openpilot/starpilot/galaxy/web/js/navigation-setup.js
+msgid "Mapbox compared with Google"
+msgstr "Mapbox 与 Google 对比"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Mapbox key"
+msgstr "Mapbox 密钥"
+
+#: openpilot/starpilot/galaxy/web/js/offline-road-maps.js
+msgid "Mapbox map. Tap or press Enter to center a new offline area; drag or use arrow keys to pan."
+msgstr "Mapbox 地图。点按或按 Enter 键，可将新离线区域的中心设于此处；拖动或使用方向键可平移。"
+
+#: openpilot/starpilot/galaxy/web/js/offline-road-maps.js
+msgid "Mapbox only"
+msgstr "仅限 Mapbox"
+
+#: openpilot/starpilot/galaxy/web/js/offline-road-maps.js
+msgid "Mapbox preview"
+msgstr "Mapbox 预览"
+
+#: openpilot/starpilot/galaxy/web/js/navigation-setup.js
+msgid "Mapbox token"
+msgstr "Mapbox 令牌"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Margin over the limit ({})"
+msgstr "超出限速的余量（{}）"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "Marker color"
+msgstr "标记颜色"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Matches {} GHz exactly"
+msgstr "精确匹配 {} GHz"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Matches {}–{} GHz"
+msgstr "匹配 {}–{} GHz"
+
+#: openpilot/starpilot/galaxy/web/js/plots.js
+msgid "Measured"
+msgstr "实测"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+msgid "Measuring comparable driving before testing a correction."
+msgstr "正在测量可比驾驶数据，之后才会测试修正。"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Measuring response"
+msgstr "正在测量响应"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Metered"
+msgstr "按流量计费"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Metered networks skip large uploads."
+msgstr "按流量计费的网络会跳过大文件上传。"
+
+#: openpilot/starpilot/galaxy/web/js/flm-review.js
+msgid "Mid speed"
+msgstr "中速"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Mid-speed center deadband"
+msgstr "中速中心死区"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Mid-speed center deadband: {}%"
+msgstr "中速中心死区：{}%"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Mid-speed friction threshold"
+msgstr "中速摩擦阈值"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Mid-speed friction threshold: {}%"
+msgstr "中速摩擦阈值：{}%"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Model downloaded"
+msgstr "模型已下载"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Model pair"
+msgstr "模型对"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Model pair saved for the next start."
+msgstr "模型对已保存，将在下次启动时生效。"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Models are unavailable in the offline preview."
+msgstr "离线预览中无法使用模型。"
+
+#: openpilot/starpilot/galaxy/web/data/catalog.json
+msgid "Models, downloads, Jetlink, and Model Laboratory"
+msgstr "模型、下载、JetLink 与模型实验室"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+#: openpilot/starpilot/sentry_mode/status.py
+#: openpilot/starpilot/ui/sentry_owner.py
+msgid "Monitoring motion: Watching for movement while parked."
+msgstr "监测动作：正在监测驻车时的移动。"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+#: openpilot/starpilot/sentry_mode/status.py
+#: openpilot/starpilot/ui/sentry_owner.py
+msgid "Monitoring motion: Watching for movement while parked. Motion events can include camera snapshots. Notification settings are in Cameras & Monitoring."
+msgstr "监测动作：正在监测驻车时的移动。动作事件可能包含摄像头快照。通知设置在“摄像头与监控”中。"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+#: openpilot/starpilot/sentry_mode/status.py
+#: openpilot/starpilot/ui/sentry_owner.py
+msgid "Monitoring motion: Watching for movement while parked; motion events could not be saved reliably."
+msgstr "监测动作：正在监测驻车时的移动；动作事件可能未能可靠保存。"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+#: openpilot/starpilot/sentry_mode/status.py
+#: openpilot/starpilot/ui/sentry_owner.py
+msgid "Monitoring motion: Watching for movement while parked; motion events could not be saved reliably. Motion events can include camera snapshots. Notification settings are in Cameras & Monitoring."
+msgstr "监测动作：正在监测驻车时的移动；动作事件可能未能可靠保存。动作事件可能包含摄像头快照。通知设置在“摄像头与监控”中。"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+msgid "More comparable driving is needed to distinguish a correction from normal variation."
+msgstr "需要更多可比驾驶数据，才能区分修正效果与正常波动。"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "More evidence needed"
+msgstr "需要更多依据"
+
+#: openpilot/starpilot/galaxy/web/js/navigation-setup.js
+msgid "More info about Directions"
+msgstr "关于“路线规划”的更多信息"
+
+#: openpilot/starpilot/galaxy/web/js/navigation-setup.js
+msgid "More info about Map picture"
+msgstr "关于“地图画面”的更多信息"
+
+#: openpilot/starpilot/galaxy/web/js/navigation-setup.js
+msgid "More info about Position"
+msgstr "关于“位置”的更多信息"
+
+#: openpilot/starpilot/galaxy/web/js/sentry.js
+msgid "Motion"
+msgstr "动作"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+msgid "Motion & alarm notifications"
+msgstr "动作与警报通知"
+
+#: openpilot/starpilot/galaxy/web/js
+msgid "Motion event images"
+msgstr "动作事件图片"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Move to {} While Driving"
+msgstr "行驶时切换到 {}"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Move {} down"
+msgstr "下移 {}"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Move {} up"
+msgstr "上移 {}"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Moving a slider locks only that setting. Default releases it. Accepting a finding uses its value while keeping Auto Learn enabled for it."
+msgstr "移动滑块只会锁定该项设置，点“默认”即可解除。接受某项发现会采用其值，同时该设置的自动学习保持启用。"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+#: openpilot/starpilot/system/starport/projection_layout.py
+msgid "Music from Spotify or your phone. Big adds the seek bar, skip, shuffle and repeat. Opacity sets the card background."
+msgstr "来自 Spotify 或您手机的音乐。“大”尺寸会增加进度条、跳过、随机播放和重复播放。不透明度用于设置卡片背景。"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Music level during alerts"
+msgstr "警报时的音乐音量"
+
+#: openpilot/starpilot/galaxy/web/js/spotify.js
+msgid "Music volume while an alert plays. 0% mutes music during alerts; 100% leaves it unchanged."
+msgstr "警报播放时的音乐音量。0% 表示警报期间将音乐静音；100% 表示保持不变。"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Mute after a few seconds"
+msgstr "数秒后静音"
+
