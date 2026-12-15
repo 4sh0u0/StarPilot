@@ -1,13 +1,14 @@
 """Permanent search and sort controls alongside a paginated C4 model catalog."""
 from .menu_theme import rl,card,ICON_PURPLE,SECONDARY,MUTED,INK
 from .menu_icons import draw_label
-from .menu_rows import lines, CardPage
+from .menu_rows import lines, shown, CardPage
+from openpilot.system.ui.lib.display_translation import DisplayText
 from .menu_theme import page_lines
 from .model_family import configure
 from openpilot.system.ui.lib.application import gui_app,FontWeight
 
 def write(text,x,y,size,weight,ink):
-  rl.draw_text_ex(gui_app.font(weight),text,rl.Vector2(x,y),size,0,ink)
+  rl.draw_text_ex(gui_app.font(weight),shown(text),rl.Vector2(x,y),size,0,ink)
 
 def install():
   from openpilot.starpilot.ui.models_compact import ModelsCompact,_ModelsPage
@@ -34,7 +35,7 @@ def install():
         card(rect,secondary=label=='Find',pressed=b.is_pressed)
         draw_label(icon,rect.x+9,rect.y+8,23,SECONDARY if label=='Find' else ICON_PURPLE)
         write(label,rect.x+42,rect.y+9,22,FontWeight.BOLD,INK)
-        desc=(page.search if getattr(page,'search','') else 'All models') if label=='Find' else owner.SORTS[page.sort_mode].capitalize()
+        desc=(DisplayText(page.search) if getattr(page,'search','') else 'All models') if label=='Find' else owner.SORTS[page.sort_mode].capitalize()
         parts=lines(desc,16,False,114)
         write(parts[0],rect.x+10,rect.y+41,16,FontWeight.MEDIUM,INK)
       button._render=tool
@@ -139,7 +140,9 @@ def install():
     if not getattr(page,'library_tools',None):return render(page,rect)
     x,y=round(rect.x),round(rect.y)
     write('Library',x+12,y+13,28,FontWeight.BOLD,INK)
-    write((f'{page.library_matches} found' if getattr(page,'search','') else f'{page.library_count} models'),x+13,y+47,18,FontWeight.MEDIUM,MUTED)
+    # The catalog's "{} models" counts car models; these are driving models.
+    count=f'{page.library_matches} found' if getattr(page,'search','') else DisplayText(f'{page.library_count} '+shown('models'))
+    write(count,x+13,y+47,18,FontWeight.MEDIUM,MUTED)
     for i,b in enumerate(page.library_tools):
       b.set_parent_rect(rect)
       b.render(rl.Rectangle(x+10,y+77+i*78,132,72))

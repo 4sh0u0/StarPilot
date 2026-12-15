@@ -8,7 +8,7 @@ from openpilot.system.ui.widgets.nav_widget import NavWidget
 from openpilot.system.ui.widgets.scroller import Scroller
 from openpilot.selfdrive.ui.mici.widgets.button import BigButton,GreyBigButton
 from .menu_icons import draw_label
-from .menu_rows import ReadingPage,lines
+from .menu_rows import ReadingPage,lines,shown
 from .menu_theme import page_lines, sized_card,INK,MUTED,ICON_PURPLE,SECONDARY,LOW,SURFACE,PRESSED
 
 def heading(s):
@@ -16,6 +16,7 @@ def heading(s):
   return s[:1].upper()+s[1:]
 
 def write(s,x,y,size,ink=INK,bold=False):
+  s=shown(s)
   rl.draw_text_ex(gui_app.font(FontWeight.BOLD if bold else FontWeight.MEDIUM),s,rl.Vector2(round(x),round(y)),size,0,ink)
 
 @lru_cache(512)
@@ -72,7 +73,7 @@ class SectionSpread(Widget):
     color=ICON_PURPLE if available else MUTED
     rl.draw_rectangle_rounded(r,.24,8,PRESSED if button.is_pressed else LOW if passive else SURFACE)
     draw_label(title,r.x+12,r.y+12,24,color)
-    value=short_value(str(button.value))
+    value=short_value(shown(button.value))
     title_width=int(r.width)-(112 if step else 0)-60
     words,size=fit(title,title_width,23,56 if value else 82)
     for j,s in enumerate(words):write(s,r.x+44,r.y+11+j*(size+2),size,INK,bold=True)

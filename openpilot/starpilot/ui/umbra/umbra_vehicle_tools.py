@@ -7,7 +7,7 @@ from openpilot.system.ui.widgets.scroller import Scroller
 from .menu_theme import sized_card,page_lines, INK, LOW, MUTED, ICON_PURPLE, SECONDARY
 from .menu_icons import draw_label
 from .umbra_controls import binary_state,draw_state
-from .menu_rows import lines
+from .menu_rows import lines,shown
 
 def card(r,secondary=False,pressed=False):
   # Each scene uses fixed geometry. Blit the cached card at its exact size on RLSW.
@@ -15,7 +15,7 @@ def card(r,secondary=False,pressed=False):
   rl.draw_texture(sized_card(name,round(r.width),round(r.height)),round(r.x),round(r.y),rl.WHITE)
 
 def text(s,x,y,size,color=INK,bold=False):
-  rl.draw_text_ex(gui_app.font(FontWeight.BOLD if bold else FontWeight.MEDIUM),str(s),rl.Vector2(x,y),size,0,color)
+  rl.draw_text_ex(gui_app.font(FontWeight.BOLD if bold else FontWeight.MEDIUM),shown(s),rl.Vector2(x,y),size,0,color)
 
 def box(r,x,y,w,h):
   return rl.Rectangle(r.x+x,r.y+y,w,h)
