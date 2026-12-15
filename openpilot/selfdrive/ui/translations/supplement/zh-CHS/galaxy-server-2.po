@@ -1,0 +1,1368 @@
+# StarPilot fork supplement for zh-CHS: fills strings missing from app_zh-CHS.po.
+# Upstream translations win; keep each file under 120 KiB.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh-CHS\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: openpilot/starpilot/galaxy/settings.py
+msgid "Save selected acceleration profile as Sport? Personalities set to Use global preset follow this choice; explicit personality overrides stay unchanged."
+msgstr "将所选加速配置保存为“运动”？设为“使用全局预设”的驾驶风格将跟随此选择；明确指定的驾驶风格覆盖保持不变。"
+
+#: openpilot/starpilot/galaxy/settings.py
+msgid "Save selected acceleration profile as StarPilot Default? Personalities set to Use global preset follow this choice; explicit personality overrides stay unchanged."
+msgstr "将所选加速配置保存为“StarPilot 默认”？设为“使用全局预设”的驾驶风格将跟随此选择；明确指定的驾驶风格覆盖保持不变。"
+
+#: openpilot/starpilot/galaxy/settings.py
+msgid "Save selected deceleration profile as Comfort? Personalities set to Use global preset follow this choice; explicit personality overrides stay unchanged."
+msgstr "将所选减速配置保存为“舒适”？设为“使用全局预设”的驾驶风格将跟随此选择；明确指定的驾驶风格覆盖保持不变。"
+
+#: openpilot/starpilot/galaxy/settings.py
+msgid "Save selected deceleration profile as Normal? Personalities set to Use global preset follow this choice; explicit personality overrides stay unchanged."
+msgstr "将所选减速配置保存为“普通”？设为“使用全局预设”的驾驶风格将跟随此选择；明确指定的驾驶风格覆盖保持不变。"
+
+#: openpilot/starpilot/galaxy/settings.py
+msgid "Save selected deceleration profile as Sport? Personalities set to Use global preset follow this choice; explicit personality overrides stay unchanged."
+msgstr "将所选减速配置保存为“运动”？设为“使用全局预设”的驾驶风格将跟随此选择；明确指定的驾驶风格覆盖保持不变。"
+
+#: openpilot/starpilot/galaxy/settings.py
+msgid "Save selected deceleration profile as StarPilot Default? Personalities set to Use global preset follow this choice; explicit personality overrides stay unchanged."
+msgstr "将所选减速配置保存为“StarPilot 默认”？设为“使用全局预设”的驾驶风格将跟随此选择；明确指定的驾驶风格覆盖保持不变。"
+
+#: openpilot/starpilot/galaxy/vehicle_selection.py
+msgid "Save {label} for the next start?"
+msgstr "保存“{label}”，供下次启动时使用？"
+
+#: openpilot/starpilot/galaxy/settings.py
+msgid "Save {} as {}? Personalities set to Use global preset follow this choice; explicit personality overrides stay unchanged."
+msgstr "将 {} 保存为 {}？设为“使用全局预设”的驾驶风格将跟随此选择；明确指定的驾驶风格覆盖保持不变。"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Saved Favorites are unavailable"
+msgstr "已保存的收藏不可用"
+
+#: openpilot/starpilot/galaxy/onroad_layout.py
+msgid "Saved layout changed; reload before saving"
+msgstr "已保存的布局已更改，请先重新加载再保存"
+
+#: openpilot/starpilot/galaxy/onroad_layout.py
+#: openpilot/starpilot/galaxy/server.py
+msgid "Saved layout is unavailable"
+msgstr "已保存的布局不可用"
+
+#: openpilot/starpilot/galaxy/projection_layout.py
+msgid "Saved projection layout is unavailable"
+msgstr "已保存的投屏布局不可用"
+
+#: openpilot/starpilot/galaxy/flm_backup.py
+msgid "Saved settings changed after the preview. Nothing was restored."
+msgstr "预览后已保存的设置发生了变化，未恢复任何内容。"
+
+#: openpilot/starpilot/galaxy/defaults_recovery.py
+msgid "Saved settings changed during reset"
+msgstr "已保存的设置在重置期间发生了更改"
+
+#: openpilot/starpilot/galaxy/batch_routes.py
+#: openpilot/starpilot/galaxy/server.py
+msgid "Saved settings changed; refresh the page"
+msgstr "已保存的设置已更改，请刷新页面"
+
+#: openpilot/starpilot/galaxy/flm_acceptance.py
+msgid "Saved steering settings are unreadable. Nothing was changed."
+msgstr "无法读取已保存的转向设置，未做任何更改。"
+
+#: openpilot/starpilot/galaxy/flm_backup.py
+msgid "Saved tuning is unavailable. Existing settings were left unchanged."
+msgstr "已保存的调校不可用，现有设置保持不变。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Scales clear-road End to End assistance in Traffic Mode. 200% is the default and 0% is off."
+msgstr "在拥堵模式下按比例调整端到端模式在道路畅通时的辅助力度。默认为 200%，0% 为关闭。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Scales steering during a lane change in angle mode. Values over 1.0 strengthen it."
+msgstr "在转向角模式下缩放变道时的转向力度。大于 1.0 的数值会使其更强。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Scales steering during a lane change. Values under 1.0 soften it."
+msgstr "缩放变道时的转向力度。小于 1.0 的数值会使其更柔和。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Scales the high-speed steering response in angle mode. 1.0 is the default feel."
+msgstr "在转向角模式下缩放高速转向响应。1.0 为默认手感。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Scales the low-speed steering response in angle mode. 1.0 is the default feel."
+msgstr "在转向角模式下缩放低速转向响应。1.0 为默认手感。"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Security key"
+msgstr "安全密钥"
+
+#: openpilot/starpilot/galaxy/toyota_tools.py
+msgid "Security key is unavailable"
+msgstr "安全密钥不可用"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Segment review requires a local Galaxy connection"
+msgstr "片段检查需要本地 Galaxy 连接"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Select a car first"
+msgstr "请先选择车辆"
+
+#: openpilot/starpilot/galaxy/flm_acceptance.py
+msgid "Select a current finding to accept."
+msgstr "请选择要接受的当前发现。"
+
+#: openpilot/starpilot/galaxy/flm_backup.py
+msgid "Select the same lateral controller as the backup before restoring."
+msgstr "恢复前，请选择与备份相同的横向控制器。"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Selected updater target changed"
+msgstr "所选更新目标已变更"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Selected version changed; refresh before installing"
+msgstr "所选版本已变更；请刷新后再安装"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Selected version or installed revision changed; refresh and try again"
+msgstr "所选版本或已安装的修订版本已变更；请刷新后重试"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Selected version was not prepared; refresh and try again"
+msgstr "所选版本未准备好；请刷新后重试"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Selects the supported vehicle speed-control response tune. ACC Tune refreshes during the drive."
+msgstr "选择受支持的车辆速度控制响应调校。ACC 调校会在行驶中刷新。"
+
+#: openpilot/starpilot/galaxy/starport_send.py
+msgid "Sending isn't set up on this build. Use Download all logs and send the file instead."
+msgstr "此版本未设置发送功能。请改用“下载全部日志”并发送文件。"
+
+#: openpilot/starpilot/galaxy/starport_send.py
+msgid "Sending logs"
+msgstr "正在发送日志"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sends every H.265 frame as a keyframe and logs the car's acknowledgments, to diagnose H.265-only cars."
+msgstr "将每个 H.265 帧都作为关键帧发送并记录车辆的确认，用于诊断仅支持 H.265 的车辆。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sends every H.265 frame as a keyframe and logs the car's acknowledgments, to diagnose H.265-only cars. Applies from the next StarPort connection."
+msgstr "将每个 H.265 帧都作为关键帧发送，并记录车辆的确认回执，用于诊断只支持 H.265 的车辆。下次 StarPort 连接时生效。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sends video without waiting for the car's acknowledgments, on H.264 or H.265, for cars that show video but never acknowledge it."
+msgstr "不等待车辆确认就发送视频（H.264 或 H.265），适用于能显示视频但从不发送确认的车辆。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sends video without waiting for the car's acknowledgments, on H.264 or H.265, for cars that show video but never acknowledge it. Applies from the next StarPort connection."
+msgstr "发送视频时不等待车辆确认，适用于 H.264 或 H.265，用于能显示视频但从不确认接收的车辆。下次 StarPort 连接时生效。"
+
+#: openpilot/starpilot/galaxy/server.py
+#: openpilot/starpilot/sentry_mode/notifications.py
+msgid "Sentry notifications are unavailable"
+msgstr "哨兵通知不可用"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Sentry phone push is unavailable. Check Galaxy Sentry settings."
+msgstr "哨兵手机推送不可用。请检查 Galaxy 哨兵设置。"
+
+#: openpilot/starpilot/galaxy/server.py
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Session expired"
+msgstr "会话已过期"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Session or parked state changed"
+msgstr "会话或驻车状态已变更"
+
+#: openpilot/starpilot/galaxy/toggle_backup.py
+msgid "Session, vehicle or parked state changed"
+msgstr "会话、车辆或驻车状态已变更"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sets following time at low speeds in Traffic mode, blending toward Aggressive as speed rises."
+msgstr "设置拥堵模式下的低速跟车时距，随车速升高逐渐过渡到激进风格的数值。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sets how far above set speed downhill coasting can go."
+msgstr "设置下坡滑行时最多可高出设定速度多少。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sets how long a vehicle must be detected before a warning appears. Longer waits may reduce false warnings."
+msgstr "设置车辆需被持续检测多久才显示警告。等待时间越长，误报可能越少。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sets how strongly End to End accelerates on clear roads. 0% leaves normal boost off. Add Extra Boost can still help return to set speed."
+msgstr "设置端到端模式在道路畅通时的加速力度。0% 表示关闭常规加速增强。“添加额外加速增强”仍可帮助回到设定速度。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sets how strongly End to End accelerates on clear roads. 100% matches the Aggressive default."
+msgstr "设置端到端模式在道路畅通时的加速力度。100% 与“激进”风格的默认值一致。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sets the chime volume when Always On Lateral turns on or off."
+msgstr "设置全时横向控制开启或关闭时的提示音音量。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sets the chime volume when adaptive cruise control is set or canceled."
+msgstr "设置自适应巡航设定或取消时的提示音音量。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sets the extra planned steering effort in left curves, before tracking-error corrections."
+msgstr "设置左弯中额外的规划转向力度（在跟踪误差修正之前）。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sets the extra planned steering effort in left curves, before tracking-error corrections. Higher adds more effort; lower adds less. Negative values reduce the baseline effort. This is the FF gain used by the entry-boost and unwind settings."
+msgstr "设置左弯中额外的规划转向力度（在跟踪误差修正之前）。数值越高，增加的力度越多；数值越低，增加越少。负值会降低基线力度。这就是入弯增强和回正设置所使用的前馈增益。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sets the extra planned steering effort in right curves, before tracking-error corrections."
+msgstr "设置右弯中额外的规划转向力度（在跟踪误差修正之前）。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sets the extra planned steering effort in right curves, before tracking-error corrections. Higher adds more effort; lower adds less. Negative values reduce the baseline effort. This is the FF gain used by the entry-boost and unwind settings."
+msgstr "设置右弯中额外的规划转向力度（在跟踪误差修正之前）。数值越高，增加的力度越多；数值越低，增加越少。负值会降低基线力度。这就是入弯增强和回正设置所使用的前馈增益。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sets the lower end of the curve-entry softening speed range."
+msgstr "设置入弯柔化速度范围的下限。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sets the lower end of the curve-entry softening speed range. Higher starts the effect at faster speeds; lower extends it to slower speeds. This changes where Turn-in trim applies, not cruise speed."
+msgstr "设置入弯柔化速度范围的下限。数值越高，效果从更高车速开始；数值越低，效果延伸到更低车速。这改变的是“入弯微调”的适用范围，而不是巡航速度。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sets the lower end of the curve-exit smoothing speed range."
+msgstr "设置出弯平滑速度范围的下限。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sets the lower end of the curve-exit smoothing speed range. Higher starts the effect at faster speeds; lower extends it to slower speeds. This changes where steering smoothing applies, not cruise speed."
+msgstr "设置出弯平滑速度范围的下限。数值越高，效果从更高车速开始；数值越低，效果延伸到更低车速。这改变的是转向平滑的适用范围，而不是巡航速度。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sets the upper end of the curve-entry softening speed range."
+msgstr "设置入弯柔化速度范围的上限。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sets the upper end of the curve-entry softening speed range. Higher extends the effect to faster speeds; lower ends it at slower speeds. This changes where Turn-in trim applies, not cruise speed."
+msgstr "设置入弯柔化速度范围的上限。数值越高，效果延伸到更高车速；数值越低，效果在更低车速时结束。这改变的是“入弯微调”的适用范围，而不是巡航速度。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sets the upper end of the curve-exit smoothing speed range."
+msgstr "设置出弯平滑速度范围的上限。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sets the upper end of the curve-exit smoothing speed range. Higher extends the effect to faster speeds; lower ends it at slower speeds. This changes where steering smoothing applies, not cruise speed."
+msgstr "设置出弯平滑速度范围的上限。数值越高，效果延伸到更高车速；数值越低，效果在更低车速时结束。这改变的是转向平滑的适用范围，而不是巡航速度。"
+
+#: openpilot/starpilot/galaxy/toggle_backup.py
+msgid "Settings changed while preparing restore"
+msgstr "准备恢复时设置已更改"
+
+#: openpilot/starpilot/galaxy/flm_backup.py
+msgid "Settings changed while preparing the backup. Try again."
+msgstr "准备备份时设置发生了变化。请重试。"
+
+#: openpilot/starpilot/galaxy/settings_mode.py
+msgid "Settings mode could not be saved"
+msgstr "无法保存设置模式"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Settings mode is unavailable"
+msgstr "设置模式不可用"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Settings page unavailable"
+msgstr "设置页面不可用"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Shapes small steering corrections at crawling speeds."
+msgstr "调整蠕行速度下的细小转向修正。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Shapes small steering corrections at crawling speeds. Higher makes compensation build more gradually; lower makes it respond sooner. Auto Learn can refine an accepted finding."
+msgstr "调整蠕行速度下的细小转向修正。数值越高，补偿建立越平缓；数值越低，响应越早。自动学习可以进一步优化已接受的发现。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Shapes small steering corrections at higher speeds."
+msgstr "调整较高车速下的细小转向修正。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Shapes small steering corrections at higher speeds. Higher makes compensation build more gradually; lower makes it respond sooner. Auto Learn can refine an accepted finding."
+msgstr "调整较高车速下的细小转向修正。数值越高，补偿建立越平缓；数值越低，响应越早。自动学习可以进一步优化已接受的发现。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Shapes small steering corrections at highway speeds."
+msgstr "调整高速公路车速下的细小转向修正。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Shapes small steering corrections at highway speeds. Higher makes compensation build more gradually; lower makes it respond sooner. Auto Learn can refine an accepted finding."
+msgstr "调整高速公路车速下的细小转向修正。数值越高，补偿建立越平缓；数值越低，响应越早。自动学习可以进一步优化已接受的发现。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Shapes small steering corrections at low speeds."
+msgstr "调整低速下的细小转向修正。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Shapes small steering corrections at low speeds. Higher makes compensation build more gradually; lower makes it respond sooner. Auto Learn can refine an accepted finding."
+msgstr "调整低速下的细小转向修正。数值越高，补偿建立越平缓；数值越低，响应越早。自动学习可以进一步优化已接受的发现。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Shapes small steering corrections at medium speeds."
+msgstr "调整中速下的细小转向修正。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Shapes small steering corrections at medium speeds. Higher makes compensation build more gradually; lower makes it respond sooner. Auto Learn can refine an accepted finding."
+msgstr "调整中速下的细小转向修正。数值越高，补偿建立越平缓；数值越低，响应越早。自动学习可以进一步优化已接受的发现。"
+
+#: openpilot/starpilot/galaxy/batch_routes.py
+msgid "Shift into Park to preview this layout"
+msgstr "请挂入 P 挡以预览此布局"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Shows a movable amber telltale while the Ford rear fog light is on, using read-only vehicle status."
+msgstr "Ford 后雾灯开启时，显示一个可移动的琥珀色指示标志（仅读取车辆状态）。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Shows a warning when a vehicle is detected in the selected window areas."
+msgstr "在所选车窗区域内检测到车辆时显示警告。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Shows experimental fixes for specific cars and dongles, each with its own switch. Off is the standard connection."
+msgstr "显示针对特定车辆和适配器的实验性修复，每项都有独立开关。关闭即使用标准连接。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Shows experimental fixes for specific cars and dongles, each with its own switch. Off is the standard connection. Applies from the next StarPort connection."
+msgstr "显示针对特定车辆和适配器的实验性修复，每项都有独立开关。关闭即使用标准连接。下次 StarPort 连接时生效。"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+msgid "Shows experimental fixes for specific cars and dongles, each with its own switch. Turn off to use the standard connection for every car. Applies from the next StarPort connection."
+msgstr "显示针对特定车辆和适配器的实验性修复，每项都有独立开关。关闭后所有车辆都使用标准连接。下次 StarPort 连接时生效。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Shows lines on the driving path for the lead vehicle and for planned stops."
+msgstr "在行驶路径上为前车和计划停车点显示标线。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Shows the Adj Spot Camera preview during a blind-spot warning."
+msgstr "盲区警告期间显示盲区摄像头预览。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Shows the Adj Spot Camera preview while a turn signal is on."
+msgstr "转向灯开启时显示盲区摄像头预览。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Shows the configured Adj Spot Camera preview when fresh camera frames are available."
+msgstr "有新的摄像头画面时，显示已配置的盲区摄像头预览。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Shows the lead vehicle distance or speed below its line."
+msgstr "在前车标线下方显示前车距离或速度。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Shows the next maneuver on the comma screen without changing the StarPort layout."
+msgstr "在 comma 屏幕上显示下一个导航操作，不改变 StarPort 布局。"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Sign in through the Galaxy gateway"
+msgstr "请通过 Galaxy 网关登录"
+
+#: openpilot/starpilot/galaxy/batch_routes.py
+#: openpilot/starpilot/galaxy/web/js/live-camera.js
+#: openpilot/starpilot/galaxy/web/js/replay-channel.js
+msgid "Sign in to Galaxy"
+msgstr "请登录 Galaxy"
+
+#: openpilot/starpilot/galaxy/drive_analysis.py
+#: openpilot/starpilot/galaxy/web/js/home.js
+msgid "Small model (identity not recorded)"
+msgstr "小模型（未记录模型标识）"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Smooths acceleration changes while slowing down. Higher values favor gradual responses; 100% is the base weight. Blends toward Aggressive as speed rises in Traffic mode."
+msgstr "使减速时的加速度变化更平滑。数值越大响应越渐进；100% 为基础权重。在拥堵模式下，随车速升高逐渐过渡到激进风格。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Smooths acceleration changes while speeding up. Higher values favor gradual responses; 100% is the base weight. Blends toward Aggressive as speed rises in Traffic mode."
+msgstr "使加速时的加速度变化更平滑。数值越大响应越渐进；100% 为基础权重。在拥堵模式下，随车速升高逐渐过渡到激进风格。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Softens friction compensation while straightening out of a left curve, mainly at higher speeds."
+msgstr "驶出左弯回正时柔化摩擦补偿，主要作用于较高车速。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Softens friction compensation while straightening out of a left curve, mainly at higher speeds. Higher builds compensation more gradually; lower responds more sharply. Changes the response ramp, not maximum friction compensation. Torque controllers only; no PID friction effect."
+msgstr "驶出左弯回正时柔化摩擦补偿，主要作用于较高车速。数值越高，补偿建立越平缓；数值越低，响应越灵敏。改变的是响应斜率，而不是最大摩擦补偿。仅适用于扭矩控制器；对 PID 摩擦无影响。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Softens friction compensation while straightening out of a right curve, mainly at higher speeds."
+msgstr "驶出右弯回正时柔化摩擦补偿，主要作用于较高车速。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Softens friction compensation while straightening out of a right curve, mainly at higher speeds. Higher builds compensation more gradually; lower responds more sharply. Changes the response ramp, not maximum friction compensation. Torque controllers only; no PID friction effect."
+msgstr "驶出右弯回正时柔化摩擦补偿，主要作用于较高车速。数值越高，补偿建立越平缓；数值越低，响应越灵敏。改变的是响应斜率，而不是最大摩擦补偿。仅适用于扭矩控制器；对 PID 摩擦无影响。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Softens planned steering near straight ahead."
+msgstr "在接近直行时柔化规划的转向。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Softens planned steering near straight ahead. Higher reduces small steering corrections more; lower keeps a firmer response. This can calm weaving, but too much can make centering less precise."
+msgstr "在接近直行时柔化规划的转向。数值越高，越能减少细小的转向修正；数值越低，响应越紧实。这可以缓解左右摆动，但过高会降低居中的精确度。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Softens planned steering while entering a left curve within the Turn-in trim speed range."
+msgstr "在“入弯微调”速度范围内进入左弯时，柔化规划的转向。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Softens planned steering while entering a left curve within the Turn-in trim speed range. Higher softens the entry more; lower keeps more steering effort. Too much can make turn-in feel weak."
+msgstr "在“入弯微调”速度范围内进入左弯时，柔化规划的转向。数值越高，入弯越柔和；数值越低，保留越多转向力度。过高会让入弯显得无力。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Softens planned steering while entering a right curve within the Turn-in trim speed range."
+msgstr "在“入弯微调”速度范围内进入右弯时，柔化规划的转向。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Softens planned steering while entering a right curve within the Turn-in trim speed range. Higher softens the entry more; lower keeps more steering effort. Too much can make turn-in feel weak."
+msgstr "在“入弯微调”速度范围内进入右弯时，柔化规划的转向。数值越高，入弯越柔和；数值越低，保留越多转向力度。过高会让入弯显得无力。"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Software updates are unavailable"
+msgstr "软件更新不可用"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Soloist download size is invalid"
+msgstr "Soloist 下载文件大小无效"
+
+#: openpilot/starpilot/galaxy/spotify_setup.py
+msgid "Soloist upload ended early"
+msgstr "Soloist 上传提前结束"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Soloist upload failed"
+msgstr "Soloist 上传失败"
+
+#: openpilot/starpilot/galaxy/route_inventory.py
+msgid "Some road video uses lower resolution qcamera footage."
+msgstr "部分道路视频使用较低分辨率的 qcamera 录像。"
+
+#: openpilot/starpilot/galaxy/route_inventory.py
+msgid "Some segments have no recorded driving state."
+msgstr "部分片段没有记录驾驶状态。"
+
+#: openpilot/starpilot/galaxy/route_inventory.py
+msgid "Some segments have no road camera footage."
+msgstr "部分片段没有道路摄像头录像。"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Sound packs are unavailable"
+msgstr "音效包不可用"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Spotify data could not be removed"
+msgstr "无法移除 Spotify 数据"
+
+#: openpilot/starpilot/galaxy/spotify_setup.py
+msgid "Spotify did not respond"
+msgstr "Spotify 没有响应"
+
+#: openpilot/starpilot/galaxy/spotify_setup.py
+msgid "Spotify is still stopping; try again in a moment"
+msgstr "Spotify 仍在停止中；请稍后重试"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Spotify is unavailable"
+msgstr "Spotify 不可用"
+
+#: openpilot/starpilot/galaxy/spotify_setup.py
+msgid "Spotify isn’t responding"
+msgstr "Spotify 无响应"
+
+#: openpilot/starpilot/galaxy/spotify_setup.py
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Spotify isn’t running"
+msgstr "Spotify 未运行"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "StarPilot’s FLM tuning will attempt to automatically correct torque profiles as you drive. On allows automatic learning; Off disables it. Manual FLM overrides lock only the settings you change."
+msgstr "StarPilot 的 FLM 调校会在您驾驶时尝试自动校正扭矩配置。开启时允许自动学习；关闭则禁用。手动 FLM 覆盖只会锁定您更改过的设置。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "StarPilot’s FLM tuning will attempt to automatically correct torque profiles as you drive. On allows automatic learning; Off disables it. Manual FLM overrides lock only the settings you change. The native torque learner and controller eligibility are initialized when driving processes start; compatible live learning consumers also recheck the preference."
+msgstr "StarPilot 的 FLM 调校会在您驾驶时尝试自动校正扭矩配置。开启时允许自动学习；关闭则禁用。手动 FLM 覆盖只会锁定您更改过的设置。原生扭矩学习器和控制器资格会在驾驶进程启动时初始化；兼容的实时学习使用方也会重新检查该偏好。"
+
+#: openpilot/starpilot/galaxy/starport_setup.py
+msgid "StarPort controls are unavailable in this build"
+msgstr "此版本无法使用 StarPort 控制"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "StarPort layout could not be saved"
+msgstr "无法保存 StarPort 布局"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "StarPort layout is unavailable"
+msgstr "StarPort 布局不可用"
+
+#: openpilot/starpilot/galaxy/starport_send.py
+msgid "StarPort logs are already being sent."
+msgstr "StarPort 日志已在发送中。"
+
+#: openpilot/starpilot/galaxy/starport_setup.py
+msgid "StarPort package exceeds declared size"
+msgstr "StarPort 安装包超出声明的大小"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "StarPort package size is invalid"
+msgstr "StarPort 安装包大小无效"
+
+#: openpilot/starpilot/galaxy/starport_setup.py
+msgid "StarPort package upload ended early"
+msgstr "StarPort 安装包上传提前结束"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "StarPort pairing service is unavailable"
+msgstr "StarPort 配对服务不可用"
+
+#: openpilot/starpilot/galaxy/starport_setup.py
+msgid "StarPort requires Bluetooth. Enable Bluetooth and turn on StarPort, or cancel."
+msgstr "StarPort 需要蓝牙。请启用蓝牙并开启 StarPort，或取消。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Starts software cruise SET at the SLC limit plus offset. A limit accepted this session remains available during data gaps. Previous-drive history does not initialize SET. RES restores the previous SET. Redneck Cruise lowers the new SET only when a current limit is available."
+msgstr "软件巡航的 SET 以 SLC 限速加偏移为起点。本次会话中已接受的限速在数据中断期间仍可使用。上次行程的历史不会用于初始化 SET。RES 会恢复之前的 SET。仅当有当前限速时，Redneck 巡航才会降低新的 SET。"
+
+#: openpilot/starpilot/galaxy/hotspot_worker.py
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "Status: error Hotspot could not start on this channel. Projection Wi-Fi was not reconfigured."
+msgstr "状态：出错。热点无法在此信道上启动。投屏 Wi-Fi 未被重新配置。"
+
+#: openpilot/starpilot/galaxy/hotspot_daemon.py
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "Status: error Hotspot service unavailable."
+msgstr "状态：出错。热点服务不可用。"
+
+#: openpilot/starpilot/galaxy/hotspot_worker.py
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "Status: error Hotspot unavailable; retrying shortly."
+msgstr "状态：出错。热点不可用，即将重试。"
+
+#: openpilot/starpilot/galaxy/hotspot_daemon.py
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "Status: starting Starting hotspot service."
+msgstr "状态：正在启动。正在启动热点服务。"
+
+#: openpilot/starpilot/galaxy/hotspot_worker.py
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "Status: starting Starting the local Wi-Fi network."
+msgstr "状态：正在启动。正在启动本地 Wi-Fi 网络。"
+
+#: openpilot/starpilot/galaxy/hotspot_worker.py
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "Status: starting Waiting for the Wi-Fi access point."
+msgstr "状态：正在启动。正在等待 Wi-Fi 接入点。"
+
+#: openpilot/starpilot/galaxy/hotspot.py
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "Status: unavailable Hotspot service has not reported its status."
+msgstr "状态：不可用。热点服务尚未报告其状态。"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+msgid "Stay on Wi-Fi"
+msgstr "保持连接 Wi-Fi"
+
+#: openpilot/starpilot/galaxy/batch_routes.py
+msgid "Stored records could not be fully deleted; refresh and retry"
+msgstr "已存储的记录未能全部删除，请刷新后重试"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Strengthens the FF-gain adjustment while entering a left curve, mainly at lower speeds."
+msgstr "进入左弯时增强前馈增益调整，主要作用于较低车速。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Strengthens the FF-gain adjustment while entering a left curve, mainly at lower speeds. Higher strengthens that adjustment; lower weakens it. A positive FF gain adds effort; a negative gain reduces it. No effect with FF gain at zero."
+msgstr "进入左弯时增强前馈增益调整，主要作用于较低车速。数值越高，该调整越强；数值越低越弱。正的前馈增益会增加力度，负的增益会减小力度。前馈增益为零时无效。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Strengthens the FF-gain adjustment while entering a right curve, mainly at lower speeds."
+msgstr "进入右弯时增强前馈增益调整，主要作用于较低车速。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Strengthens the FF-gain adjustment while entering a right curve, mainly at lower speeds. Higher strengthens that adjustment; lower weakens it. A positive FF gain adds effort; a negative gain reduces it. No effect with FF gain at zero."
+msgstr "进入右弯时增强前馈增益调整，主要作用于较低车速。数值越高，该调整越强；数值越低越弱。正的前馈增益会增加力度，负的增益会减小力度。前馈增益为零时无效。"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Switch the device Offroad and confirm the vehicle is parked before updating"
+msgstr "更新前请将设备切换到停车状态，并确认车辆已驻车"
+
+#: openpilot/starpilot/galaxy/server.py
+#: openpilot/starpilot/galaxy/system_monitor.py
+msgid "System telemetry is unavailable"
+msgstr "系统遥测数据不可用"
+
+#: openpilot/starpilot/galaxy/localization_settings.py
+msgid "TEMP Gauge Units"
+msgstr "温度仪表单位"
+
+#: openpilot/starpilot/galaxy/live_camera.py
+msgid "That API token looks wrong. Paste the whole token shown when you created the key."
+msgstr "该 API 令牌似乎有误。请粘贴创建密钥时显示的完整令牌。"
+
+#: openpilot/starpilot/galaxy/live_camera.py
+msgid "That TURN key ID looks wrong. It is the long ID shown for your TURN key."
+msgstr "该 TURN 密钥 ID 似乎有误。它是您的 TURN 密钥对应的那串长 ID。"
+
+#: openpilot/starpilot/galaxy/starport_send.py
+msgid "That doesn't look like a Discord username."
+msgstr "这看起来不像 Discord 用户名。"
+
+#: openpilot/starpilot/galaxy/network_prefs.py
+msgid "That network is no longer saved; refresh and try again."
+msgstr "该网络已不再保存；请刷新后重试。"
+
+#: openpilot/starpilot/galaxy/starport_send.py
+msgid "The Discord username must be text."
+msgstr "Discord 用户名必须是文本。"
+
+#: openpilot/starpilot/galaxy/network_prefs.py
+msgid "The Galaxy hotspot did not pause; try again in a moment."
+msgstr "Galaxy 热点未能暂停；请稍后重试。"
+
+#: openpilot/starpilot/galaxy/tmux_live.py
+msgid "The StarPilot launcher console is not running in its normal tmux session. Crash Reports and System Monitor are still available."
+msgstr "StarPilot 启动器控制台未在其常规 tmux 会话中运行。崩溃报告和系统监视器仍可使用。"
+
+#: openpilot/starpilot/galaxy/flm_backup.py
+msgid "The backup checksum does not match. The file may be damaged."
+msgstr "备份校验和不匹配。文件可能已损坏。"
+
+#: openpilot/starpilot/galaxy/flm_backup.py
+msgid "The backup compatibility record is invalid."
+msgstr "备份的兼容性记录无效。"
+
+#: openpilot/starpilot/galaxy/flm_backup.py
+msgid "The backup lifecycle record is invalid."
+msgstr "备份的生命周期记录无效。"
+
+#: openpilot/starpilot/galaxy/flm_backup.py
+msgid "The backup mixes different vehicle configurations."
+msgstr "备份中混有不同的车辆配置。"
+
+#: openpilot/starpilot/galaxy/replay_channel.py
+msgid "The browser sent an invalid replay offer"
+msgstr "浏览器发送的回放连接请求无效"
+
+#: openpilot/starpilot/galaxy/live_camera.py
+msgid "The browser sent an invalid video offer"
+msgstr "浏览器发送的视频连接请求无效"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "The cloud provider selection could not be saved"
+msgstr "无法保存云服务提供方选择"
+
+#: openpilot/starpilot/galaxy/replay_channel.py
+msgid "The comma could not prepare the video connection. Try again."
+msgstr "comma 无法准备视频连接，请重试。"
+
+#: openpilot/starpilot/galaxy/local_access.py
+msgid "The comma could not read its network addresses. Check its Network settings and refresh."
+msgstr "comma 无法读取其网络地址。请检查其网络设置，然后刷新。"
+
+#: openpilot/starpilot/galaxy/replay_channel.py
+msgid "The comma is preparing other footage. Try again."
+msgstr "comma 正在准备其他录像，请重试。"
+
+#: openpilot/starpilot/galaxy/network_prefs.py
+msgid "The comma is still joining Wi-Fi; try again in a moment."
+msgstr "comma 仍在加入 Wi-Fi；请稍后重试。"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "The comma name could not be saved"
+msgstr "无法保存 comma 名称"
+
+#: openpilot/starpilot/galaxy/flm_backup.py
+msgid "The existing manual baseline differs. Review it before recovering a tune."
+msgstr "现有手动基准不一致。恢复调校前请先检查。"
+
+#: openpilot/starpilot/galaxy/flm_backup.py
+msgid "The existing saved tune is unreadable. It will not be overwritten."
+msgstr "现有的已保存调校无法读取，不会被覆盖。"
+
+#: openpilot/starpilot/galaxy/flm_backup.py
+msgid "The file contains an unsupported manual setting."
+msgstr "文件包含不受支持的手动设置。"
+
+#: openpilot/starpilot/galaxy/hotspot.py
+msgid "The hotspot network name is fixed by the comma dongle ID."
+msgstr "热点网络名称由 comma 设备 ID 决定，无法更改。"
+
+#: openpilot/starpilot/galaxy/hotspot.py
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "The hotspot network name is fixed by the comma dongle ID. If Wi-Fi disconnected, reconnect and reload to check whether settings saved."
+msgstr "热点网络名称由 comma 设备 ID 决定，无法更改。如果 Wi-Fi 已断开，请重新连接并刷新页面，确认设置是否已保存。"
+
+#: openpilot/starpilot/galaxy/server.py
+#: openpilot/starpilot/navigation/owner.py
+msgid "The iPhone route does not reach the destination"
+msgstr "iPhone 路线未到达目的地"
+
+#: openpilot/starpilot/galaxy/server.py
+#: openpilot/starpilot/navigation/owner.py
+msgid "The iPhone route is invalid"
+msgstr "iPhone 路线无效"
+
+#: openpilot/starpilot/galaxy/server.py
+#: openpilot/starpilot/navigation/owner.py
+msgid "The iPhone route is too long"
+msgstr "iPhone 路线过长"
+
+#: openpilot/starpilot/galaxy/flm_backup.py
+msgid "The latest compatible local setup was rolled back. Review that outcome before manual recovery."
+msgstr "最新的兼容本地配置已回滚。手动恢复前请先查看该结果。"
+
+#: openpilot/starpilot/galaxy/log_relay_stage.py
+msgid "The log archive exceeds the upload limit. Use Download ZIP instead."
+msgstr "日志压缩包超出上传上限。请改为下载 ZIP。"
+
+#: openpilot/starpilot/galaxy/starport_send.py
+msgid "The logs are {} MB, over Discord's 10 MB limit. Use Download all logs instead."
+msgstr "日志大小为 {} MB，超过 Discord 的 10 MB 上限。请改用“下载全部日志”。"
+
+#: openpilot/starpilot/galaxy/starport_send.py
+msgid "The message must be text."
+msgstr "消息必须是文本。"
+
+#: openpilot/starpilot/galaxy/flm_acceptance.py
+msgid "The original drive review is unavailable. Refresh the findings."
+msgstr "原始行程评估不可用。请刷新发现。"
+
+#: openpilot/starpilot/galaxy/flm_acceptance.py
+msgid "The original finding source changed. Refresh the review."
+msgstr "该发现的原始来源已更改。请刷新评估。"
+
+#: openpilot/starpilot/galaxy/flm_acceptance.py
+msgid "The original finding source is unavailable."
+msgstr "该发现的原始来源不可用。"
+
+#: openpilot/starpilot/galaxy/pairing_ready.py
+msgid "The phone Bluetooth bridge is starting."
+msgstr "手机蓝牙桥接正在启动。"
+
+#: openpilot/starpilot/galaxy/replay_channel.py
+#: openpilot/starpilot/galaxy/web/js/replay-channel.js
+msgid "The recording changed. Refresh the route."
+msgstr "录像已更改，请刷新路线。"
+
+#: openpilot/starpilot/galaxy/route_inventory.py
+msgid "The recording directory changed"
+msgstr "录像目录已更改"
+
+#: openpilot/starpilot/galaxy/route_inventory.py
+msgid "The recording directory exceeds the replay scan limit"
+msgstr "录像目录超出回放扫描上限"
+
+#: openpilot/starpilot/galaxy/flm_backup.py
+msgid "The recovered manual tune needs a different controller or vehicle. Nothing was changed."
+msgstr "恢复的手动调校需要不同的控制器或车辆。未做任何更改。"
+
+#: openpilot/starpilot/galaxy/route_inventory.py
+msgid "The route changed while it was being inspected"
+msgstr "检查期间路线发生了更改"
+
+#: openpilot/starpilot/galaxy/flm_backup.py
+msgid "The saved Auto Learn setup is invalid."
+msgstr "已保存的自动学习配置无效。"
+
+#: openpilot/starpilot/galaxy/flm_acceptance.py
+msgid "The saved automatic tune conflicts with a manual setting. Review the saved tune."
+msgstr "已保存的自动调校与某项手动设置冲突。请检查已保存的调校。"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "The saved comma name could not be read"
+msgstr "无法读取已保存的 comma 名称"
+
+#: openpilot/starpilot/galaxy/flm_backup.py
+msgid "The saved controller selection is unreadable. Nothing was restored."
+msgstr "已保存的控制器选择无法读取。未恢复任何内容。"
+
+#: openpilot/starpilot/galaxy/flm_acceptance.py
+msgid "The saved learning settings are unreadable."
+msgstr "已保存的学习设置无法读取。"
+
+#: openpilot/starpilot/galaxy/network_prefs.py
+msgid "The saved networks changed; refresh and try again."
+msgstr "已保存的网络已更改；请刷新后重试。"
+
+#: openpilot/starpilot/galaxy/live_camera.py
+msgid "The saved relay key is unreadable. Save it again."
+msgstr "已保存的中继密钥无法读取，请重新保存。"
+
+#: openpilot/starpilot/galaxy/flm_backup.py
+msgid "The saved setup history is full. No existing setup was removed."
+msgstr "已保存的配置历史已满。未移除任何现有配置。"
+
+#: openpilot/starpilot/galaxy/flm_acceptance.py
+msgid "The selected steering controller is unavailable."
+msgstr "所选的转向控制器不可用。"
+
+#: openpilot/starpilot/galaxy/flm_acceptance.py
+msgid "The steering settings changed since this finding. Review the current findings."
+msgstr "此发现产生后转向设置已更改。请查看当前发现。"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "The update warning expired. Check for updates again."
+msgstr "更新警告已过期。请重新检查更新。"
+
+#: openpilot/starpilot/galaxy/flm_acceptance.py
+msgid "The vehicle must identify itself before a finding from this review can be accepted."
+msgstr "车辆必须先完成身份识别，才能接受此评估中的发现。"
+
+#: openpilot/starpilot/galaxy/flm_acceptance.py
+msgid "The vehicle or finding changed. Review it again."
+msgstr "车辆或发现已更改。请重新检查。"
+
+#: openpilot/starpilot/galaxy/flm_backup.py
+msgid "The vehicle or saved tune changed. Review the backup again."
+msgstr "车辆或已保存的调校已更改。请重新检查备份。"
+
+#: openpilot/starpilot/galaxy/replay_channel.py
+msgid "This camera is not saved for this segment."
+msgstr "此片段未保存该摄像头的录像。"
+
+#: openpilot/starpilot/galaxy/replay_channel.py
+msgid "This camera recording format is unsupported."
+msgstr "不支持此摄像头的录像格式。"
+
+#: openpilot/starpilot/galaxy/flm_backup.py
+msgid "This device cannot verify the latest qualified setup. Backups cannot replace qualification or rollback history."
+msgstr "此设备无法验证最新的合格配置。备份无法替代合格验证或回滚历史。"
+
+#: openpilot/starpilot/galaxy/flm_acceptance.py
+msgid "This drive review is unavailable for accepting findings. Refresh the findings."
+msgstr "此行程评估无法用于接受发现。请刷新发现。"
+
+#: openpilot/starpilot/galaxy/flm_acceptance.py
+msgid "This finding belongs to a different controller setup. Review its current findings."
+msgstr "此发现属于不同的控制器配置。请查看其当前发现。"
+
+#: openpilot/starpilot/galaxy/flm_acceptance.py
+msgid "This finding belongs to a different vehicle fingerprint. Review a drive from the current vehicle."
+msgstr "此发现属于不同的车辆指纹。请审查当前车辆的行程。"
+
+#: openpilot/starpilot/galaxy/flm_acceptance.py
+msgid "This finding belongs to a different vehicle."
+msgstr "此发现属于其他车辆。"
+
+#: openpilot/starpilot/galaxy/flm_acceptance.py
+msgid "This finding is no longer available. Refresh the drive review."
+msgstr "此发现已不再可用。请刷新行程评估。"
+
+#: openpilot/starpilot/galaxy/flm_acceptance.py
+msgid "This finding’s recording no longer matches its drive review. Refresh the findings."
+msgstr "此发现的录制内容已与其行程评估不符。请刷新发现。"
+
+#: openpilot/starpilot/galaxy/route_inventory.py
+msgid "This local route is no longer available"
+msgstr "此本地路线已不可用"
+
+#: openpilot/starpilot/galaxy/live_camera.py
+msgid "This month's free relay allowance is used. Away from the comma's network, video is off until the 1st."
+msgstr "本月的免费中继额度已用完。离开 comma 的网络时，视频将停用至下月 1 日。"
+
+#: openpilot/starpilot/galaxy/flm_backup.py
+msgid "This older backup has no compatible manual recovery record. Its manual sliders can still be reviewed."
+msgstr "此旧版备份没有兼容的手动恢复记录。其手动滑块仍可查看。"
+
+#: openpilot/starpilot/galaxy/flm_acceptance.py
+msgid "This older finding is missing its recorded vehicle fingerprint. Review a newer drive."
+msgstr "此较早的发现缺少记录的车辆指纹。请审查较新的行程。"
+
+#: openpilot/starpilot/galaxy/route_inventory.py
+msgid "This route exceeds the 512-segment replay limit"
+msgstr "此路线超出 512 个片段的回放上限"
+
+#: openpilot/starpilot/galaxy/route_inventory.py
+msgid "This route has malformed or duplicate segment identities"
+msgstr "此路线的片段标识格式错误或重复"
+
+#: openpilot/starpilot/galaxy/route_inventory.py
+msgid "This route has missing segments; playback contains gaps."
+msgstr "此路线缺少部分片段；回放中会有间断。"
+
+#: openpilot/starpilot/galaxy/recording_library.py
+msgid "This route is being replayed; stop replay before deleting it"
+msgstr "此路线正在回放；请先停止回放再删除"
+
+#: openpilot/starpilot/galaxy/route_inventory.py
+msgid "This route is still being recorded"
+msgstr "此路线仍在录制中"
+
+#: openpilot/starpilot/galaxy/recording_library.py
+msgid "This route still has an active segment"
+msgstr "此路线仍有正在录制的片段"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "This segment is still recording"
+msgstr "此片段仍在录制中"
+
+#: openpilot/starpilot/galaxy/flm_acceptance.py
+msgid "This setting changed since the finding. Review the current value."
+msgstr "此发现产生后该设置已更改。请检查当前值。"
+
+#: openpilot/starpilot/galaxy/flm_acceptance.py
+msgid "This setting is manually locked. Select Default before accepting a finding."
+msgstr "此设置已被手动锁定。请先选择“默认”，再接受发现。"
+
+#: openpilot/starpilot/galaxy/flm_backup.py
+msgid "This setup was rolled back. It cannot be recovered as a new manual tune."
+msgstr "此配置已回滚，无法恢复为新的手动调校。"
+
+#: openpilot/starpilot/galaxy/flm_backup.py
+msgid "This trial has already started. Restoring a backup cannot start it again."
+msgstr "此试验已经开始。恢复备份无法再次开始该试验。"
+
+#: openpilot/starpilot/galaxy/flm_backup.py
+msgid "This tune exceeds the backup size limit."
+msgstr "此调校超出了备份大小限制。"
+
+#: openpilot/starpilot/galaxy/flm_backup.py
+msgid "This tune is for a different vehicle or vehicle configuration. Nothing was changed."
+msgstr "此调校适用于其他车辆或车辆配置。未做任何更改。"
+
+#: openpilot/starpilot/galaxy/toggle_backup.py
+msgid "Toggle backup exceeds the supported size"
+msgstr "功能开关备份超出支持的大小"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Toggle backup is unavailable"
+msgstr "功能开关备份不可用"
+
+#: openpilot/starpilot/galaxy/toggle_backup.py
+msgid "Toggles restored, but the layout could not be restored: Could not apply: {}"
+msgstr "功能开关已恢复，但无法恢复布局：无法应用：{}"
+
+#: openpilot/starpilot/galaxy/toggle_backup.py
+msgid "Toggles restored, but the layout could not be restored: {label}"
+msgstr "功能开关已恢复，但无法恢复布局：{label}"
+
+#: openpilot/starpilot/galaxy/starport_source.py
+msgid "Too many Android Auto pairing requests"
+msgstr "Android Auto 配对请求过多"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Toyota settings changed; refresh saved values"
+msgstr "Toyota 设置已变更；请刷新已保存的值"
+
+#: openpilot/starpilot/galaxy/toyota_tools.py
+msgid "Toyota settings changed; refresh the page"
+msgstr "Toyota 设置已更改；请刷新页面"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+msgid "Try experimental fixes"
+msgstr "尝试实验性修复"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Tune backup is unavailable"
+msgstr "调校备份不可用"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Tune restore is unavailable. Refresh the saved tune before retrying."
+msgstr "调校恢复不可用。请先刷新已保存的调校再重试。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Tunes the straight-road response at highway speed in angle mode: lower it if the car oversteers, raise it if it understeers."
+msgstr "在转向角模式下调整高速直路上的响应：车辆转向过度时调低，转向不足时调高。"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Turn off the vehicle before changing Galaxy pairing"
+msgstr "请先将车辆熄火，再更改 Galaxy 配对"
+
+#: openpilot/starpilot/galaxy/recording_library.py
+#: openpilot/starpilot/galaxy/server.py
+msgid "Turn off the vehicle before managing recordings"
+msgstr "请先将车辆熄火，再管理录像"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Turn on Alpha Longitudinal before changing turn slowdown distance."
+msgstr "请先开启 Alpha 纵向控制，再更改转弯减速距离。"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Turn on Bluetooth before pairing the car"
+msgstr "请先开启蓝牙，再与车辆配对"
+
+#: openpilot/starpilot/galaxy/server.py
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Turn slowdown distance"
+msgstr "转弯减速距离"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Turn the vehicle off to watch the cameras"
+msgstr "请将车辆熄火后再观看摄像头画面"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Turns off StarPilot acceleration and braking control for the supported Bolt configuration. Requires the next vehicle startup to rebuild cruise ownership and Panda safety configuration."
+msgstr "为受支持的 Bolt 配置关闭 StarPilot 加速和刹车控制。需要在下次车辆启动时重建巡航归属和 panda 安全配置。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Turns off the screen after this many minutes without a touch, an engagement change, or a new alert."
+msgstr "在设定的分钟数内没有触摸、启用状态变化或新警报时关闭屏幕。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Turns off visual spot monitoring and clears the selected window areas."
+msgstr "关闭视觉盲区监测，并清除已选择的车窗区域。"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Type ERASE STARPILOT DATA to run Save Me"
+msgstr "输入 ERASE STARPILOT DATA 以运行 Save Me"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+msgid "Unacknowledged video"
+msgstr "免确认视频"
+
+#: openpilot/starpilot/galaxy/cloudflared_tunnel.py
+msgid "Unknown Cloudflare Tunnel action."
+msgstr "未知的 Cloudflare Tunnel 操作。"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Unlock doors"
+msgstr "车门解锁"
+
+#: openpilot/starpilot/galaxy/toyota_tools.py
+msgid "Unsupported Toyota action"
+msgstr "不支持的 Toyota 操作"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Update checks require the device updater service, which is unavailable when Galaxy runs alone on a development computer."
+msgstr "检查更新需要设备更新服务；Galaxy 在开发电脑上单独运行时，该服务不可用。"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Update is no longer ready"
+msgstr "更新已不再处于就绪状态"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Update preference changed; refresh before saving"
+msgstr "更新偏好设置已更改；请刷新后再保存"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Update preference could not be verified"
+msgstr "无法验证更新偏好设置"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Update process restarted before completion; check the installed version and retry."
+msgstr "更新进程在完成前重启；请检查已安装的版本后重试。"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Update was interrupted when the updater stopped. Retry while parked."
+msgstr "更新程序已停止，更新被中断。请在驻车时重试。"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+#: openpilot/starpilot/software/update_control.py
+msgid "Updater control is unavailable"
+msgstr "更新程序控制不可用"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Updater did not report completion"
+msgstr "更新程序未报告完成"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Updater is busy"
+msgstr "更新程序正忙"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Updater is not running"
+msgstr "更新程序未运行"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Updater manager status is unavailable"
+msgstr "更新程序的管理器状态不可用"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+#: openpilot/starpilot/software/update_control.py
+msgid "Updater process changed"
+msgstr "更新程序进程已变更"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+#: openpilot/starpilot/software/update_control.py
+msgid "Updater process identity is unavailable"
+msgstr "无法确认更新程序进程身份"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Updater reported a failure"
+msgstr "更新程序报告失败"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Updater state changed"
+msgstr "更新程序状态已变更"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Updater target changed"
+msgstr "更新程序目标已变更"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Updates are disabled"
+msgstr "更新已禁用"
+
+#: openpilot/starpilot/galaxy/log_relay_stage.py
+#: openpilot/starpilot/galaxy/web/js/log-help.js
+msgid "Uploading bundle…"
+msgstr "正在上传日志包…"
+
+#: openpilot/starpilot/galaxy/hotspot.py
+msgid "Use a 1–32 character network name and a 12–63 character password without spaces."
+msgstr "请使用 1–32 个字符的网络名称，以及 12–63 个字符且不含空格的密码。"
+
+#: openpilot/starpilot/galaxy/hotspot.py
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "Use a 1–32 character network name and a 12–63 character password without spaces. If Wi-Fi disconnected, reconnect and reload to check whether settings saved."
+msgstr "请使用 1–32 个字符的网络名称，以及 12–63 个字符且不含空格的密码。如果 Wi-Fi 已断开，请重新连接并刷新页面，确认设置是否已保存。"
+
+#: openpilot/starpilot/galaxy/device_name.py
+#: openpilot/starpilot/galaxy/server.py
+msgid "Use a name of up to 40 characters without control characters"
+msgstr "请使用不超过 40 个字符且不含控制字符的名称"
+
+#: openpilot/starpilot/galaxy/flm_backup.py
+msgid "Use the backup’s metric or imperial units before restoring."
+msgstr "恢复前，请切换为与备份相同的公制或英制单位。"
+
+#: openpilot/starpilot/galaxy/toggle_backup.py
+msgid "Use the same metric or imperial units as the backup before restoring"
+msgstr "恢复前请使用与备份相同的公制或英制单位"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Uses GM CAN ignition instead of the harness ignition signal. Requires a device restart to load the matching Panda ignition firmware."
+msgstr "使用 GM CAN 点火，而非线束点火信号。需要重启设备以加载匹配的 panda 点火固件。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Uses a stronger fan curve on supported devices to reduce temperature at the cost of fan noise."
+msgstr "在受支持的设备上使用更强的风扇曲线来降低温度，但风扇噪音会增大。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Uses the car's 1080x1920 H.265 screen mode instead of 720x1280, to diagnose H.265-only cars. Needs Allow H.265 video on."
+msgstr "使用车辆的 1080x1920 H.265 屏幕模式而非 720x1280，用于诊断只支持 H.265 的车辆。需要开启“允许 H.265 视频”。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Uses the car's 1080x1920 H.265 screen mode instead of 720x1280, to diagnose H.265-only cars. Needs Allow H.265 video on. Applies from the next StarPort connection."
+msgstr "使用车辆的 1080x1920 H.265 屏幕模式而非 720x1280，用于诊断只支持 H.265 的车辆。需要开启“允许 H.265 视频”。下次 StarPort 连接时生效。"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Uses the car's 1080x1920 H.265 screen mode instead of 720x1280, to diagnose H.265-only cars. Needs Allow H.265 video on. Applies from the next StarPort connection. Experimental test for a car that only takes H.265. Uses the car's 1080x1920 screen mode instead of 720x1280 when it offers one. Needs Allow H.265 video on. H.264 cars are not affected. Applies from the next StarPort connection."
+msgstr "使用车辆的 1080x1920 H.265 屏幕模式而非 720x1280，用于诊断只支持 H.265 的车辆。需要开启“允许 H.265 视频”。下次 StarPort 连接时生效。针对只接受 H.265 的车辆的实验性测试。车辆提供 1080x1920 屏幕模式时使用该模式，而非 720x1280。需要开启“允许 H.265 视频”。H.264 车辆不受影响。下次 StarPort 连接时生效。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Uses the two predicted-curvature blend settings below instead of the built-in profile."
+msgstr "使用下方两项预测曲率混合设置，而不是内置配置。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Uses the vehicle’s minimum engagement speed as the floor when pressing SET with StarPilot cruise. SET uses your current speed when you are above that floor."
+msgstr "使用 StarPilot 巡航按下 SET 时，以车辆的最低启用速度作为下限。当前车速高于该下限时，SET 使用您的当前车速。"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Vehicle is not safely parked"
+msgstr "车辆未安全驻车"
+
+#: openpilot/starpilot/galaxy/vehicle_selection.py
+msgid "Vehicle selection changed"
+msgstr "车辆选择已变更"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Vehicle selection changed; refresh the page"
+msgstr "车辆选择已变更；请刷新页面"
+
+#: openpilot/starpilot/galaxy/vehicle_selection.py
+msgid "Vehicle selection could not be confirmed"
+msgstr "无法确认车辆选择"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Vehicle selection is unavailable"
+msgstr "车辆选择不可用"
+
+#: openpilot/starpilot/galaxy/vehicle_selection.py
+msgid "Vehicle selection may have been saved"
+msgstr "车辆选择可能已保存"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Verify your Android Auto package first"
+msgstr "请先验证您的 Android Auto 安装包"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Videos could not be deleted"
+msgstr "无法删除视频"
+
+#: openpilot/starpilot/galaxy/spotify_setup.py
+msgid "Wait for the Soloist install to finish"
+msgstr "请等待 Soloist 安装完成"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Wait for the software operation to finish before restarting"
+msgstr "请等待软件操作完成后再重启"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Wait for the software operation to finish before running Save Me"
+msgstr "请等待软件操作完成后再运行 Save Me"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+msgid "Wait longer for the adapter"
+msgstr "延长适配器等待时间"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Wait ten seconds before simulating another event"
+msgstr "请等待 10 秒后再模拟下一个事件"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Waiting for fresh vehicle status. Update controls are paused."
+msgstr "正在等待最新的车辆状态。更新控制已暂停。"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Waiting for the device updater service…"
+msgstr "正在等待设备更新服务…"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Wakes comma during GM remote start. Requires a device restart to load the matching Panda ignition firmware."
+msgstr "GM 远程启动时唤醒 comma。需要重启设备以加载匹配的 panda 点火固件。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Wakes comma during Hyundai, Kia or Genesis remote climate operation. Requires a device restart to load the matching Panda ignition firmware."
+msgstr "Hyundai、Kia 或 Genesis 远程空调运行时唤醒 comma。需要重启设备以加载匹配的 panda 点火固件。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Wakes comma when the Tesla wakes up, before you press the brake. Requires a device restart to load the matching Panda ignition firmware."
+msgstr "Tesla 唤醒时，在您踩刹车前唤醒 comma。需要重启设备以加载匹配的 panda 点火固件。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Weights the planner's penalty for entering a lead vehicle's buffer. Higher values discourage smaller gaps; not a safety limit. Blends toward Aggressive as speed rises in Traffic mode."
+msgstr "为规划器进入前车缓冲区的惩罚加权。数值越大越不倾向缩小间距；不是安全限值。在拥堵模式下，随车速升高逐渐过渡到激进风格。"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+msgid "Wired (USB) cars"
+msgstr "有线（USB）车辆"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+msgid "Wired hands-free"
+msgstr "有线免提"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+msgid "Wireless adapters"
+msgstr "无线适配器"
+
+#: openpilot/starpilot/galaxy/log_relay_stage.py
+msgid "Your comma could not reach the internet. Use Download ZIP instead."
+msgstr "您的 comma 无法连接到互联网。请改为下载 ZIP。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Zero keeps this stage’s original baseline. The % is an adjustment to this stage, not a percentage of overall steering strength."
+msgstr "零值保持此阶段的原始基线。% 是对此阶段的调整，而不是整体转向强度的百分比。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+#: openpilot/starpilot/ui/torque_feature.py
+msgid "{label} Zero keeps this stage’s original baseline. The % is an adjustment to this stage, not a percentage of overall steering strength. Change confirmed. Eligible for Auto Learn."
+msgstr "{label}零值保持此阶段的原始基线。% 是对此阶段的调整，而不是整体转向强度的百分比。更改已确认。可用于自动学习。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+#: openpilot/starpilot/ui/torque_feature.py
+msgid "{label} Zero keeps this stage’s original baseline. The % is an adjustment to this stage, not a percentage of overall steering strength. Eligible for Auto Learn."
+msgstr "{label}零值保持此阶段的原始基线。% 是对此阶段的调整，而不是整体转向强度的百分比。可用于自动学习。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+#: openpilot/starpilot/ui/torque_feature.py
+msgid "{label} Zero keeps this stage’s original baseline. The % is an adjustment to this stage, not a percentage of overall steering strength. Manual override. Auto Learn is locked for this setting."
+msgstr "{label}零值保持此阶段的原始基线。% 是对此阶段的调整，而不是整体转向强度的百分比。手动覆盖。此设置的自动学习已锁定。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+#: openpilot/starpilot/ui/torque_feature.py
+msgid "{label} Zero keeps this stage’s original baseline. The % is an adjustment to this stage, not a percentage of overall steering strength. Parked only. Saved for the next drive; zero restores this stage's original baseline. Only changed settings are locked; the other settings continue Auto Learn."
+msgstr "{label}零值保持此阶段的原始基线。% 是对此阶段的调整，而不是整体转向强度的百分比。仅驻车时可用。保存后于下次行驶生效；零值会恢复此阶段的原始基线。仅锁定已更改的设置；其他设置继续自动学习。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+#: openpilot/starpilot/ui/torque_feature.py
+msgid "{label} Zero keeps this stage’s original baseline. The % is an adjustment to this stage, not a percentage of overall steering strength. Vehicle tune, controller or effect definition changed. Reset this manual tune before editing."
+msgstr "{label}零值保持此阶段的原始基线。% 是对此阶段的调整，而不是整体转向强度的百分比。车辆调校、控制器或效果定义已更改。编辑前请先重置此手动调校。"
+
+#: openpilot/starpilot/galaxy/defaults_recovery.py
+#: openpilot/starpilot/galaxy/web/js/settings-recovery.js
+msgid "{} settings restored. Saved settings changed during reset"
+msgstr "已恢复 {} 项设置。重置期间已保存的设置发生了变化"
+
+#: openpilot/starpilot/galaxy/defaults_recovery.py
+#: openpilot/starpilot/galaxy/web/js/settings-recovery.js
+msgid "{} settings restored. Setting could not be reset"
+msgstr "已恢复 {} 项设置。该设置无法重置"
+
+#: openpilot/starpilot/galaxy/defaults_recovery.py
+#: openpilot/starpilot/galaxy/web/js/settings-recovery.js
+msgid "{} settings restored. Settings became unavailable"
+msgstr "已恢复 {} 项设置。设置已不可用"
+
+#: openpilot/starpilot/galaxy/hotspot_worker.py
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "{} · Status: active"
+msgstr "{} · 状态：运行中"
+
+#: openpilot/starpilot/galaxy/hotspot_worker.py
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "{} · Status: disabled"
+msgstr "{} · 状态：已关闭"
+
+#: openpilot/starpilot/galaxy/hotspot_daemon.py
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "{} · Status: disabled (Hotspot service stopped.)"
+msgstr "{} · 状态：已关闭（热点服务已停止）"
+
+#: openpilot/starpilot/galaxy/hotspot_worker.py
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "{} · Status: error (Hotspot could not start on this channel. Projection Wi-Fi was not reconfigured.)"
+msgstr "{} · 状态：出错（热点无法在此信道上启动，投屏 Wi-Fi 未被重新配置）"
+
+#: openpilot/starpilot/galaxy/hotspot_daemon.py
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "{} · Status: error (Hotspot service unavailable.)"
+msgstr "{} · 状态：出错（热点服务不可用）"
+
+#: openpilot/starpilot/galaxy/hotspot_worker.py
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "{} · Status: error (Hotspot unavailable; retrying shortly.)"
+msgstr "{} · 状态：出错（热点不可用，即将重试）"
+
+#: openpilot/starpilot/galaxy/hotspot_daemon.py
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "{} · Status: starting (Starting hotspot service.)"
+msgstr "{} · 状态：正在启动（正在启动热点服务）"
+
+#: openpilot/starpilot/galaxy/hotspot_worker.py
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "{} · Status: starting (Starting the local Wi-Fi network.)"
+msgstr "{} · 状态：正在启动（正在启动本地 Wi-Fi 网络）"
+
+#: openpilot/starpilot/galaxy/hotspot_worker.py
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "{} · Status: starting (Waiting for the Wi-Fi access point.)"
+msgstr "{} · 状态：正在启动（正在等待 Wi-Fi 接入点）"
+
+#: openpilot/starpilot/galaxy/hotspot.py
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "{} · Status: unavailable (Hotspot service has not reported its status.)"
+msgstr "{} · 状态：不可用（热点服务尚未报告其状态）"
+
+#: openpilot/starpilot/galaxy/hotspot_daemon.py
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "{} · Status: waiting (Paused while the comma joins Wi-Fi.)"
+msgstr "{} · 状态：等待中（comma 加入 Wi-Fi 期间暂停）"
+
+#: openpilot/starpilot/galaxy/hotspot_worker.py
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "{} · Status: waiting (Waiting for Wi-Fi radio readiness or a supported connection channel.)"
+msgstr "{} · 状态：等待中（正在等待 Wi-Fi 无线模块就绪或可用的连接信道）"
+
+#: openpilot/starpilot/galaxy/hotspot_worker.py
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "{} · Status: waiting (Waiting for Wi-Fi to finish connecting.)"
+msgstr "{} · 状态：等待中（正在等待 Wi-Fi 完成连接）"
+

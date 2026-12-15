@@ -1,6 +1,7 @@
 import { GxState } from './state.js'
 import { GxNotice } from './notice.js'
 import { requestJson } from './startup.js'
+import { localize } from './localization.js'
 
 const ACTION_LABELS = { setup: 'Connecting', protocol: 'Switching protocol', enable: 'Starting', disable: 'Stopping', update: 'Updating', uninstall: 'Removing' }
 export const PROTOCOL_OPTIONS = [
@@ -70,7 +71,7 @@ export const CloudflaredTunnel = {
     },
     async run(action, extra = {}) {
       if (this.mode !== 'local' || this.busy || this.working) return
-      if (action === 'uninstall' && !window.confirm('Remove Cloudflare Tunnel? This deletes the tunnel token and the downloaded cloudflared from this comma.')) return
+      if (action === 'uninstall' && !window.confirm(localize('Remove Cloudflare Tunnel? This deletes the tunnel token and the downloaded cloudflared from this comma.'))) return
       this.busy = true
       this.error = ''
       try {

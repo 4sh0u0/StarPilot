@@ -38,6 +38,7 @@ def test_shared_messages_survive_standard_catalog_extraction():
 
 
 def test_http_catalog_requires_existing_session(tmp_path, monkeypatch):
+  import gzip
   import http.client
   import json
   import threading
@@ -53,22 +54,28 @@ def test_http_catalog_requires_existing_session(tmp_path, monkeypatch):
   worker = threading.Thread(target=server.serve_forever, kwargs={'poll_interval': .01}, daemon=True)
   worker.start()
 
-  def request(path, cookie=''):
+  def request(path, cookie='', encoding=None):
     connection = http.client.HTTPConnection('127.0.0.1', server.server_port, timeout=3)
     try:
-      connection.request('GET', path, headers={'Cookie': cookie})
+      connection.request('GET', path, headers={'Cookie': cookie, **({'Accept-Encoding': encoding} if encoding else {})})
       response = connection.getresponse()
-      return response.status, json.loads(response.read()), response.getheader('Set-Cookie', '').split(';')[0]
+      body = response.read()
+      if response.getheader('Content-Encoding') == 'gzip':
+        body = gzip.decompress(body)
+      return response.status, json.loads(body), response.getheader('Set-Cookie', '').split(';')[0], response.getheader('Content-Encoding')
     finally:
       connection.close()
 
   try:
     assert request('/api/localization')[0] == 401
-    status, _, cookie = request('/api/auth/session')
+    status, _, cookie, _ = request('/api/auth/session')
     assert status == 200 and cookie
-    status, result, _ = request('/api/localization', cookie)
-    assert status == 200 and result['language'] == 'vi' and result['messages']['Home'] == 'Trang chủ'
-    assert request('/api/localization?language=vi', cookie)[1] == {'language': 'vi'}
+    status, result, _, encoding = request('/api/localization', cookie)
+    assert status == 200 and encoding is None and result['language'] == 'vi' and result['messages']['Home'] == 'Trang chủ'
+    # Full catalogs are large; browsers get them gzip-compressed.
+    status, packed, _, encoding = request('/api/localization', cookie, 'gzip, deflate, br')
+    assert status == 200 and encoding == 'gzip' and packed == result
+    assert request('/api/localization?language=vi', cookie, 'gzip')[1:4:2] == ({'language': 'vi'}, None)
   finally:
     server.shutdown()
     worker.join(2)

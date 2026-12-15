@@ -1,0 +1,36 @@
+# StarPilot fork supplement for zh-CHS: fills strings missing from app_zh-CHS.po.
+# Upstream translations win; keep each file under 120 KiB.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh-CHS\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Click to update"
+msgstr "点按以更新"
+
+msgid "Route: no"
+msgstr "路线：无"
+
+msgid "Route: yes"
+msgstr "路线：有"
+
+msgid ""
+"accept\n"
+"terms"
+msgstr ""
+"接受\n"
+"条款"
+
+msgid ""
+"changing\n"
+"lanes"
+msgstr "变道"
+
+msgid ""
+"engaging\n"
+"openpilot"
+msgstr ""
+"启用\n"
+"openpilot"
+

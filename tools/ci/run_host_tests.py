@@ -20,6 +20,7 @@ EXTRA_PYTEST_FILES = (
   'openpilot/system/ui/lib/tests/test_text_caches.py',
   'openpilot/system/ui/widgets/tests/test_label_cache.py',
   'openpilot/selfdrive/ui/tests/test_onboarding_textures.py',
+  'openpilot/system/ui/tests/test_translation_supplement.py',
 )
 
 # Public compatibility list also used by the local test command.

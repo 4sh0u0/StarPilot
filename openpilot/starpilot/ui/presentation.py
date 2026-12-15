@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image
 from openpilot.starpilot.ui.raylib import rl
 
-from openpilot.system.ui.lib.multilang import TRANSLATIONS_DIR, multilang, tr_display as tr
+from openpilot.system.ui.lib.multilang import TRANSLATIONS_DIR, multilang, supplement_files, tr_display as tr
 from openpilot.system.ui.lib.display_translation import native_text
 
 
@@ -210,6 +210,8 @@ class BitmapFonts:
       directory = Path(__file__).parents[2] / "selfdrive/assets/fonts"
       chars = set(map(chr, range(32, 127))) | set(text) | (self._language_chars if language in fonts else set())
       chars.update(TRANSLATIONS_DIR.joinpath(f"app_{language}.po").read_text(encoding="utf-8"))
+      for supplement_path in supplement_files(language):
+        chars.update(supplement_path.read_text(encoding="utf-8"))
       points = sorted(map(ord, chars))
       glyphs = np.array(points, dtype=np.int32)
       font = rl.load_font_ex(str(directory / filename), 64, glyphs, len(points))

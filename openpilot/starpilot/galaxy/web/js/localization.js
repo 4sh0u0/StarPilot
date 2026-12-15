@@ -6,7 +6,8 @@ const setDisplayLanguage = value => { language.value = value }
 export const displayLocale = () => ({"zh-CHS":"zh-Hans","zh-CHT":"zh-Hant"}[language.value] || language.value)
 
 // Translate presentation only: Vue's values, requests and technical identifiers stay in English.
-const ATTRIBUTES = ["title", "aria-label", "placeholder", "alt"]
+// "label" covers <optgroup label>, which browsers render as a visible group heading.
+const ATTRIBUTES = ["title", "aria-label", "placeholder", "alt", "label"]
 const PROTECTED = "script,style,code,pre,textarea,input,select[hidden],option:not([value]),[contenteditable],[translate=no]"
 
 const compiled = new WeakMap()
@@ -36,6 +37,10 @@ function templates(messages) {
   compiled.set(messages, result)
   return result
 }
+
+// Native dialogs (window.confirm) never reach the DOM pass; translate their text with the last confirmed catalog.
+let activeMessages = {}
+export const localize = text => typeof text === "string" ? translateText(text, activeMessages) : text
 
 export function translateText(source, messages) {
   const text = source.trim()
@@ -108,8 +113,10 @@ export function startLocalization(root = document.body, fetcher = fetch) {
     })
   })
   function apply(nodes = [root]) {
+    // disconnect() drops queued records: keep their targets, or text Vue inserted meanwhile stays untranslated.
+    const pending = (observer.takeRecords?.() || []).map(record => record.target).filter(node => node.isConnected)
     observer.disconnect()
-    for (const node of nodes) localizeDocument(node, state, records)
+    for (const node of new Set([...nodes, ...pending])) localizeDocument(node, state, records)
     observer.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRIBUTES })
   }
   async function refresh() {
@@ -123,6 +130,7 @@ export function startLocalization(root = document.body, fetcher = fetch) {
         { fetcher, timeout: 4000, request: { signal: request.signal } })
       if (!stopped && current === generation && typeof next.language === "string" && next.messages && typeof next.messages === "object") {
         state = next
+        activeMessages = next.messages
         apply()
         delay = LANGUAGE_RECHECK_MS
       }

@@ -1,0 +1,2830 @@
+# StarPilot fork supplement for zh-CHS: fills strings missing from app_zh-CHS.po.
+# Upstream translations win; keep each file under 120 KiB.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh-CHS\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: openpilot/starpilot/models/laboratory.py
+msgid "A compatible artifact has not been published for this model."
+msgstr "此模型尚未发布兼容的模型文件。"
+
+#: openpilot/starpilot/models/manager.py
+msgid "A model download is already running"
+msgstr "已有模型下载正在进行"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "A new drive started during selection"
+msgstr "选择期间开始了新的行程"
+
+#: openpilot/starpilot/flm/offroad_history.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "A retained original drive changed"
+msgstr "已保留的原始行程已更改"
+
+#: openpilot/starpilot/flm/segment_review.py
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "A segment review is already queued"
+msgstr "已有片段检查在排队中"
+
+#: openpilot/starpilot/flm/segment_review.py
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "A segment review is already running"
+msgstr "已有片段检查正在运行"
+
+#: openpilot/starpilot/car/gm/tune_preferences.py
+msgid "ACC Tune"
+msgstr "ACC 调校"
+
+#: openpilot/starpilot/audio/alert_volume.py
+msgid "AOL Engage / Disengage"
+msgstr "AOL 启用 / 脱离"
+
+#: openpilot/starpilot/favorites/state.py
+msgid "Actions"
+msgstr "操作"
+
+#: openpilot/tools/arabesque_firefox/setup.py
+msgid "Activating verified Firefox..."
+msgstr "正在启用已验证的 Firefox…"
+
+#: openpilot/starpilot/connect/settings.py
+msgid "Active: {}. Next boot: {}."
+msgstr "当前：{}。下次启动：{}。"
+
+#: openpilot/starpilot/flm/offroad_runtime.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Actual controller does not match saved selection"
+msgstr "实际控制器与已保存的选择不符"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Actual friction-curve adjustments"
+msgstr "实际摩擦曲线调整"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Actual full original anchor"
+msgstr "实际完整原始锚点"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Actual full profile hash"
+msgstr "实际完整配置哈希"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Actual full surface manifest"
+msgstr "实际完整曲面清单"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Actual live control timestamp"
+msgstr "实际实时控制时间戳"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Actual live target sequence"
+msgstr "实际实时目标序号"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Actual live trial ID"
+msgstr "实际实时试验 ID"
+
+#: openpilot/starpilot/flm/offroad_runtime.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Actual registered torque controller required"
+msgstr "需要实际已注册的扭矩控制器"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Actual route control timestamp"
+msgstr "实际路线控制时间戳"
+
+#: openpilot/starpilot/longitudinal/developer_tuning.py
+msgid "Actuator Delay"
+msgstr "执行器延迟"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Add your Soloist API key."
+msgstr "添加您的 Soloist API 密钥。"
+
+#: openpilot/starpilot/car/hyundai/software_cruise_settings.py
+msgid "Adjusts factory cruise speed using Resume and Set. Applies after the next startup."
+msgstr "使用 Resume 和 Set 调整原厂巡航速度。下次启动后生效。"
+
+#: openpilot/starpilot/controllers/wheel_actions.py
+msgid "Adopt speed limit"
+msgstr "采用限速"
+
+#: openpilot/starpilot/uniden/service.py
+msgid "Alert changed; hold the current alert"
+msgstr "警报已变化，请长按当前警报"
+
+#: openpilot/starpilot/uniden/transport.py
+msgid "Alert changed; tap the current alert"
+msgstr "警报已变化，请点按当前警报"
+
+#: openpilot/starpilot/soloist/preferences.py
+msgid "Alert volume must be 0–100"
+msgstr "警报音量须为 0–100"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "All original dense segments required"
+msgstr "需要全部原始完整日志片段"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "All set. {} is paired."
+msgstr "一切就绪。{} 已配对。"
+
+#: openpilot/starpilot/uniden/service.py
+msgid "Already locked out here"
+msgstr "此处已屏蔽"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Already up to date."
+msgstr "已是最新版本。"
+
+#: openpilot/starpilot/longitudinal/enhanced_stop_hold.py
+msgid "Always Hold Enhanced Stops"
+msgstr "始终保持增强停车"
+
+#: openpilot/starpilot/audio/preview.py
+msgid "An alert preview is already playing."
+msgstr "已有警报试听正在播放。"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Analysis runs while parked"
+msgstr "分析在驻车时运行"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Another model manager is downloading"
+msgstr "另一个模型管理器正在下载"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "App    {label}"
+msgstr "App：{label}"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "App link: Bridge startup pending"
+msgstr "App 连接：桥接服务等待启动"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "App link: {label}"
+msgstr "App 连接：{label}"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "App: not paired"
+msgstr "App：未配对"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "App: paired"
+msgstr "App：已配对"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "App: tap Pair in StarPilot."
+msgstr "App：在 StarPilot 中点按“配对”。"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "App: waiting"
+msgstr "App：等待中"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Applied profile sequence"
+msgstr "已应用配置的序号"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Applied source revision does not match download"
+msgstr "已应用的源码版本与下载内容不一致"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Applying fetched commit..."
+msgstr "正在应用已获取的提交…"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Approved source revision changed; refresh and try again"
+msgstr "已确认的源码版本已更改，请刷新后重试"
+
+#: openpilot/starpilot/car/tesla/stock_events.py
+msgid "Arm Stock Cruise to Enable Speed Control"
+msgstr "请让原厂巡航进入待命状态以启用速度控制"
+
+#: openpilot/starpilot/navigation/google_routes.py
+msgid "Arrive at your destination"
+msgstr "到达目的地"
+
+#: openpilot/starpilot/bluetooth/owner.py
+msgid "Audio Device · {}"
+msgstr "音频设备 · {}"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Audio output could not open"
+msgstr "无法打开音频输出"
+
+#: openpilot/starpilot/lateral/lane_change_status_wire.py
+msgid "Automatic Change Unavailable"
+msgstr "无法自动变道"
+
+#: openpilot/starpilot/lateral/lane_change_status_wire.py
+msgid "Automatic Lane Change Pending"
+msgstr "等待自动变道"
+
+#: openpilot/starpilot/flm/offroad_runtime.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Automatic learning is off"
+msgstr "自动学习已关闭"
+
+#: openpilot/starpilot/favorites/actions.py
+msgid "Available while parked with the required feature enabled"
+msgstr "驻车且已启用所需功能时可用"
+
+#: openpilot/starpilot/favorites/layout_actions.py
+msgid "Available while the driving screen is shown"
+msgstr "显示行驶界面时可用"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Block sealed; waiting for a different maneuver"
+msgstr "数据块已封存；正在等待不同的操作"
+
+#: openpilot/starpilot/car/ford/controller_selection.py
+msgid "BluePilot Angle"
+msgstr "BluePilot 转向角"
+
+#: openpilot/starpilot/car/ford/controller_selection.py
+msgid "BluePilot Curvature"
+msgstr "BluePilot 曲率"
+
+#: openpilot/starpilot/bluetooth/owner.py
+msgid "Bluetooth Device · {}"
+msgstr "蓝牙设备 · {}"
+
+#: openpilot/starpilot/bluetooth/owner.py
+#: openpilot/starpilot/system/starport/bluetooth_bridge.py
+msgid "Bluetooth adapter is busy in another process"
+msgstr "蓝牙适配器正被另一个进程占用"
+
+#: openpilot/starpilot/bluetooth/owner.py
+#: openpilot/starpilot/galaxy/server.py
+#: openpilot/starpilot/system/starport/bluetooth_bridge.py
+msgid "Bluetooth is busy"
+msgstr "蓝牙正忙"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "Bluetooth is busy."
+msgstr "蓝牙正忙。"
+
+#: openpilot/starpilot/soloist/phone_audio.py
+msgid "Bluetooth is unavailable. Turn it on from the Bluetooth page."
+msgstr "蓝牙不可用。请在蓝牙页面开启蓝牙。"
+
+#: openpilot/starpilot/car/tesla/stock_events.py
+msgid "Brake Now"
+msgstr "立即刹车"
+
+#: openpilot/starpilot/controllers/owner.py
+msgid "Button 1"
+msgstr "按键 1"
+
+#: openpilot/starpilot/controllers/owner.py
+msgid "Button 10"
+msgstr "按键 10"
+
+#: openpilot/starpilot/controllers/owner.py
+msgid "Button 2"
+msgstr "按键 2"
+
+#: openpilot/starpilot/controllers/owner.py
+msgid "Button 3"
+msgstr "按键 3"
+
+#: openpilot/starpilot/controllers/owner.py
+msgid "Button 4"
+msgstr "按键 4"
+
+#: openpilot/starpilot/controllers/owner.py
+msgid "Button 5"
+msgstr "按键 5"
+
+#: openpilot/starpilot/controllers/owner.py
+msgid "Button 6"
+msgstr "按键 6"
+
+#: openpilot/starpilot/controllers/owner.py
+msgid "Button 7"
+msgstr "按键 7"
+
+#: openpilot/starpilot/controllers/owner.py
+msgid "Button 8"
+msgstr "按键 8"
+
+#: openpilot/starpilot/controllers/owner.py
+msgid "Button 9"
+msgstr "按键 9"
+
+#: openpilot/starpilot/controllers/owner.py
+msgid "Button could not be learned"
+msgstr "无法学习该按键"
+
+#: openpilot/starpilot/controllers/owner.py
+msgid "Button learned"
+msgstr "按键已学习"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Calibration generation"
+msgstr "校准代次"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Candidate correction coordinates"
+msgstr "候选修正坐标"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Candidate parameters"
+msgstr "候选参数"
+
+#: openpilot/starpilot/longitudinal/developer_tuning.py
+msgid "Caps positive acceleration when pulling away below the Start Speed."
+msgstr "低于起步速度起步时，限制正向加速度的上限。"
+
+#: openpilot/starpilot/longitudinal/developer_tuning.py
+msgid "Caps positive acceleration. Vehicle and acceleration profile limits still apply."
+msgstr "限制正向加速度的上限。车辆和加速曲线的限制仍然生效。"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Capture interruptions"
+msgstr "采集中断"
+
+#: openpilot/starpilot/car/leapmotor/events.py
+msgid "Car Cancelled Cruise"
+msgstr "车辆已取消巡航"
+
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Car showing its own screen"
+msgstr "车辆正在显示自身界面"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Catalog updated"
+msgstr "模型目录已更新"
+
+#: openpilot/starpilot/connect/settings.py
+msgid "Changes apply after a device reboot. Turn off the vehicle first."
+msgstr "更改将在设备重启后生效。请先关闭车辆。"
+
+#: openpilot/starpilot/lateral/lane_change_status_wire.py
+msgid "Check surroundings"
+msgstr "请注意观察周围"
+
+#: openpilot/starpilot/lateral/lane_change_status_wire.py
+msgid "Check surroundings; steer to confirm now"
+msgstr "请注意观察周围；现在打方向即可确认变道"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "Check that Bluetooth is on, then try again."
+msgstr "请确认蓝牙已开启，然后重试。"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Checking artifact"
+msgstr "正在检查模型文件"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Checking downloaded operating system and native artifacts..."
+msgstr "正在检查已下载的操作系统和原生构建产物…"
+
+#: openpilot/starpilot/models/laboratory.py
+msgid "Checking the downloaded Chestnut version."
+msgstr "正在检查已下载的 Chestnut 版本。"
+
+#: openpilot/starpilot/models/jetlink_settings.py
+msgid "Chestnut is connected; Jetlink cannot run alongside it"
+msgstr "Chestnut 已连接；JetLink 无法与其同时运行"
+
+#: openpilot/starpilot/system/starport/projection_onroad.py
+msgid "Chill Mode"
+msgstr "安稳模式"
+
+#: openpilot/starpilot/audio/departure_alert.py
+msgid "Chimes when the model’s traffic-light stop prediction clears while you remain stopped."
+msgstr "您停车等待时，若模型的红绿灯停车预测解除，将发出提示音。"
+
+#: openpilot/starpilot/audio/departure_alert.py
+msgid "Chimes when the tracked vehicle ahead starts moving while you remain stopped."
+msgstr "您停车等待时，若所跟踪的前车开始移动，将发出提示音。"
+
+#: openpilot/starpilot/drive_state/owner.py
+msgid "Choose Auto, Offroad or Onroad"
+msgstr "请选择自动、停车状态或行驶状态"
+
+#: openpilot/starpilot/models/jetlink_settings.py
+msgid "Choose Off, USB, or iPhone"
+msgstr "请选择“关闭”、“USB”或“iPhone”"
+
+#: openpilot/starpilot/favorites/owner.py
+#: openpilot/starpilot/favorites/state.py
+msgid "Choose a control"
+msgstr "请选择一个控制项"
+
+#: openpilot/starpilot/soloist/preferences.py
+msgid "Choose a different device for the phone and speaker"
+msgstr "请为手机和音箱选择不同的设备"
+
+#: openpilot/starpilot/audio/preview.py
+msgid "Choose an alert volume to preview."
+msgstr "请选择要试听的警报音量。"
+
+#: openpilot/starpilot/flm/segment_review.py
+msgid "Choose one local recording segment"
+msgstr "请选择一个本地录制片段"
+
+#: openpilot/starpilot/soloist/preferences.py
+msgid "Choose one of the offered cache sizes"
+msgstr "请选择提供的缓存大小之一"
+
+#: openpilot/starpilot/flm/offroad_partial.py
+msgid "Choose one recording segment"
+msgstr "请选择一个录制片段"
+
+#: openpilot/starpilot/models/laboratory.py
+msgid "Choose supported models for the laboratory pair"
+msgstr "请为实验室模型对选择受支持的模型"
+
+#: openpilot/starpilot/connect/provider.py
+#: openpilot/starpilot/connect/settings.py
+msgid "Cloud Unavailable"
+msgstr "云服务不可用"
+
+#: openpilot/starpilot/connect/settings.py
+msgid "Cloud accounts stay separate. Returning to comma restores its saved identity."
+msgstr "各云服务账号相互独立。切换回 comma 将恢复其已保存的身份。"
+
+#: openpilot/starpilot/connect/provider.py
+msgid "Cloud provider configuration is invalid"
+msgstr "云服务提供方配置无效"
+
+#: openpilot/starpilot/connect/settings.py
+msgid "Cloud selection changed or the vehicle is on. Refresh and try again."
+msgstr "云服务选择已更改或车辆处于开启状态，请刷新后重试。"
+
+#: openpilot/starpilot/connect/provider.py
+msgid "Cloud selection changed. Refresh and try again."
+msgstr "云服务选择已更改，请刷新后重试。"
+
+#: openpilot/starpilot/connect/provider.py
+msgid "Cloud state is too large"
+msgstr "云服务状态数据过大"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Collection reset reasons"
+msgstr "采集重置原因"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Collection session"
+msgstr "采集会话"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Collector admission result retained"
+msgstr "已保留采集器准入结果"
+
+#: openpilot/starpilot/longitudinal/developer_tuning.py
+msgid "Compensates for the delay between an acceleration request and vehicle response."
+msgstr "补偿从发出加速请求到车辆响应之间的延迟。"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Complete original route required"
+msgstr "需要完整的原始路线"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Completed drive exceeds bounded input size"
+msgstr "已完成的行程超出输入大小上限"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "Confirm {} on your phone."
+msgstr "请在手机上确认 {}。"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Conflicting files saved in {}."
+msgstr "冲突文件已保存在 {} 中。"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Conflicting path changed before backup"
+msgstr "备份前冲突路径已更改"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Connect Chestnut or choose to download for later"
+msgstr "请连接 Chestnut，或选择先下载以备后用"
+
+#: openpilot/starpilot/models/laboratory.py
+msgid "Connect a firmware-ready Chestnut to enable this pair"
+msgstr "请连接固件就绪的 Chestnut 以启用此模型对"
+
+#: openpilot/starpilot/controllers/owner.py
+msgid "Control changed"
+msgstr "控制项已更改"
+
+#: openpilot/starpilot/favorites/owner.py
+msgid "Control could not be changed"
+msgstr "无法更改该控制项"
+
+#: openpilot/starpilot/favorites/owner.py
+msgid "Control is unavailable or changed. Try again."
+msgstr "该控制项不可用或已更改，请重试。"
+
+#: openpilot/starpilot/favorites/owner.py
+msgid "Control state changed. Try again."
+msgstr "控制项状态已更改，请重试。"
+
+#: openpilot/starpilot/controllers/owner.py
+msgid "Control unavailable"
+msgstr "控制项不可用"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Control windows in steering evidence history"
+msgstr "转向依据历史中的控制窗口数"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Controller eligibility refusals"
+msgstr "控制器资格拒绝次数"
+
+#: openpilot/tools/arabesque_firefox/setup.py
+msgid "Copying bundled Firefox... {}%"
+msgstr "正在复制内置的 Firefox… {}%"
+
+#: openpilot/tools/arabesque_firefox/setup.py
+msgid "Copying bundled browser libraries... {}%"
+msgstr "正在复制内置的浏览器库… {}%"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Could not back up local tracked changes"
+msgstr "无法备份本地已跟踪的更改"
+
+#: openpilot/starpilot/soloist/phone_audio.py
+msgid "Could not configure phone audio:"
+msgstr "无法配置手机音频："
+
+#: openpilot/starpilot/soloist/phone_audio.py
+msgid "Could not configure phone audio: {}"
+msgstr "无法配置手机音频：{}"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Could not record route failure: {}"
+msgstr "无法记录路线失败：{}"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Could not start Spotify: audio output could not open"
+msgstr "无法启动 Spotify：无法打开音频输出"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Could not start Spotify: {}"
+msgstr "无法启动 Spotify：{}"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Couldn’t sign in to Spotify yet. Trying again…"
+msgstr "暂时无法登录 Spotify，正在重试…"
+
+#: openpilot/starpilot/audio/alert_volume.py
+msgid "Cruise Engage / Disengage"
+msgstr "巡航启用 / 脱离"
+
+#: openpilot/starpilot/drive_state/evidence.py
+msgid "Current Panda status is missing, invalid or older than 300 ms"
+msgstr "当前 panda 状态缺失、无效或已超过 300 毫秒未更新"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Current block samples"
+msgstr "当前数据块样本数"
+
+#: openpilot/starpilot/flm/offroad_worker.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Current controller/settings changed during source comparison"
+msgstr "源数据比较期间当前控制器或设置已更改"
+
+#: openpilot/starpilot/drive_state/evidence.py
+msgid "Current device offroad status is missing or older than 1.5 seconds"
+msgstr "当前设备停车状态缺失或已超过 1.5 秒未更新"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Current native evidence healthy"
+msgstr "当前原生依据正常"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Current objective"
+msgstr "当前目标"
+
+#: openpilot/starpilot/flm/offroad_runtime.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Current registered controller required"
+msgstr "需要当前已注册的控制器"
+
+#: openpilot/starpilot/drive_state/evidence.py
+msgid "Current speed and gear are unavailable; turn off the vehicle ignition to confirm parked state"
+msgstr "当前车速和挡位不可用；请关闭点火开关以确认驻车状态"
+
+#: openpilot/starpilot/flm/segment_review.py
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Current steering settings are unavailable"
+msgstr "当前转向设置不可用"
+
+#: openpilot/starpilot/flm/segment_review.py
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Current vehicle setup is unavailable"
+msgstr "当前车辆配置不可用"
+
+#: openpilot/starpilot/drive_state/evidence.py
+msgid "Current vehicle status is unavailable"
+msgstr "当前车辆状态不可用"
+
+#: openpilot/starpilot/conditional_mode/button_actions.py
+msgid "Cycle conditional mode"
+msgstr "切换条件驾驶模式"
+
+#: openpilot/starpilot/controllers/wheel_actions.py
+msgid "Cycle personality"
+msgstr "切换驾驶风格"
+
+#: openpilot/starpilot/common/car_control_config.py
+#: openpilot/starpilot/ui/tesla_speed_actions.py
+msgid "Decrease Comma Set Speed"
+msgstr "降低 comma 设定速度"
+
+#: openpilot/starpilot/favorites/actions.py
+msgid "Decrease Set Speed"
+msgstr "降低设定速度"
+
+#: openpilot/starpilot/connect/settings.py
+msgid "Developer: Cloud Provider"
+msgstr "开发者：云服务提供方"
+
+#: openpilot/starpilot/drive_state/evidence.py
+msgid "Device clock changed; fresh vehicle status is required"
+msgstr "设备时钟已更改；需要最新的车辆状态"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Diagnostic persistence error"
+msgstr "诊断持久化错误"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Diagnostic state could not be recorded: {}"
+msgstr "无法记录诊断状态：{}"
+
+#: openpilot/starpilot/models/laboratory.py
+msgid "Disable the laboratory pair before deleting either eGPU variant"
+msgstr "删除任一 eGPU 变体前，请先停用实验室模型对"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Discarded collection sessions"
+msgstr "已丢弃的采集会话"
+
+#: openpilot/starpilot/models/jetlink_settings.py
+msgid "Disconnect wired Android Auto before enabling Jetlink"
+msgstr "启用 JetLink 前，请先断开有线 Android Auto"
+
+#: openpilot/starpilot/drive_state/evidence.py
+msgid "Disengage driving controls before forcing Offroad or updating"
+msgstr "请先脱离驾驶控制，再强制进入停车状态或更新"
+
+#: openpilot/starpilot/audio/alert_volume.py
+msgid "Disengagement Alert"
+msgstr "脱离警报"
+
+#: openpilot/starpilot/audio/alert_volume.py
+msgid "Distracted Driver"
+msgstr "驾驶员分心"
+
+#: openpilot/starpilot/common/car_control_config.py
+msgid "Down — full press while engaged"
+msgstr "向下 — 启用时全按"
+
+#: openpilot/starpilot/common/car_control_config.py
+msgid "Down — half press while engaged"
+msgstr "向下 — 启用时半按"
+
+#: openpilot/starpilot/models/laboratory.py
+msgid "Download and verify both model artifacts first"
+msgstr "请先下载并验证两个模型文件"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Download and verify this model first"
+msgstr "请先下载并验证此模型"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Download cancellation requested"
+msgstr "已请求取消下载"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Download cancelled"
+msgstr "下载已取消"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Download job state is unavailable"
+msgstr "下载任务状态不可用"
+
+#: openpilot/starpilot/models/laboratory.py
+msgid "Download this model to prepare it for combining."
+msgstr "下载此模型，为组合做好准备。"
+
+#: openpilot/starpilot/models/laboratory.py
+msgid "Download verified. Choose another compatible model to form a pair."
+msgstr "下载已验证。请再选择一个兼容模型组成模型对。"
+
+#: openpilot/starpilot/models/laboratory.py
+msgid "Download verified. Connect a ready Chestnut to use it."
+msgstr "下载已验证。请连接已就绪的 Chestnut 以使用。"
+
+#: openpilot/starpilot/models/laboratory.py
+msgid "Download verified. Running two models together is unavailable in this build."
+msgstr "下载已验证。此版本无法同时运行两个模型。"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Downloaded model deleted"
+msgstr "已删除下载的模型"
+
+#: openpilot/system/updated/updated.py
+msgid "Downloaded update is ready to install."
+msgstr "更新已下载，可以安装。"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Downloaded!"
+msgstr "已下载！"
+
+#: openpilot/tools/arabesque_firefox/setup.py
+msgid "Downloading Firefox... {}%"
+msgstr "正在下载 Firefox… {}%"
+
+#: openpilot/common/hardware/comma/agnos.py
+msgid "Downloading and verifying AGNOS {}"
+msgstr "正在下载并校验 AGNOS {}"
+
+#: openpilot/common/hardware/comma/agnos.py
+msgid "Downloading and writing AGNOS {}"
+msgstr "正在下载并写入 AGNOS {}"
+
+#: openpilot/tools/arabesque_firefox/setup.py
+msgid "Downloading browser libraries... {}%"
+msgstr "正在下载浏览器库… {}%"
+
+#: openpilot/system/updated/updated.py
+msgid "Downloading the selected version..."
+msgstr "正在下载所选版本…"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Drive inventory changed"
+msgstr "行程清单已更改"
+
+#: openpilot/starpilot/drive_state/owner.py
+msgid "Drive state changed; refresh and try again"
+msgstr "行驶状态已更改；请刷新后重试"
+
+#: openpilot/starpilot/drive_state/owner.py
+msgid "Drive state changes are unavailable"
+msgstr "无法更改行驶状态"
+
+#: openpilot/starpilot/drive_state/owner.py
+msgid "Drive state storage is unavailable"
+msgstr "行驶状态存储不可用"
+
+#: openpilot/starpilot/drive_state/evidence.py
+msgid "Driving services cannot confirm disengagement; turn off the vehicle ignition to confirm parked state"
+msgstr "驾驶服务无法确认已脱离；请关闭点火开关以确认驻车状态"
+
+#: openpilot/starpilot/soloist/preferences.py
+msgid "Duck level must be 0–100"
+msgstr "警报时音乐音量须为 0–100"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Earlier completed drive reviewed"
+msgstr "已审查较早完成的行程"
+
+#: openpilot/starpilot/favorites/actions.py
+msgid "End Navigation"
+msgstr "结束导航"
+
+#: openpilot/starpilot/favorites/actions.py
+#: openpilot/starpilot/galaxy/web/js/layout-preview.js
+#: openpilot/starpilot/galaxy/web/js/onroad-layout.js
+#: openpilot/starpilot/replay/timeline.py
+msgid "End to End"
+msgstr "端到端"
+
+#: openpilot/starpilot/audio/alert_volume.py
+msgid "Engagement Chime"
+msgstr "启用提示音"
+
+#: openpilot/starpilot/audio/alert_volume.py
+msgid "Engagement Refused"
+msgstr "拒绝启用"
+
+#: openpilot/starpilot/system/starport/projection_layout.py
+msgid "Exit to car"
+msgstr "返回车机"
+
+#: openpilot/starpilot/system/starport/projection_layout.py
+msgid "Exit to car opacity must be at least 25%"
+msgstr "“返回车机”的不透明度必须至少为 25%"
+
+#: openpilot/starpilot/controllers/wheel_actions.py
+msgid "Experimental override"
+msgstr "实验模式覆盖"
+
+#: openpilot/starpilot/controllers/input.py
+msgid "External input"
+msgstr "外部输入设备"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "FLM manifest"
+msgstr "FLM 清单"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Fast Update requires fresh parked state"
+msgstr "快速更新需要最新的驻车状态"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Fast Update requires prebuilt releases; use a full validated update"
+msgstr "快速更新需要预构建版本，请使用经过完整验证的更新"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Fetching latest shallow commit on {}..."
+msgstr "正在获取 {} 上的最新提交（浅获取）…"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Fetching recent versions on {}..."
+msgstr "正在获取 {} 上的近期版本…"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Findings retained from earlier drive"
+msgstr "沿用自较早行程的发现"
+
+#: openpilot/tools/arabesque_firefox/setup.py
+msgid "Firefox is prepared. Starting the browser..."
+msgstr "Firefox 已准备就绪。正在启动浏览器…"
+
+#: openpilot/tools/arabesque_firefox/setup.py
+msgid "Firefox update changed; reopen Firefox to review the current offer"
+msgstr "Firefox 更新内容已变化；请重新打开 Firefox 查看当前可用的更新"
+
+#: openpilot/starpilot/controllers/wheel_actions.py
+msgid "Force coast"
+msgstr "强制滑行"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "Forget app pairings"
+msgstr "忘记 App 配对"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "Forget phones saved for the StarPilot app only? They must pair again."
+msgstr "要忘记仅为 StarPilot App 保存的手机吗？它们需要重新配对。"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "GLOBAL response bootstrap readiness"
+msgstr "GLOBAL 响应自举就绪状态"
+
+#: openpilot/starpilot/galaxy_bluetooth/bridge/proxy.py
+msgid "Galaxy redirects are not supported"
+msgstr "不支持 Galaxy 重定向"
+
+#: openpilot/starpilot/galaxy_bluetooth/bridge/proxy.py
+msgid "Galaxy response exceeds the 1 MiB Bluetooth limit"
+msgstr "Galaxy 响应超出了蓝牙 1 MiB 的上限"
+
+#: openpilot/starpilot/audio/alert_volume.py
+msgid "General Prompt"
+msgstr "一般提示"
+
+#: openpilot/starpilot/navigation/google_tiles.py
+msgid "Google is busy or refused the request. Try again in a minute."
+msgstr "Google 繁忙或拒绝了请求。请 1 分钟后重试。"
+
+#: openpilot/starpilot/audio/departure_alert.py
+msgid "Green Light"
+msgstr "绿灯"
+
+#: openpilot/starpilot/audio/departure_alert.py
+msgid "Green Light Alert"
+msgstr "绿灯提醒"
+
+#: openpilot/starpilot/system/starport/session.py
+msgid "Head unit did not advertise a supported H.264 video mode (offered {})"
+msgstr "车机未通告受支持的 H.264 视频模式（提供的是：{}）"
+
+#: openpilot/starpilot/system/starport/session.py
+msgid "Head unit did not advertise a supported H.264 video mode (offered {}); only a secondary display offered a supported mode, which cannot carry the main projection"
+msgstr "车机未通告受支持的 H.264 视频模式（提供的是：{}）；只有副显示屏提供了受支持的模式，但副显示屏无法承载主投屏"
+
+#: openpilot/starpilot/system/starport/session.py
+msgid "Head unit did not advertise a supported H.264 video mode (offered {}); this car offers H.265, which can be turned on in Developer > StarPort"
+msgstr "车机未通告受支持的 H.264 视频模式（提供的是：{}）；此车支持 H.265，可在“开发者 > StarPort”中开启"
+
+#: openpilot/starpilot/system/starport/projection_onroad.py
+msgid "Heads Up: AA Certificate Expires Within a Day"
+msgstr "提醒：AA 证书将在一天内到期"
+
+#: openpilot/starpilot/system/starport/projection_onroad.py
+msgid "Heads Up: AA Certificate Expires in 1 Day"
+msgstr "提醒：AA 证书将在 1 天后到期"
+
+#: openpilot/starpilot/system/starport/projection_onroad.py
+msgid "Heads Up: AA Certificate Expires in {} Days"
+msgstr "提醒：AA 证书将在 {} 天后到期"
+
+#: openpilot/starpilot/favorites/layout_actions.py
+msgid "Hide Current Speed"
+msgstr "隐藏当前车速"
+
+#: openpilot/starpilot/favorites/layout_actions.py
+msgid "Hide Driver Monitoring Icon"
+msgstr "隐藏驾驶员监控图标"
+
+#: openpilot/starpilot/favorites/layout_actions.py
+msgid "Hide MAX Speed"
+msgstr "隐藏最高速度"
+
+#: openpilot/starpilot/favorites/layout_actions.py
+msgid "Hide Steering Wheel"
+msgstr "隐藏方向盘"
+
+#: openpilot/starpilot/speed_limits/runtime_settings.py
+#: openpilot/starpilot/ui/slc_policy_feature.py
+msgid "Higher only"
+msgstr "仅较高"
+
+#: openpilot/starpilot/flm/offroad_history.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Historical input collection cancelled"
+msgstr "历史输入采集已取消"
+
+#: openpilot/starpilot/speed_limits/runtime_settings.py
+#: openpilot/starpilot/ui/slc_policy_feature.py
+msgid "Hold the speed you reached"
+msgstr "保持已达到的车速"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "If your phone shows {}, tap Pair."
+msgstr "如果手机显示 {}，请点按“配对”。"
+
+#: openpilot/starpilot/audio/alert_volume.py
+msgid "Immediate Warning"
+msgstr "紧急警告"
+
+#: openpilot/starpilot/common/car_control_config.py
+#: openpilot/starpilot/ui/tesla_speed_actions.py
+msgid "Increase Comma Set Speed"
+msgstr "提高 comma 设定速度"
+
+#: openpilot/starpilot/favorites/actions.py
+msgid "Increase Set Speed"
+msgstr "提高设定速度"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Installed branch changed; refresh and try again"
+msgstr "已安装的分支已更改，请刷新后重试"
+
+#: openpilot/starpilot/bluetooth/owner.py
+#: openpilot/starpilot/soloist/preferences.py
+#: openpilot/starpilot/system/starport/bluetooth_bridge.py
+#: openpilot/starpilot/system/starport/daemon.py
+msgid "Invalid Bluetooth address"
+msgstr "蓝牙地址无效"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Invalid GPU download preference"
+msgstr "GPU 下载偏好无效"
+
+#: openpilot/starpilot/models/jetlink_settings.py
+msgid "Invalid Jetlink settings"
+msgstr "JetLink 设置无效"
+
+#: openpilot/starpilot/soloist/preferences.py
+msgid "Invalid alert settings"
+msgstr "警报设置无效"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Invalid cancel request"
+msgstr "取消请求无效"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Invalid compiled artifact metadata"
+msgstr "编译产物元数据无效"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Invalid delete request"
+msgstr "删除请求无效"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Invalid download request"
+msgstr "下载请求无效"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Invalid laboratory artifact hardware or runtime"
+msgstr "实验室产物的硬件或运行环境无效"
+
+#: openpilot/starpilot/models/laboratory.py
+msgid "Invalid laboratory configuration"
+msgstr "模型实验室配置无效"
+
+#: openpilot/starpilot/models/laboratory.py
+msgid "Invalid laboratory request"
+msgstr "模型实验室请求无效"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Invalid logger route identity"
+msgstr "记录器的路线标识无效"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Invalid model capability metadata"
+msgstr "模型能力元数据无效"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Invalid model display metadata"
+msgstr "模型显示元数据无效"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Invalid model document"
+msgstr "模型文档无效"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Invalid model entry"
+msgstr "模型条目无效"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Invalid model identity or behavior"
+msgstr "模型标识或行为无效"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Invalid model preferences"
+msgstr "模型偏好设置无效"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Invalid model request"
+msgstr "模型请求无效"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Invalid model selection"
+msgstr "模型选择无效"
+
+#: openpilot/starpilot/bluetooth/owner.py
+#: openpilot/starpilot/galaxy/server.py
+#: openpilot/starpilot/system/starport/daemon.py
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Invalid pairing response"
+msgstr "配对响应无效"
+
+#: openpilot/starpilot/soloist/preferences.py
+msgid "Invalid phone Bluetooth address"
+msgstr "手机蓝牙地址无效"
+
+#: openpilot/starpilot/models/jetlink_settings.py
+msgid "Invalid phone charging setting"
+msgstr "手机充电设置无效"
+
+#: openpilot/starpilot/sentry_mode/web_push.py
+msgid "Invalid push keys"
+msgstr "推送密钥无效"
+
+#: openpilot/starpilot/sentry_mode/web_push.py
+msgid "Invalid push subscription"
+msgstr "推送订阅无效"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Invalid randomizer preference"
+msgstr "随机器偏好设置无效"
+
+#: openpilot/starpilot/flm/offroad_runtime.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Invalid reset generation"
+msgstr "学习重置代次无效"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Invalid runtime artifact variant"
+msgstr "运行时产物变体无效"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Invalid runtime artifacts"
+msgstr "运行时产物无效"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Invalid sort mode"
+msgstr "排序方式无效"
+
+#: openpilot/starpilot/flm/offroad_runtime.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Invalid steering delay baseline"
+msgstr "转向延迟基线无效"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Jetlink app's choice"
+msgstr "JetLink App 的选择"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Jetlink cannot run this model yet: its catalog entry names no ONNX"
+msgstr "JetLink 暂时无法运行此模型：其目录条目未指定 ONNX"
+
+#: openpilot/starpilot/models/jetlink_settings.py
+msgid "Jetlink is unavailable; the local model remains in use."
+msgstr "JetLink 不可用；仍在使用本机模型。"
+
+#: openpilot/starpilot/models/jetlink_adapter.py
+#: openpilot/starpilot/models/jetlink_settings.py
+msgid "Jetlink requires a comma 3, comma 3X or comma 4"
+msgstr "JetLink 需要 comma 3、comma 3X 或 comma 4"
+
+#: openpilot/starpilot/models/jetlink_adapter.py
+#: openpilot/starpilot/models/jetlink_settings.py
+msgid "Jetlink requires a comma 3, comma 3X or comma 4."
+msgstr "JetLink 需要 comma 3、comma 3X 或 comma 4。"
+
+#: openpilot/starpilot/models/jetlink_settings.py
+msgid "Jetlink settings saved. Check connection status before driving."
+msgstr "JetLink 设置已保存。请在驾驶前检查连接状态。"
+
+#: openpilot/starpilot/models/jetlink_settings.py
+msgid "Jetlink status is unavailable; the local model remains in use."
+msgstr "JetLink 状态不可用；仍在使用本机模型。"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Joined steering observations"
+msgstr "已关联的转向观测数"
+
+#: openpilot/starpilot/longitudinal/enhanced_stop_hold.py
+msgid "Keep Enhanced Stops held until you manually resume, even if a traffic light appears to turn green."
+msgstr "增强停车会一直保持，直到您手动恢复行驶，即使交通信号灯看似已变绿。"
+
+#: openpilot/starpilot/lateral/lane_change_status_wire.py
+msgid "Lane Change Pending"
+msgstr "等待变道"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Last fit"
+msgstr "上次拟合"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Last local drive is missing or ambiguous"
+msgstr "最近的本地行程缺失或无法确定"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Last logger counter is unavailable"
+msgstr "最近的记录器计数不可用"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Last unsuccessful fit"
+msgstr "上次未成功的拟合"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Latest drive is open, incomplete or unavailable"
+msgstr "最新行程仍在录制、不完整或不可用"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Latest recording analysis decision"
+msgstr "最新录制的分析结论"
+
+#: openpilot/starpilot/audio/departure_alert.py
+msgid "Lead Departing Alert"
+msgstr "前车起步提醒"
+
+#: openpilot/starpilot/audio/departure_alert.py
+msgid "Lead Vehicle Departing"
+msgstr "前车已起步"
+
+#: openpilot/starpilot/flm/learned_lifecycle.py
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Learning is off"
+msgstr "学习已关闭"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Legacy fitter · Fit attempts"
+msgstr "旧版拟合器 · 拟合尝试次数"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Legacy fitter · Fit in progress"
+msgstr "旧版拟合器 · 拟合进行中"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Legacy fitter · Fit results"
+msgstr "旧版拟合器 · 拟合结果次数"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Legacy fitter · Submitted fit jobs (reporter lifetime)"
+msgstr "旧版拟合器 · 已提交的拟合任务（上报器生命周期内）"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Legacy return requires a StarPilot 6.x release"
+msgstr "返回旧版需要 StarPilot 6.x 版本"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Legacy return requires a complete prebuilt StarPilot 6.x release"
+msgstr "返回旧版需要完整的预构建 StarPilot 6.x 版本"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Legacy return requires a complete prebuilt release without submodules"
+msgstr "返回旧版需要不含子模块的完整预构建版本"
+
+#: openpilot/starpilot/galaxy_bluetooth/bridge/proxy.py
+msgid "Local Galaxy did not answer. Reconnect and check the outcome before retrying a change."
+msgstr "本地 Galaxy 未响应。请重新连接，并在重试更改前先确认结果。"
+
+#: openpilot/starpilot/galaxy_bluetooth/bridge/proxy.py
+msgid "Local Galaxy session is unavailable"
+msgstr "本地 Galaxy 会话不可用"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Local changes saved as {}."
+msgstr "本地更改已保存为 {}。"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/flm_diagnostics.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Local drive inventory is incomplete"
+msgstr "本地行程清单不完整"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Local drive inventory is unavailable"
+msgstr "本地行程清单不可用"
+
+#: openpilot/starpilot/flm/offroad_worker.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Logger identity changed during route selection"
+msgstr "路线选择期间记录器标识已更改"
+
+#: openpilot/starpilot/speed_limits/runtime_settings.py
+#: openpilot/starpilot/ui/slc_policy_feature.py
+msgid "Lower only"
+msgstr "仅较低"
+
+#: openpilot/starpilot/flm/offroad_runtime.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Main controls disabled or Safe Mode selected"
+msgstr "主控制已停用或已选择安全模式"
+
+#: openpilot/starpilot/models/laboratory.py
+msgid "Manage standard model downloads from the model catalog"
+msgstr "请在模型目录中管理标准模型下载"
+
+#: openpilot/starpilot/drive_state/evidence.py
+msgid "Manager is still running driving services; wait for the Offroad transition"
+msgstr "管理器仍在运行驾驶服务；请等待切换到停车状态"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Maneuver block coverage"
+msgstr "各类操作的数据块覆盖"
+
+#: openpilot/starpilot/flm/manual_coordinates.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Manual coordinate settings require review: context_changed"
+msgstr "手动坐标设置需要检查：车辆或控制器环境已变化"
+
+#: openpilot/starpilot/flm/manual_coordinates.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Manual coordinate settings require review: invalid"
+msgstr "手动坐标设置需要检查：设置无效"
+
+#: openpilot/starpilot/flm/manual_coordinates.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Manual coordinate settings require review: unreadable"
+msgstr "手动坐标设置需要检查：设置无法读取"
+
+#: openpilot/starpilot/flm/manual_coordinates.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Manual coordinate settings require review: {}"
+msgstr "手动坐标设置需要检查：{}"
+
+#: openpilot/starpilot/flm/manual_coordinates.py
+#: openpilot/starpilot/galaxy/flm_acceptance.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Manual coordinates require an active torque controller"
+msgstr "手动坐标需要处于启用状态的扭矩控制器"
+
+#: openpilot/starpilot/flm/offroad_runtime.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Manual scalar baseline requires review"
+msgstr "手动标量基线需要检查"
+
+#: openpilot/starpilot/car/hyundai/stock_slc_settings.py
+msgid "Match accepted speed limits using factory ACC. Applies after the next startup."
+msgstr "使用原厂 ACC 匹配已采用的限速。下次启动后生效。"
+
+#: openpilot/starpilot/car/tesla/pedal_events.py
+msgid "Max Regen Being Used"
+msgstr "正在使用最大动能回收"
+
+#: openpilot/starpilot/longitudinal/developer_tuning.py
+msgid "Maximum Acceleration"
+msgstr "最大加速度"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Maximum block samples"
+msgstr "每个数据块的最大样本数"
+
+#: openpilot/starpilot/models/laboratory.py
+msgid "Model Laboratory configuration saved"
+msgstr "模型实验室配置已保存"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Model behavior or hardware changed"
+msgstr "模型行为或硬件已更改"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Model catalog is too large"
+msgstr "模型目录过大"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Model checksum did not match; download discarded"
+msgstr "模型校验和不匹配；已丢弃下载内容"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Model document is too large"
+msgstr "模型文档过大"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Model does not match the selected hardware profile"
+msgstr "模型与所选硬件配置不匹配"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Model download could not start"
+msgstr "无法开始模型下载"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Model download failed"
+msgstr "模型下载失败"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Model downloads require confirmed offroad status"
+msgstr "下载模型需要确认处于停车状态"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Model exceeds its declared size"
+msgstr "模型超出其声明的大小"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Model preferences saved"
+msgstr "模型偏好设置已保存"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Model selected for Jetlink"
+msgstr "已为 JetLink 选择模型"
+
+#: openpilot/starpilot/sentry_mode/status.py
+msgid "Monitoring begins after 90 seconds parked"
+msgstr "驻车 90 秒后开始监测"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "Music  {label}"
+msgstr "音乐：{label}"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "Music: not paired"
+msgstr "音乐：未配对"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "Music: open phone Bluetooth settings."
+msgstr "音乐：打开手机的蓝牙设置。"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "Music: paired"
+msgstr "音乐：已配对"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "Music: waiting"
+msgstr "音乐：等待中"
+
+#: openpilot/starpilot/uniden/protocol.py
+msgid "Mute delay must be 1–60 seconds"
+msgstr "静音延迟必须为 1–60 秒"
+
+#: openpilot/starpilot/soloist/preferences.py
+msgid "Mute must be 0–1.5 seconds"
+msgstr "静音时长须为 0–1.5 秒"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Native build inputs or artifacts changed without a matching build receipt; use a full validated update"
+msgstr "原生构建输入或产物已更改，但没有匹配的构建记录，请使用经过完整验证的更新"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Native delivery is not asserted by this status"
+msgstr "此状态不代表已原生下发"
+
+#: openpilot/starpilot/favorites/actions.py
+msgid "Navigation is unavailable"
+msgstr "导航不可用"
+
+#: openpilot/starpilot/models/manager.py
+msgid "New models require a compatible compiled artifact"
+msgstr "新模型需要兼容的编译产物"
+
+#: openpilot/starpilot/connect/settings.py
+msgid "Next boot only"
+msgstr "下次启动时生效"
+
+#: openpilot/starpilot/flm/offroad_worker.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Next-drive outcome compare-and-swap refused"
+msgstr "下次行驶结果的比较并交换写入被拒绝"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Next-drive trial is reversible"
+msgstr "下次行驶的试验可撤销"
+
+#: openpilot/starpilot/flm/offroad_worker.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Next-drive tune compare-and-swap refused"
+msgstr "下次行驶调校的比较并交换写入被拒绝"
+
+#: openpilot/starpilot/favorites/actions.py
+msgid "No active navigation route"
+msgstr "没有进行中的导航路线"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "No app? Tap this comma in your phone’s Bluetooth settings."
+msgstr "没有 App？请在手机的蓝牙设置中点按此 comma。"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "No app? Tap {} in your phone’s Bluetooth settings."
+msgstr "没有 App？请在手机的蓝牙设置中点按 {}。"
+
+#: openpilot/starpilot/common/car_control_config.py
+msgid "No current speed limit"
+msgstr "当前无限速"
+
+#: openpilot/starpilot/flm/offroad_partial.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "No independently closed partial segments, or complete input must be retried"
+msgstr "没有可独立审查的已关闭片段，或需要重试完整输入"
+
+#: openpilot/starpilot/navigation/owner.py
+msgid "No map location found for {}"
+msgstr "找不到“{}”的地图位置"
+
+#: openpilot/starpilot/models/manager.py
+msgid "No model download is running"
+msgstr "没有正在进行的模型下载"
+
+#: openpilot/starpilot/flm/offroad_partial.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "No original segments available"
+msgstr "没有可用的原始片段"
+
+#: openpilot/starpilot/drive_state/evidence.py
+msgid "No recognized Panda is reporting vehicle status"
+msgstr "没有可识别的 panda 在报告车辆状态"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "No submodules configured; dependencies are vendored in this release."
+msgstr "未配置子模块；此版本已内置依赖项。"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Non-torque or changing original vehicle"
+msgstr "原始录制中的车辆未使用扭矩转向控制或发生了变化"
+
+#: openpilot/starpilot/flm/offroad_partial.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Non-torque partial vehicle"
+msgstr "此部分录制中的车辆未使用扭矩转向控制"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Not enough storage for this model"
+msgstr "存储空间不足，无法下载此模型"
+
+#: openpilot/starpilot/system/starport/projection_layout.py
+msgid "Now playing"
+msgstr "正在播放"
+
+#: openpilot/starpilot/flm/offroad_worker.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Offroad analysis not permitted"
+msgstr "当前不允许进行驻车分析"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Offroad assessment hash"
+msgstr "驻车评估哈希"
+
+#: openpilot/starpilot/flm/offroad_worker.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Offroad source changed before checkpoint"
+msgstr "保存检查点前驻车分析的源数据已更改"
+
+#: openpilot/starpilot/favorites/actions.py
+msgid "On device"
+msgstr "在设备上"
+
+#: openpilot/starpilot/favorites/layout_actions.py
+msgid "Only on the large UI"
+msgstr "仅限大屏 UI"
+
+#: openpilot/starpilot/favorites/layout_actions.py
+msgid "Only on the small UI"
+msgstr "仅限小屏 UI"
+
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Open HeadunitPad on the iPad"
+msgstr "在 iPad 上打开 HeadunitPad"
+
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Open Open Headunit on the tablet"
+msgstr "在平板上打开 Open Headunit"
+
+#: openpilot/starpilot/navigation/owner.py
+msgid "Open StarPilot to search for {}"
+msgstr "请打开 StarPilot 搜索“{}”"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "Open the StarPilot app and tap Pair."
+msgstr "打开 StarPilot App，然后点按“配对”。"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+#: openpilot/starpilot/ui/umbra/umbra_pair_phone.py
+msgid "Opening pairing…"
+msgstr "正在打开配对…"
+
+#: openpilot/starpilot/flm/offroad_stable_bridge.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Original Stable input changed"
+msgstr "原始 Stable 输入已更改"
+
+#: openpilot/starpilot/flm/offroad_stable_bridge.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Original Stable source changed during analysis"
+msgstr "分析期间原始 Stable 源数据已更改"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Original completed route hash"
+msgstr "原始已完成路线哈希"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Original completion wall-clock evidence unavailable"
+msgstr "原始行程结束时的时钟时间依据不可用"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Original controller observations"
+msgstr "原始控制器观测数"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Original drive source revision changed"
+msgstr "原始行程的源文件版本已更改"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Original drive-end marker is missing"
+msgstr "缺少原始行程结束标记"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Original ending changed or parked permission was lost"
+msgstr "原始结尾已更改，或驻车分析许可已失效"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Original full surface anchor"
+msgstr "原始完整曲面锚点"
+
+#: openpilot/starpilot/flm/offroad_checks.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Original input changed during checks"
+msgstr "检查期间原始输入已更改"
+
+#: openpilot/starpilot/flm/offroad_checks.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Original numerical input changed"
+msgstr "原始数值输入已更改"
+
+#: openpilot/starpilot/flm/offroad_partial.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Original partial vehicle changed"
+msgstr "此部分录制中的原始车辆已变化"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Original recorded vehicle identity or timestamps are missing"
+msgstr "缺少原始录制的车辆标识或时间戳"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Original recording changed before evidence refresh"
+msgstr "依据刷新前原始录制已更改"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Original route changed before evidence refresh"
+msgstr "依据刷新前原始路线已更改"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Original route changed during evidence refresh"
+msgstr "依据刷新期间原始路线已更改"
+
+#: openpilot/starpilot/flm/offroad_processor.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Original segment controller input bound exceeded"
+msgstr "原始片段的控制器输入超出上限"
+
+#: openpilot/starpilot/flm/offroad_processor.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Original segment tracking bound exceeded"
+msgstr "原始片段的跟踪数据超出上限"
+
+#: openpilot/starpilot/flm/offroad_processor.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Original vehicle changed"
+msgstr "原始录制中的车辆已变化"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Overrun batches"
+msgstr "溢出批次"
+
+#: openpilot/starpilot/models/laboratory.py
+msgid "Pair inference is not available in this build yet."
+msgstr "此版本暂不支持模型对推理。"
+
+#: openpilot/starpilot/models/runtime.py
+msgid "Pair unavailable; using {}."
+msgstr "模型对不可用；正在使用 {}。"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+#: openpilot/starpilot/ui/umbra/umbra_pair_phone.py
+msgid "Pair your phone"
+msgstr "配对您的手机"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Pair your phone in the companion app or on the Bluetooth page, then choose it as the music source."
+msgstr "请在配套 App 或蓝牙页面中配对手机，然后将其选为音乐来源。"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "Pairing closed."
+msgstr "配对已关闭。"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "Pairing is not available."
+msgstr "配对不可用。"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "Pairs the StarPilot app and phone music in one step"
+msgstr "一步完成 StarPilot App 和手机音乐的配对"
+
+#: openpilot/starpilot/drive_state/evidence.py
+msgid "Panda must confirm noOutput safety and controls disabled"
+msgstr "panda 必须确认 noOutput 安全模式且控制已禁用"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Parent fit profile retained"
+msgstr "已保留父级拟合配置"
+
+#: openpilot/starpilot/flm/segment_review.py
+msgid "Park a vehicle with torque steering to analyze a segment"
+msgstr "请将使用扭矩转向的车辆驻车后再分析片段"
+
+#: openpilot/starpilot/flm/segment_review.py
+msgid "Park again to analyze this segment"
+msgstr "请重新驻车以分析此片段"
+
+#: openpilot/starpilot/drive_state/control.py
+#: openpilot/starpilot/drive_state/owner.py
+msgid "Park the vehicle and disengage before forcing Offroad"
+msgstr "请先驻车并脱离，再强制进入停车状态"
+
+#: openpilot/starpilot/drive_state/evidence.py
+msgid "Park the vehicle before forcing Offroad or updating"
+msgstr "请先驻车，再强制进入停车状态或更新"
+
+#: openpilot/starpilot/flm/segment_review.py
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Park the vehicle selected for this review"
+msgstr "请将此次检查所选的车辆驻车"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "Park, stop any Android Auto pairing, then try again."
+msgstr "请驻车并停止所有 Android Auto 配对，然后重试。"
+
+#: openpilot/starpilot/flm/offroad_stable_bridge.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Parked Stable analysis cancelled"
+msgstr "驻车 Stable 分析已取消"
+
+#: openpilot/starpilot/flm/offroad_processor.py
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Parked analysis cancelled"
+msgstr "驻车分析已取消"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Parked analysis is not permitted"
+msgstr "当前不允许进行驻车分析"
+
+#: openpilot/starpilot/flm/offroad_processor.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Parked authority lost after analysis"
+msgstr "分析完成后，驻车分析许可已失效"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Parked authority lost before completing receipt"
+msgstr "完成读取凭据前，驻车分析许可已失效"
+
+#: openpilot/starpilot/flm/offroad_history.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Parked authority lost before retaining steering history"
+msgstr "保存转向历史前，驻车分析许可已失效"
+
+#: openpilot/starpilot/flm/offroad_checks.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Parked checks cancelled"
+msgstr "驻车检查已取消"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Parked evidence refresh cancelled"
+msgstr "驻车依据刷新已取消"
+
+#: openpilot/starpilot/flm/offroad_stable_bridge.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Parked observation analysis cancelled"
+msgstr "驻车观测分析已取消"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/flm_diagnostics.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Parked route input collection cancelled"
+msgstr "驻车路线输入采集已取消"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Parked route selection cancelled"
+msgstr "驻车路线选择已取消"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Parked state changed before restart"
+msgstr "重启前驻车状态已改变"
+
+#: openpilot/starpilot/flm/offroad_analysis.py
+#: openpilot/starpilot/flm/offroad_residual.py
+#: openpilot/starpilot/flm/offroad_tracking.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Parked tracking analysis cancelled"
+msgstr "驻车跟踪分析已取消"
+
+#: openpilot/starpilot/flm/offroad_partial.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Partial inventory changed"
+msgstr "部分录制的片段清单已更改"
+
+#: openpilot/starpilot/flm/offroad_partial.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Partial recording changed before review completed"
+msgstr "审查完成前部分录制已更改"
+
+#: openpilot/starpilot/flm/offroad_partial.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Partial review cancelled"
+msgstr "部分审查已取消"
+
+#: openpilot/starpilot/flm/offroad_partial.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Partial source changed or review cancelled"
+msgstr "部分录制来源已更改或审查已取消"
+
+#: openpilot/starpilot/flm/offroad_worker.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Partial source or settings changed before checkpoint"
+msgstr "保存检查点前，部分录制来源或设置已更改"
+
+#: openpilot/starpilot/soloist/credentials.py
+msgid "Paste the API key from your Spotify Soloist dashboard"
+msgstr "请粘贴 Spotify Soloist 控制台中的 API 密钥"
+
+#: openpilot/starpilot/car/tesla/pedal_events.py
+msgid "Pedal Cruise Disengaged"
+msgstr "踏板巡航已脱离"
+
+#: openpilot/starpilot/car/tesla/pedal_events.py
+msgid "Pedal Cruise Engaged"
+msgstr "踏板巡航已启用"
+
+#: openpilot/starpilot/car/tesla/stock_events.py
+msgid "Pedal-less ACC canceled"
+msgstr "无踏板 ACC 已取消"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Persisted history is prior only"
+msgstr "已保存的历史仅含先前配置"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "Phone app link: Bridge startup pending"
+msgstr "手机 App 连接：桥接服务等待启动"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "Phone app link: {label}"
+msgstr "手机 App 连接：{label}"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Phone audio connected. Play music on your phone; use the phone and car volume controls."
+msgstr "手机音频已连接。请在手机上播放音乐，并使用手机和车辆的音量控制。"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Phone audio disconnected. Reconnecting…"
+msgstr "手机音频已断开，正在重新连接…"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Phone audio resumes when the car is on."
+msgstr "车辆启动后将恢复手机音频。"
+
+#: openpilot/starpilot/galaxy_bluetooth/bootstrap.py
+msgid "Phone bridge setup failed. Tap Retry to try again."
+msgstr "手机桥接设置失败。点按“重试”再试一次。"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Phone playback control is unavailable"
+msgstr "手机播放控制不可用"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Phone uplink activated; software download stopped"
+msgstr "已切换到手机上网，软件下载已停止"
+
+#: openpilot/starpilot/galaxy_bluetooth/bridge/pairing.py
+#: openpilot/starpilot/ui/bluetooth_compact.py
+msgid "Phones paired before update"
+msgstr "更新前配对的手机"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Physical road improvement proven"
+msgstr "已在实际道路上证实改善"
+
+#: openpilot/tools/arabesque_firefox/setup.py
+msgid "Preparing Firefox ({}/{})..."
+msgstr "正在准备 Firefox（{}/{}）…"
+
+#: openpilot/tools/arabesque_firefox/setup.py
+msgid "Preparing browser libraries..."
+msgstr "正在准备浏览器库…"
+
+#: openpilot/starpilot/favorites/state.py
+msgid "Press"
+msgstr "按下"
+
+#: openpilot/starpilot/audio/preview.py
+msgid "Preview stopped. Keep the comma offroad and close Driver Camera."
+msgstr "试听已停止。请让 comma 保持停车状态，并关闭驾驶员摄像头。"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Previous installed version is available locally."
+msgstr "上次安装的版本在本地可用。"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Previous model download was interrupted"
+msgstr "上次模型下载已中断"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Previous version receipt is incomplete; use a full validated update"
+msgstr "上一版本的记录不完整，请使用经过完整验证的更新"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Prior full profile hash"
+msgstr "先前完整配置哈希"
+
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Projecting"
+msgstr "正在投屏"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Proposed friction-curve adjustments"
+msgstr "建议的摩擦曲线调整"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Proposed full profile hash"
+msgstr "建议的完整配置哈希"
+
+#: openpilot/starpilot/controllers/wheel_actions.py
+msgid "Pulse and glide"
+msgstr "脉冲滑行"
+
+#: openpilot/starpilot/audio/preview.py
+msgid "Put the comma offroad before testing an alert."
+msgstr "请先让 comma 进入停车状态，再测试警报。"
+
+#: openpilot/starpilot/controllers/wheel_actions.py
+msgid "Quick Select 1"
+msgstr "快捷选择 1"
+
+#: openpilot/starpilot/controllers/wheel_actions.py
+msgid "Quick Select 2"
+msgstr "快捷选择 2"
+
+#: openpilot/starpilot/controllers/wheel_actions.py
+msgid "Quick Select 3"
+msgstr "快捷选择 3"
+
+#: openpilot/starpilot/favorites/owner.py
+msgid "Quick Select are too large"
+msgstr "快捷选择数据过大"
+
+#: openpilot/starpilot/favorites/owner.py
+msgid "Quick Select changed. Reload before saving."
+msgstr "快捷选择已更改，请先重新加载再保存。"
+
+#: openpilot/starpilot/favorites/owner.py
+msgid "Quick Select changed. Try again."
+msgstr "快捷选择已更改，请重试。"
+
+#: openpilot/starpilot/favorites/owner.py
+msgid "Quick Select could not be saved. Reload before trying again."
+msgstr "无法保存快捷选择，请先重新加载再重试。"
+
+#: openpilot/starpilot/favorites/owner.py
+msgid "Quick Select is disabled"
+msgstr "快捷选择已停用"
+
+#: openpilot/starpilot/favorites/owner.py
+msgid "Quick Select is unavailable"
+msgstr "快捷选择不可用"
+
+#: openpilot/starpilot/favorites/owner.py
+msgid "Quick Select require three slots"
+msgstr "快捷选择需要三个位置"
+
+#: openpilot/starpilot/controllers/owner.py
+msgid "Quick Select unavailable"
+msgstr "快捷选择不可用"
+
+#: openpilot/starpilot/car/gm/radar_recovery.py
+msgid "Radar available again"
+msgstr "雷达已恢复可用"
+
+#: openpilot/starpilot/flm/manual_coordinates.py
+#: openpilot/starpilot/flm/review_settings.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Readable selected baseline settings required"
+msgstr "所选基线设置必须可读取"
+
+#: openpilot/starpilot/system/starport/projection_onroad.py
+msgid "Ready when driving"
+msgstr "驾驶时就绪"
+
+#: openpilot/starpilot/software/fast_update.py
+#: openpilot/system/updated/updated.py
+msgid "Recent versions are ready to review."
+msgstr "近期版本已可供查看。"
+
+#: openpilot/starpilot/system/starport/projection_onroad.py
+#: openpilot/starpilot/system/starport/reconnect_notice.py
+msgid "Reconnected: comma Wi-Fi Was Switching Networks"
+msgstr "已重新连接：comma 的 Wi-Fi 刚才在切换网络"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Reconnecting Spotify on the new network…"
+msgstr "正在通过新网络重新连接 Spotify…"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Reconnecting Spotify with your saved account…"
+msgstr "正在使用您已保存的账号重新连接 Spotify…"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Recording changed during analysis"
+msgstr "分析期间录制内容已更改"
+
+#: openpilot/starpilot/flm/offroad_worker.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Recording or settings changed before identity-limited review"
+msgstr "无车辆标识的受限检查完成前，录制或设置已更改"
+
+#: openpilot/starpilot/car/hyundai/software_cruise_settings.py
+msgid "Redneck Cruise"
+msgstr "Redneck 巡航"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Refreshing catalog"
+msgstr "正在刷新模型目录"
+
+#: openpilot/starpilot/car/gm/events.py
+msgid "Regen Gear Selected"
+msgstr "已挂入动能回收挡"
+
+#: openpilot/starpilot/car/events.py
+msgid "Release Brake, Then Set Cruise"
+msgstr "请先松开刹车，再设定巡航"
+
+#: openpilot/starpilot/uniden/locks.py
+#: openpilot/starpilot/uniden/service.py
+msgid "Remove a lockout before adding another"
+msgstr "请先移除一个屏蔽点再添加"
+
+#: openpilot/starpilot/connect/settings.py
+msgid "Repair the saved provider configuration before choosing a cloud."
+msgstr "请先修复已保存的提供方配置，再选择云服务。"
+
+#: openpilot/starpilot/replay/owner.py
+msgid "Replay belongs to another viewer or has ended"
+msgstr "此回放属于其他播放器或已结束"
+
+#: openpilot/starpilot/replay/render.py
+msgid "Replay camera and HUD did not become ready"
+msgstr "回放摄像头和 HUD 未能就绪"
+
+#: openpilot/starpilot/replay/owner.py
+msgid "Replay changed; refresh first"
+msgstr "回放已变化，请先刷新"
+
+#: openpilot/starpilot/replay/client.py
+msgid "Replay connection closed"
+msgstr "回放连接已关闭"
+
+#: openpilot/starpilot/replay/export.py
+msgid "Replay could not render the beginning of the selected coverage"
+msgstr "回放无法渲染所选范围的开头"
+
+#: openpilot/starpilot/replay/export.py
+msgid "Replay could not render the end of the selected coverage"
+msgstr "回放无法渲染所选范围的结尾"
+
+#: openpilot/starpilot/replay/render.py
+msgid "Replay engine exited unexpectedly"
+msgstr "回放引擎意外退出"
+
+#: openpilot/starpilot/replay/export.py
+msgid "Replay engine needs an update before exporting"
+msgstr "回放引擎需要更新后才能导出"
+
+#: openpilot/starpilot/replay/export.py
+msgid "Replay exceeded its export storage budget"
+msgstr "回放超出了导出存储预算"
+
+#: openpilot/starpilot/replay/export.py
+msgid "Replay export did not contain the complete requested video"
+msgstr "回放导出未包含完整的所需视频"
+
+#: openpilot/starpilot/replay/export.py
+msgid "Replay export has incomplete video coverage"
+msgstr "回放导出的视频覆盖不完整"
+
+#: openpilot/starpilot/replay/export.py
+msgid "Replay export is missing its final frame"
+msgstr "回放导出缺少最后一帧"
+
+#: openpilot/starpilot/replay/owner.py
+msgid "Replay export is rendering; cancel it before using playback controls"
+msgstr "回放导出正在渲染，请先取消导出再使用播放控制"
+
+#: openpilot/starpilot/replay/owner.py
+msgid "Replay export is unavailable; render it again"
+msgstr "回放导出不可用，请重新渲染"
+
+#: openpilot/starpilot/replay/render.py
+msgid "Replay failed"
+msgstr "回放失败"
+
+#: openpilot/starpilot/replay/owner.py
+msgid "Replay is preparing or applying another action"
+msgstr "回放正在准备或执行其他操作"
+
+#: openpilot/starpilot/replay/export.py
+msgid "Replay lost video coverage; export was not completed"
+msgstr "回放丢失了视频覆盖，导出未完成"
+
+#: openpilot/starpilot/replay/render.py
+msgid "Replay media output unavailable"
+msgstr "回放媒体输出不可用"
+
+#: openpilot/starpilot/replay/client.py
+msgid "Replay owner is unavailable"
+msgstr "回放服务不可用"
+
+#: openpilot/starpilot/replay/owner.py
+msgid "Replay request unavailable"
+msgstr "回放请求不可用"
+
+#: openpilot/starpilot/replay/client.py
+msgid "Replay response is invalid"
+msgstr "回放响应无效"
+
+#: openpilot/starpilot/replay/client.py
+msgid "Replay response timed out"
+msgstr "回放响应超时"
+
+#: openpilot/starpilot/replay/owner.py
+msgid "Replay service restarted; refresh first"
+msgstr "回放服务已重启，请先刷新"
+
+#: openpilot/starpilot/replay/owner.py
+msgid "Replay storage is unavailable"
+msgstr "回放存储不可用"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Required maneuver groups"
+msgstr "所需操作组"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Resolving active branch..."
+msgstr "正在解析当前分支…"
+
+#: openpilot/tools/arabesque_firefox/setup.py
+msgid "Restoring previous Firefox..."
+msgstr "正在恢复之前的 Firefox…"
+
+#: openpilot/starpilot/common/car_control_config.py
+#: openpilot/starpilot/ui/slc_resume_action.py
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Resume Speed Limit + Offset"
+msgstr "恢复到限速 + 偏移"
+
+#: openpilot/starpilot/speed_limits/runtime_settings.py
+#: openpilot/starpilot/ui/slc_policy_feature.py
+msgid "Resume the adjusted limit"
+msgstr "恢复调整后的限速"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Returning to {} {}; checking the legacy prebuilt release..."
+msgstr "正在返回 {} {}；正在检查旧版预构建版本…"
+
+#: openpilot/starpilot/common/car_control_config.py
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Right scroll wheel / Nudge left"
+msgstr "右侧滚轮 / 向左拨动"
+
+#: openpilot/starpilot/common/car_control_config.py
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Right scroll wheel / Nudge left — hold"
+msgstr "右侧滚轮 / 向左拨动 — 按住"
+
+#: openpilot/starpilot/common/car_control_config.py
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Right scroll wheel / Nudge right"
+msgstr "右侧滚轮 / 向右拨动"
+
+#: openpilot/starpilot/common/car_control_config.py
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Right scroll wheel / Nudge right — hold"
+msgstr "右侧滚轮 / 向右拨动 — 按住"
+
+#: openpilot/starpilot/common/car_control_config.py
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Right scroll wheel / Scroll down"
+msgstr "右侧滚轮 / 向下滚动"
+
+#: openpilot/starpilot/common/car_control_config.py
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Right scroll wheel / Scroll up"
+msgstr "右侧滚轮 / 向上滚动"
+
+#: openpilot/starpilot/common/car_control_config.py
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Right stalk / Down — full press while engaged"
+msgstr "右侧拨杆 / 向下 — 启用时全按"
+
+#: openpilot/starpilot/common/car_control_config.py
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Right stalk / Down — half press while engaged"
+msgstr "右侧拨杆 / 向下 — 启用时半按"
+
+#: openpilot/starpilot/common/car_control_config.py
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Right stalk / Down — hold"
+msgstr "右侧拨杆 / 向下 — 按住"
+
+#: openpilot/starpilot/flm/offroad_route.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Route changed after analysis"
+msgstr "分析后路线已更改"
+
+#: openpilot/starpilot/car/hyundai/stock_slc_settings.py
+msgid "SLC Cruise Adjustments"
+msgstr "SLC 巡航调整"
+
+#: openpilot/starpilot/favorites/owner.py
+msgid "Saved Quick Select are unavailable"
+msgstr "已保存的快捷选择不可用"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Saved friction-curve adjustments"
+msgstr "已保存的摩擦曲线调整"
+
+#: openpilot/starpilot/favorites/layout_actions.py
+msgid "Saved layout needs repair in Galaxy"
+msgstr "已保存的布局需要在 Galaxy 中修复"
+
+#: openpilot/starpilot/navigation/owner.py
+msgid "Saved navigation settings could not be read"
+msgstr "无法读取已保存的导航设置"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Saved route adjustment count"
+msgstr "已保存的路线调整数"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Saved route configuration state"
+msgstr "已保存的路线配置状态"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Saving local tracked changes before installation..."
+msgstr "安装前正在保存本地已跟踪的更改…"
+
+#: openpilot/starpilot/flm/offroad_partial.py
+msgid "Segment has no complete identity, closing record or clock"
+msgstr "片段缺少完整的标识、结束记录或时钟"
+
+#: openpilot/starpilot/flm/offroad_partial.py
+msgid "Segment is open, missing or unavailable"
+msgstr "片段仍在写入、缺失或不可用"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Select another model before deleting this one"
+msgstr "请先选择其他模型，再删除此模型"
+
+#: openpilot/starpilot/galaxy_bluetooth/phone_ui.py
+msgid "Select this comma."
+msgstr "选择此 comma。"
+
+#: openpilot/starpilot/uniden/service.py
+msgid "Selected detector changed"
+msgstr "所选探测器已更改"
+
+#: openpilot/starpilot/flm/offroad_partial.py
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "Selected segment changed before review completed"
+msgstr "审查完成前所选片段已更改"
+
+#: openpilot/starpilot/flm/manual_coordinates.py
+#: openpilot/starpilot/flm/review_settings.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Selected steering tune does not contain torque settings"
+msgstr "所选转向调校不包含扭矩设置"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Selected version is no longer in recent branch history; refresh and try again"
+msgstr "所选版本已不在分支的近期历史中，请刷新后重试"
+
+#: openpilot/starpilot/sentry_mode/policy.py
+msgid "Sentry warning time must be within 0.1–10 seconds"
+msgstr "哨兵警告时间必须在 0.1–10 秒之间"
+
+#: openpilot/starpilot/longitudinal/developer_tuning.py
+msgid "Sets how quickly the shared stopping ramp adds braking."
+msgstr "设置共用停车减速曲线增加制动的快慢。"
+
+#: openpilot/starpilot/longitudinal/developer_tuning.py
+msgid "Sets the braking target for the shared stopping ramp."
+msgstr "设置共用停车减速曲线的制动目标。"
+
+#: openpilot/starpilot/longitudinal/developer_tuning.py
+msgid "Sets the low-speed threshold for the planner's ordinary stop detection."
+msgstr "设置规划器常规停车检测的低速阈值。"
+
+#: openpilot/starpilot/longitudinal/developer_tuning.py
+msgid "Sets the speed below which the Start Acceleration cap applies."
+msgstr "设置一个速度，低于该速度时起步加速度上限生效。"
+
+#: openpilot/starpilot/favorites/layout_actions.py
+msgid "Show Torque Bar"
+msgstr "显示扭矩条"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Skipped recorded drives"
+msgstr "已跳过的录制行程"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Snapshot selection attempts (collector lifetime)"
+msgstr "快照选择尝试次数（采集器生命周期内）"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Snapshot selections declined (collector lifetime)"
+msgstr "快照选择被拒次数（采集器生命周期内）"
+
+#: openpilot/starpilot/audio/alert_volume.py
+msgid "Soft Warning"
+msgstr "轻柔警告"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Software downloads are disabled on the phone uplink"
+msgstr "使用手机上网时已禁用软件下载"
+
+#: openpilot/starpilot/soloist/package.py
+msgid "Soloist could not start on this comma: exit code {}"
+msgstr "Soloist 无法在此 comma 上启动：退出代码 {}"
+
+#: openpilot/starpilot/soloist/package.py
+msgid "Soloist could not start on this comma: {}"
+msgstr "Soloist 无法在此 comma 上启动：{}"
+
+#: openpilot/starpilot/soloist/package.py
+msgid "Soloist did not answer its version check"
+msgstr "Soloist 未响应版本检查"
+
+#: openpilot/starpilot/soloist/package.py
+msgid "Soloist reported an unrecognized version"
+msgstr "Soloist 报告了无法识别的版本"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Source changed before installation"
+msgstr "安装前源码已更改"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Source changed during download"
+msgstr "下载期间源码已更改"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Source changed during version download"
+msgstr "下载版本期间源码已更改"
+
+#: openpilot/starpilot/flm/offroad_worker.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Source or settings changed after fitting"
+msgstr "拟合后源数据或设置已更改"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Source rollback failed"
+msgstr "源码回滚失败"
+
+#: openpilot/starpilot/system/starport/projection_layout.py
+#: openpilot/starpilot/ui/onroad_customization.py
+msgid "Speed and MAX"
+msgstr "车速与 MAX"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Spotify didn’t respond. Retrying…"
+msgstr "Spotify 没有响应，正在重试…"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Spotify didn’t respond. Will retry in a few minutes."
+msgstr "Spotify 没有响应，将在几分钟后重试。"
+
+#: openpilot/starpilot/soloist/client.py
+msgid "Spotify is busy; try again"
+msgstr "Spotify 正忙，请重试"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Spotify keeps refusing the sign-in. Check your API key or network connection. Trying again…"
+msgstr "Spotify 一直拒绝登录。请检查您的 API 密钥或网络连接。正在重试…"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Spotify stopped: audio output closed. Retrying…"
+msgstr "Spotify 已停止：音频输出已关闭。正在重试…"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Spotify stopped: audio output closed. Will retry in a few minutes."
+msgstr "Spotify 已停止：音频输出已关闭。将在几分钟后重试。"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Spotify stopped: player exited ({}). Retrying…"
+msgstr "Spotify 已停止：播放器已退出（{}）。正在重试…"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Spotify stopped: player exited ({}). Will retry in a few minutes."
+msgstr "Spotify 已停止：播放器已退出（{}）。将在几分钟后重试。"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Spotify stopped: {}. Retrying…"
+msgstr "Spotify 已停止：{}。正在重试…"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Spotify stopped: {}. Will retry in a few minutes."
+msgstr "Spotify 已停止：{}。将在几分钟后重试。"
+
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "StarPilot display unavailable"
+msgstr "StarPilot 显示不可用"
+
+#: openpilot/starpilot/longitudinal/developer_tuning.py
+msgid "Start Acceleration"
+msgstr "起步加速度"
+
+#: openpilot/starpilot/longitudinal/developer_tuning.py
+msgid "Start Speed"
+msgstr "起步速度"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Starting Spotify…"
+msgstr "正在启动 Spotify…"
+
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Starting StarPilot"
+msgstr "正在启动 StarPilot"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Starting download"
+msgstr "正在开始下载"
+
+#: openpilot/starpilot/lateral/lane_change_status_wire.py
+msgid "Steer to confirm when safe"
+msgstr "确认安全后请打方向以变道"
+
+#: openpilot/starpilot/flm/offroad_runtime.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Steering settings changed during startup"
+msgstr "启动期间转向设置已更改"
+
+#: openpilot/starpilot/longitudinal/developer_tuning.py
+msgid "Stop Acceleration"
+msgstr "停车加速度"
+
+#: openpilot/starpilot/longitudinal/developer_tuning.py
+msgid "Stop Speed"
+msgstr "停车速度"
+
+#: openpilot/starpilot/favorites/layout_actions.py
+msgid "Stopped Timer"
+msgstr "停车计时"
+
+#: openpilot/starpilot/longitudinal/developer_tuning.py
+msgid "Stopping Rate"
+msgstr "停车速率"
+
+#: openpilot/starpilot/flm/offroad_history.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Stored steering history is undecodable"
+msgstr "已存储的转向历史无法解码"
+
+#: openpilot/starpilot/flm/offroad_daemon.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Suggested adjustment is not confirmed"
+msgstr "建议的调整尚未确认"
+
+#: openpilot/starpilot/drive_state/evidence.py
+msgid "Switch the device Offroad before updating"
+msgstr "请先将设备切换到停车状态，再进行更新"
+
+#: openpilot/starpilot/system/starport/projection_onroad.py
+msgid "Tap the dot to set up touch"
+msgstr "点按圆点以设置触控"
+
+#: openpilot/starpilot/car/tesla/stock_events.py
+msgid "Tesla Cruise Disengaged"
+msgstr "Tesla 巡航已脱离"
+
+#: openpilot/starpilot/car/tesla/stock_events.py
+msgid "Tesla Cruise Engaged"
+msgstr "Tesla 巡航已启用"
+
+#: openpilot/starpilot/common/car_control_config.py
+#: openpilot/starpilot/ui/tesla_controls_feature.py
+msgid "Tesla screen / Three-finger tap"
+msgstr "Tesla 屏幕 / 三指点击"
+
+#: openpilot/starpilot/controllers/owner.py
+msgid "Test press detected"
+msgstr "检测到测试按键"
+
+#: openpilot/starpilot/soloist/credentials.py
+msgid "That doesn’t look like a Soloist API key. Copy the whole key from the Spotify dashboard and paste it again."
+msgstr "这看起来不像 Soloist API 密钥。请从 Spotify 控制台复制完整的密钥，然后重新粘贴。"
+
+#: openpilot/starpilot/audio/preview.py
+msgid "The comma could not play this alert. Try again."
+msgstr "comma 无法播放此警报，请重试。"
+
+#: openpilot/starpilot/navigation/owner.py
+#: openpilot/starpilot/navigation/route_engine.py
+msgid "The map service returned an incomplete route"
+msgstr "地图服务返回的路线不完整"
+
+#: openpilot/starpilot/models/manager.py
+msgid "The model catalog targets a different runtime"
+msgstr "模型目录适用于其他运行环境"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "The new Soloist build would not start; went back to the previous one."
+msgstr "新的 Soloist 版本无法启动，已恢复为上一个版本。"
+
+#: openpilot/starpilot/audio/preview.py
+msgid "The preview timed out. Try again."
+msgstr "试听超时，请重试。"
+
+#: openpilot/starpilot/navigation/owner.py
+#: openpilot/starpilot/navigation/route_engine.py
+msgid "The route contains invalid coordinates"
+msgstr "路线包含无效坐标"
+
+#: openpilot/starpilot/navigation/owner.py
+#: openpilot/starpilot/navigation/route_engine.py
+msgid "The route contains invalid distances"
+msgstr "路线包含无效距离"
+
+#: openpilot/starpilot/navigation/owner.py
+#: openpilot/starpilot/navigation/route_engine.py
+msgid "The route has too many instructions"
+msgstr "路线包含的指引过多"
+
+#: openpilot/starpilot/navigation/owner.py
+#: openpilot/starpilot/navigation/route_engine.py
+msgid "The route is empty"
+msgstr "路线为空"
+
+#: openpilot/starpilot/navigation/owner.py
+#: openpilot/starpilot/navigation/route_engine.py
+msgid "The route is too long"
+msgstr "路线过长"
+
+#: openpilot/starpilot/soloist/phone_audio.py
+msgid "The selected device does not offer Bluetooth music. Choose your phone."
+msgstr "所选设备不提供蓝牙音乐。请选择您的手机。"
+
+#: openpilot/starpilot/flm/offroad_partial.py
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "The selected segment has no closed full log"
+msgstr "所选片段没有已关闭的完整日志"
+
+#: openpilot/starpilot/soloist/package.py
+msgid "The soloist program expects a different Linux system"
+msgstr "soloist 程序需要不同的 Linux 系统"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "This Soloist build expired. Download the newest one from Spotify and upload it."
+msgstr "此 Soloist 版本已过期。请从 Spotify 下载最新版本并上传。"
+
+#: openpilot/starpilot/soloist/package.py
+msgid "This Soloist build needs glibc 2.{}; this comma has 2.{}"
+msgstr "此 Soloist 版本需要 glibc 2.{}，而此 comma 为 2.{}"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "This build is missing the Spotify audio component."
+msgstr "此版本缺少 Spotify 音频组件。"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "This build is missing the music audio component."
+msgstr "此版本缺少音乐音频组件。"
+
+#: openpilot/starpilot/models/manager.py
+msgid "This download job is no longer running"
+msgstr "此下载任务已不在运行"
+
+#: openpilot/starpilot/galaxy_bluetooth/bridge/proxy.py
+msgid "This feature requires local Wi-Fi."
+msgstr "此功能需要本地 Wi-Fi。"
+
+#: openpilot/starpilot/galaxy_bluetooth/bridge/proxy.py
+msgid "This feature requires local Wi-Fi. Connect your phone and comma to the same network."
+msgstr "此功能需要本地 Wi-Fi。请将手机和 comma 连接到同一网络。"
+
+#: openpilot/starpilot/models/manager.py
+msgid "This model has no eGPU variant for this software version yet"
+msgstr "此模型暂无适用于当前软件版本的 eGPU 变体"
+
+#: openpilot/starpilot/models/laboratory.py
+msgid "This model is not available for combining."
+msgstr "此模型不可用于组合。"
+
+#: openpilot/starpilot/models/manager.py
+msgid "This model is not available for this software version yet"
+msgstr "此模型暂不适用于当前软件版本"
+
+#: openpilot/starpilot/favorites/owner.py
+msgid "This saved control is not available in this build"
+msgstr "此版本中没有这个已保存的控制项"
+
+#: openpilot/starpilot/flm/segment_review.py
+#: openpilot/starpilot/galaxy/web/js/route-workspace.js
+msgid "This segment belongs to a different vehicle"
+msgstr "此片段属于另一辆车"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "This update host has no verified forward update for the installed branch"
+msgstr "此更新主机没有适用于已安装分支、经过验证的较新更新"
+
+#: openpilot/starpilot/flm/training_report.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Total retained blocks"
+msgstr "保留的数据块总数"
+
+#: openpilot/starpilot/system/starport/projection_onroad.py
+msgid "Touch is set up"
+msgstr "触控已设置"
+
+#: openpilot/starpilot/vehicle_selection.py
+msgid "Toyota Prius 2016-20 (TSS2 EPS retrofit)"
+msgstr "Toyota Prius 2016-20（TSS2 EPS 改装）"
+
+#: openpilot/starpilot/controllers/wheel_actions.py
+msgid "Traffic mode"
+msgstr "拥堵模式"
+
+#: openpilot/starpilot/galaxy_bluetooth/bootstrap.py
+msgid "Turn Bluetooth on in comma Settings to pair your phone"
+msgstr "请在 comma 设置中打开蓝牙以配对手机"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Turn Model Randomizer off before choosing a model"
+msgstr "请先关闭模型随机器，再选择模型"
+
+#: openpilot/starpilot/connect/provider.py
+#: openpilot/starpilot/galaxy/server.py
+msgid "Turn off the vehicle before changing cloud providers"
+msgstr "请先关闭车辆，再更改云服务提供方"
+
+#: openpilot/starpilot/replay/owner.py
+msgid "Turn off the vehicle before replaying a drive"
+msgstr "请先关闭点火开关，再回放行程"
+
+#: openpilot/starpilot/drive_state/evidence.py
+msgid "Turn off the vehicle ignition before acknowledging excessive actuation"
+msgstr "请先关闭点火开关，再确认过度作动"
+
+#: openpilot/starpilot/soloist/supervisor.py
+msgid "Turn on Bluetooth from the Bluetooth page to receive phone music."
+msgstr "请在蓝牙页面开启蓝牙以接收手机音乐。"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Turn the vehicle off before changing driving models"
+msgstr "请先关闭车辆，再更换驾驶模型"
+
+#: openpilot/starpilot/favorites/state.py
+#: openpilot/starpilot/ui/slc_resume_action.py
+msgid "Unavailable in this context"
+msgstr "当前情况下不可用"
+
+#: openpilot/starpilot/models/manager.py
+#: openpilot/starpilot/ui/runtime_app.py
+msgid "Unavailable: A model download is already running"
+msgstr "不可用：已有模型下载正在进行"
+
+#: openpilot/starpilot/models/manager.py
+#: openpilot/starpilot/ui/runtime_app.py
+msgid "Unavailable: Another model manager is downloading"
+msgstr "不可用：另一个模型管理器正在下载"
+
+#: openpilot/starpilot/models/manager.py
+#: openpilot/starpilot/ui/runtime_app.py
+msgid "Unavailable: Connect Chestnut or choose to download for later"
+msgstr "不可用：请连接 Chestnut，或选择先下载以备后用"
+
+#: openpilot/starpilot/models/manager.py
+#: openpilot/starpilot/ui/runtime_app.py
+msgid "Unavailable: Download and verify this model first"
+msgstr "不可用：请先下载并验证此模型"
+
+#: openpilot/starpilot/models/manager.py
+#: openpilot/starpilot/ui/runtime_app.py
+msgid "Unavailable: Model downloads require confirmed offroad status"
+msgstr "不可用：下载模型需要确认处于停车状态"
+
+#: openpilot/starpilot/models/manager.py
+#: openpilot/starpilot/ui/runtime_app.py
+msgid "Unavailable: Select another model before deleting this one"
+msgstr "不可用：请先选择其他模型，再删除此模型"
+
+#: openpilot/starpilot/models/manager.py
+#: openpilot/starpilot/ui/runtime_app.py
+msgid "Unavailable: Turn Model Randomizer off before choosing a model"
+msgstr "不可用：请先关闭模型随机器，再选择模型"
+
+#: openpilot/starpilot/models/manager.py
+#: openpilot/starpilot/ui/runtime_app.py
+msgid "Unavailable: Turn the vehicle off before changing driving models"
+msgstr "不可用：请先关闭车辆，再更换驾驶模型"
+
+#: openpilot/starpilot/models/manager.py
+#: openpilot/starpilot/ui/runtime_app.py
+msgid "Unavailable: Wait for the model download to finish before deletin"
+msgstr "不可用：请等待模型下载完成后再删除模型"
+
+#: openpilot/starpilot/models/manager.py
+#: openpilot/starpilot/ui/runtime_app.py
+msgid "Unavailable: Wait for the model download to finish before deleting a model"
+msgstr "不可用：请等待模型下载完成后再删除模型"
+
+#: openpilot/starpilot/models/manager.py
+#: openpilot/starpilot/ui/runtime_app.py
+msgid "Unavailable: Wait for the model download to finish before selecti"
+msgstr "不可用：请等待模型下载完成后再选择模型"
+
+#: openpilot/starpilot/models/manager.py
+#: openpilot/starpilot/ui/runtime_app.py
+msgid "Unavailable: Wait for the model download to finish before selecting a model"
+msgstr "不可用：请等待模型下载完成后再选择模型"
+
+#: openpilot/starpilot/soloist/preferences.py
+msgid "Unknown audio output"
+msgstr "未知的音频输出"
+
+#: openpilot/starpilot/connect/provider.py
+msgid "Unknown cloud provider"
+msgstr "未知的云服务提供方"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Unknown downloadable model"
+msgstr "未知的可下载模型"
+
+#: openpilot/starpilot/models/laboratory.py
+msgid "Unknown laboratory action"
+msgstr "未知的实验室操作"
+
+#: openpilot/starpilot/models/laboratory.py
+msgid "Unknown laboratory model"
+msgstr "未知的实验室模型"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Unknown model accelerator"
+msgstr "未知的模型加速器"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Unknown model action"
+msgstr "未知的模型操作"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Unknown model artifact variant"
+msgstr "未知的模型文件变体"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Unknown model download"
+msgstr "未知的模型下载"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Unknown model preference"
+msgstr "未知的模型偏好设置"
+
+#: openpilot/starpilot/soloist/preferences.py
+msgid "Unknown music source"
+msgstr "未知的音乐来源"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Unknown or duplicate model"
+msgstr "未知或重复的模型"
+
+#: openpilot/tools/arabesque_firefox/setup.py
+msgid "Unpacking Firefox..."
+msgstr "正在解压 Firefox…"
+
+#: openpilot/starpilot/flm/offroad_worker.py
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Unreadable automatic tuning history"
+msgstr "无法读取自动调校历史"
+

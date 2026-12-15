@@ -948,9 +948,15 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
         if not self.require_session():
           return
         from openpilot.common.params import Params
-        from openpilot.starpilot.galaxy.localization import language_snapshot
+        from openpilot.starpilot.galaxy.localization import compressed_catalog, language_snapshot
         previous = parse_qs(urlsplit(self.path).query).get('language', [''])[0]
-        self.json(200, language_snapshot(Params(), previous))
+        snapshot = language_snapshot(Params(), previous)
+        encodings = [entry.strip() for entry in self.headers.get('Accept-Encoding', '').lower().split(',')]
+        if snapshot.get('messages') and 'gzip' in encodings:
+          self.respond(200, compressed_catalog(snapshot['language']), asset_headers={'Content-Encoding': 'gzip', 'Vary': 'Accept-Encoding'},
+                       cache_control='no-store')
+        else:
+          self.json(200, snapshot)
       elif path == '/api/galaxy/device-name':
         if not self.require_session():
           return
