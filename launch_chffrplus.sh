@@ -182,6 +182,8 @@ function launch {
     # Opt-in Cloudflare Mesh node (scripts/cloudflare_mesh.sh register). Runs in
     # the background and never blocks startup.
     "$DIR/scripts/cloudflare_mesh.sh" boot || echo "Cloudflare Mesh start skipped."
+    # Opt-in Cloudflare Tunnel connector (scripts/cloudflared_tunnel.sh setup).
+    "$DIR/scripts/cloudflared_tunnel.sh" boot || echo "Cloudflare Tunnel start skipped."
   fi
 
   # write tmux scrollback to a file

@@ -50,11 +50,11 @@ try {
   for (const download of Object.values(APP_DOWNLOADS)) {
     assert.equal(links.filter(item => item.props.href === download.href).length, 1, 'Each store link appears exactly once')
   }
-  assert.match(text(host), /Set up remote access.*Get the app.*Cloudflare Mesh/s)
+  assert.match(text(host), /Set up remote access.*Get the app.*Cloudflare Mesh.*Cloudflare Tunnel/s)
   assert.doesNotMatch(text(host), /Local access/)
   const stepList = nodes.find(item => item.type === 'ol' && item.props.class === 'gx-steps')
-  assert.equal(stepList.children.filter(item => item.type === 'li' && item.props.class?.includes('gx-step')).length, 3)
-  assert.equal(nodes.filter(item => item.props.class === 'gx-step__head').length, 3)
+  assert.equal(stepList.children.filter(item => item.type === 'li' && item.props.class?.includes('gx-step')).length, 4)
+  assert.equal(nodes.filter(item => item.props.class === 'gx-step__head').length, 4)
   assert.match(text(host), /Galaxy Access & Connections/)
   assert.doesNotMatch(text(host), /MB today|Status:|offline app version/)
   assert.ok(tools.some(tool => tool.path === '/starport'), 'StarPort remains a standalone tool')
@@ -70,7 +70,7 @@ try {
   assert.deepEqual(visits, [
     '/networks', '/bluetooth', '/spotify', '/bluetooth/uniden', '/bluetooth/controllers', '/logs/help',
   ])
-  assert.deepEqual(requests.map(([path]) => path).sort(), ['./api/galaxy/cloudflare-mesh', './api/galaxy/qr.svg', './api/galaxy/status'],
+  assert.deepEqual(requests.map(([path]) => path).sort(), ['./api/galaxy/cloudflare-mesh', './api/galaxy/cloudflared', './api/galaxy/qr.svg', './api/galaxy/status'],
     'A browser reads the pairing status and QR code without polling Android internet-sharing status')
   assert.equal(vm.url, link, 'Remote link reaches the web installer')
   const steps = vm.$.subTree.children.find(child => child.props?.class === 'gx-steps')
