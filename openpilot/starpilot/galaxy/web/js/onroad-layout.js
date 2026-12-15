@@ -985,6 +985,17 @@ export const OnroadLayoutPage = {
       // Pointer capture retargets the subsequent click to the canvas.
       if (event.button === 0 && !event.target?.closest?.(".gx-layout__widget")) this.deselectWidget()
     },
+    // A second finger on the preview means a pinch, not a drag. It never starts a hold or drag of its
+    // own (capture phase, before the widget under it sees the event). A pending hold, or a touch drag
+    // that has not moved yet, is dropped so the touchmove guard lets go and the page can zoom; a drag
+    // that is already moving keeps going, since iPhone will not pinch in that touch sequence anyway.
+    previewSecondTouch(event) {
+      if (event.pointerType !== "touch" || event.isPrimary !== false) return
+      event.stopPropagation()
+      this.clearPendingTouch()
+      const drag = this.state.drag
+      if (drag?.touch && !drag.moved && !drag.fromTray) this.cancelDrag()
+    },
     openEditPanel() {
       if (this.state.selected == null) this.state.selected = this.activeWidgets?.[0]?.id || this.widgets?.[0]?.id || null
       this.state.inspectorPanel = "edit"

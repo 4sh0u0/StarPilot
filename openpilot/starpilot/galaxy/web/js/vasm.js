@@ -9,6 +9,12 @@ import { whiteBalancePref } from "./white-balance.js"
 import { GxNotice } from "./notice.js"
 import { BluetoothNotice, bluetoothConnection } from "./bluetooth-notice.js"
 import { FORMATS, annotationDraft, displaySide, sourcePoint } from "./vasm-geometry.js"
+import { DraftGesture } from "./page-zoom.js"
+
+// A pinch over the canvas zooms the page and leaves the regions as they were.
+const touchDraft = (vm) => vm._touchDraft ||= new DraftGesture(
+  () => ({ cameraLeft: vm.state.cameraLeft, cameraRight: vm.state.cameraRight, localNote: vm.state.localNote }),
+  (before) => { Object.assign(vm.state, before); vm._dragIndex = -1; vm._dragSide = null; vm.redraw?.() })
 
 export const VasmPage = {
   name: "VasmPage",
@@ -71,7 +77,7 @@ export const VasmPage = {
                                   this.state.width, this.state.height) : null
     },
     pointerDown(event) {
-      if (!this.canDraw || !this.state.activeSide) return
+      if (!this.canDraw || !this.state.activeSide || !touchDraft(this).down(event)) return
       const point = this.point(event)
       if (!point) return
       const side = this.state.activeSide
@@ -100,6 +106,7 @@ export const VasmPage = {
       this.redraw()
     },
     pointerUp(event) {
+      touchDraft(this).up(event)
       this._dragIndex = -1
       this._dragSide = null
       if (event.currentTarget.hasPointerCapture?.(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
