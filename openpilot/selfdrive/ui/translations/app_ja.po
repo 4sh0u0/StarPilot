@@ -41035,3 +41035,139 @@ msgstr "• 安全基準に適合していない可能性があります。"
 #: openpilot/starpilot/galaxy/web/js/offline-road-maps.js
 msgid "≈ {} tiles · {} to download · {} on the comma"
 msgstr "≈ {}タイル · ダウンロード {} · comma 内 {}"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Run a lightweight cloudflared connector so the hostnames you set up in Cloudflare reach this comma. No VPN interface or firewall changes."
+msgstr "軽量な cloudflared コネクタを実行し、Cloudflare で設定したホスト名からこの comma に接続できるようにします。VPN インターフェースやファイアウォールは変更しません。"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "In the Cloudflare dashboard, open Networking › Tunnels › Create a tunnel, choose Cloudflared, and copy the token or the whole install command."
+msgstr "Cloudflare ダッシュボードで Networking › Tunnels › Create a tunnel を開き、Cloudflared を選んで、トークンまたはインストールコマンド全体をコピーします。"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Then add public hostnames for this tunnel and protect them with Cloudflare Access, for example:"
+msgstr "次に、このトンネルに公開ホスト名を追加し、Cloudflare Access で保護します。例："
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "The first connection downloads cloudflared and can take a while. The token is only sent to this comma. Galaxy opened through the tunnel still asks for the Galaxy password."
+msgstr "初回の接続では cloudflared をダウンロードするため、少し時間がかかります。トークンはこの comma にのみ送信されます。トンネル経由で開いた Galaxy でも Galaxy のパスワードが必要です。"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Tunnel token"
+msgstr "トンネルトークン"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Tunnel protocol"
+msgstr "トンネルプロトコル"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Automatic (QUIC, falls back to HTTP/2)"
+msgstr "自動（QUIC、失敗時は HTTP/2）"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "HTTP/2 (TCP, best when cellular blocks QUIC)"
+msgstr "HTTP/2（TCP、モバイル回線で QUIC が使えない場合に最適）"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "QUIC only"
+msgstr "QUIC のみ"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Tunnel"
+msgstr "トンネル"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Protocol"
+msgstr "プロトコル"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Use HTTP/2 if the tunnel will not connect on cellular."
+msgstr "モバイル回線で接続できない場合は HTTP/2 を使ってください。"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Client"
+msgstr "クライアント"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Connector"
+msgstr "コネクタ"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Starts automatically when the comma boots."
+msgstr "comma の起動時に自動で開始します。"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Paused. The token is kept, so you can turn it back on without pasting it again."
+msgstr "一時停止中です。トークンは保持されるので、再度貼り付けずにオンに戻せます。"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Connected to Cloudflare"
+msgstr "Cloudflare に接続済み"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Waiting for Cloudflare"
+msgstr "Cloudflare を待機中"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Connect to your comma to set up Cloudflare Tunnel."
+msgstr "Cloudflare Tunnel を設定するには comma に接続してください。"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Checking Cloudflare Tunnel…"
+msgstr "Cloudflare Tunnel を確認中…"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Cloudflare Tunnel is not available in this build."
+msgstr "このビルドでは Cloudflare Tunnel を利用できません。"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "The last Cloudflare Tunnel task failed."
+msgstr "前回の Cloudflare Tunnel の処理が失敗しました。"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Last task output"
+msgstr "前回の処理の出力"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Switching protocol"
+msgstr "プロトコルを切り替え中"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Switching protocol…"
+msgstr "プロトコルを切り替え中…"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Stopping…"
+msgstr "停止中…"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Updating…"
+msgstr "更新中…"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Removing"
+msgstr "削除中"
+
+#: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
+msgid "Removing…"
+msgstr "削除中…"
+
+#: openpilot/starpilot/galaxy/cloudflared_tunnel.py
+msgid "Paste the tunnel token."
+msgstr "トンネルトークンを貼り付けてください。"
+
+#: openpilot/starpilot/galaxy/cloudflared_tunnel.py
+msgid "That does not look like a Cloudflare Tunnel token."
+msgstr "Cloudflare Tunnel のトークンではないようです。"
+
+#: openpilot/starpilot/galaxy/cloudflared_tunnel.py
+msgid "Choose auto, HTTP/2 or QUIC."
+msgstr "自動、HTTP/2、QUIC のいずれかを選んでください。"
+
+#: openpilot/starpilot/galaxy/cloudflared_tunnel.py
+msgid "Another Cloudflare Tunnel task is still running."
+msgstr "別の Cloudflare Tunnel の処理がまだ実行中です。"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Park before changing Cloudflare Tunnel."
+msgstr "Cloudflare Tunnel を変更する前に駐車してください。"

@@ -32074,6 +32074,222 @@
       "refs": [
         "openpilot/starpilot/ui/sounds_owner.py"
       ]
+    },
+    {
+      "source": "Run a lightweight cloudflared connector so the hostnames you set up in Cloudflare reach this comma. No VPN interface or firewall changes.",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "In the Cloudflare dashboard, open Networking › Tunnels › Create a tunnel, choose Cloudflared, and copy the token or the whole install command.",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Then add public hostnames for this tunnel and protect them with Cloudflare Access, for example:",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "The first connection downloads cloudflared and can take a while. The token is only sent to this comma. Galaxy opened through the tunnel still asks for the Galaxy password.",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Tunnel token",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Tunnel protocol",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Automatic (QUIC, falls back to HTTP/2)",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "HTTP/2 (TCP, best when cellular blocks QUIC)",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "QUIC only",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Tunnel",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Protocol",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Use HTTP/2 if the tunnel will not connect on cellular.",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Client",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Connector",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Starts automatically when the comma boots.",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Paused. The token is kept, so you can turn it back on without pasting it again.",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Connected to Cloudflare",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Waiting for Cloudflare",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Connect to your comma to set up Cloudflare Tunnel.",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Checking Cloudflare Tunnel…",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Cloudflare Tunnel is not available in this build.",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "The last Cloudflare Tunnel task failed.",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Last task output",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Switching protocol",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Switching protocol…",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Stopping",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Stopping…",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Updating",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Updating…",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Removing",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Removing…",
+      "refs": [
+        "openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js"
+      ]
+    },
+    {
+      "source": "Paste the tunnel token.",
+      "refs": [
+        "openpilot/starpilot/galaxy/cloudflared_tunnel.py"
+      ]
+    },
+    {
+      "source": "That does not look like a Cloudflare Tunnel token.",
+      "refs": [
+        "openpilot/starpilot/galaxy/cloudflared_tunnel.py"
+      ]
+    },
+    {
+      "source": "Choose auto, HTTP/2 or QUIC.",
+      "refs": [
+        "openpilot/starpilot/galaxy/cloudflared_tunnel.py"
+      ]
+    },
+    {
+      "source": "Another Cloudflare Tunnel task is still running.",
+      "refs": [
+        "openpilot/starpilot/galaxy/cloudflared_tunnel.py"
+      ]
+    },
+    {
+      "source": "Park before changing Cloudflare Tunnel.",
+      "refs": [
+        "openpilot/starpilot/galaxy/server.py"
+      ]
     }
   ]
 }
