@@ -203,15 +203,36 @@ class RemotePairing:
     return f"https://galaxy.firestar.link/{slug}"
 
   @staticmethod
-  def frpc_config(slug: str, remote_port: int, auth_port: int) -> str:
+  def frpc_config(slug: str, remote_port: int, auth_port: int, *, log_level: str = "info") -> str:
+    """frpc 0.67 config. Keepalive notes (checked against the v0.67.0 source):
+
+    - loginFailExit = false: retry the first login in-process (backoff up to 10 s) instead of exiting, so a
+      comma that boots offline keeps one process and one server registration.
+    - tcpMux stays on (the shared server uses it; a mismatch fails every login). With tcpMux, frp's
+      application heartbeat is off and a dead connection is found by yamux pings: interval + 10 s. 20 s
+      instead of the default 30 queues frpc's reconnect before the server releases the old session.
+      Shorter is not better: on a congested uplink a ping waits behind tunnel data and a false timeout
+      drops every open stream.
+    - No clientID: in 0.67 it does not take over a stale registration; a second login is refused as
+      "already online" and frpc only sees EOF.
+    - log.to = console without colour: the supervisor caps and redacts it (frp's own file log rotates only
+      at midnight, by day, never by size).
+    """
     if not SLUG.fullmatch(slug):
       raise ValueError("Invalid Galaxy slug")
+    if log_level not in ("info", "debug", "trace"):
+      raise ValueError("Invalid frpc log level")
     return f'''serverAddr = "galaxy.firestar.link"
 serverPort = 7000
+loginFailExit = false
+log.to = "console"
+log.level = "{log_level}"
+log.disablePrintColor = true
 
 [transport]
 tls.enable = true
 poolCount = 2
+tcpMuxKeepaliveInterval = 20
 
 [[proxies]]
 name = "{slug}_galaxy"
@@ -242,8 +263,9 @@ class _GatewayAuthServer(ThreadingHTTPServer):
   daemon_threads = True
   block_on_close = False
 
-  def __init__(self, *args, **kwargs):
+  def __init__(self, *args, on_busy: Callable[[], None] | None = None, **kwargs):
     self.slots = threading.BoundedSemaphore(8)
+    self.on_busy = on_busy
     super().__init__(*args, **kwargs)
 
   def get_request(self):
@@ -254,6 +276,11 @@ class _GatewayAuthServer(ThreadingHTTPServer):
   def process_request(self, request, client_address):
     if not self.slots.acquire(blocking=False):
       self.shutdown_request(request)
+      if self.on_busy is not None:
+        try:
+          self.on_busy()
+        except Exception:
+          pass
       return
     try:
       super().process_request(request, client_address)
@@ -268,7 +295,8 @@ class _GatewayAuthServer(ThreadingHTTPServer):
       self.slots.release()
 
 
-def make_gateway_auth_server(pairing: RemotePairing, dongle_id: str | Callable[[], str], *, port: int = 8083):
+def make_gateway_auth_server(pairing: RemotePairing, dongle_id: str | Callable[[], str], *, port: int = 8083,
+                             on_busy: Callable[[], None] | None = None):
   """Original Galaxy gateway's two loopback auth endpoints, without local web authority."""
   class Handler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):  # noqa: A002 - Match BaseHTTPRequestHandler.
@@ -307,4 +335,4 @@ def make_gateway_auth_server(pairing: RemotePairing, dongle_id: str | Callable[[
       self.end_headers()
       self.wfile.write(data)
 
-  return _GatewayAuthServer(('127.0.0.1', port), Handler)
+  return _GatewayAuthServer(('127.0.0.1', port), Handler, on_busy=on_busy)
