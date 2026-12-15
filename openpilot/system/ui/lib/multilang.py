@@ -186,6 +186,8 @@ class Multilang:
     self._plurals: dict[str, list[str]] = {}
     self._plural_selector = PLURAL_SELECTORS.get('en', lambda n: 0)
     self._display_templates = {}
+    self._display_cache_owner: dict[str, str] | None = None
+    self._display_cache: dict[str, str] = {}
     self._load_languages()
 
   @property
@@ -227,7 +229,16 @@ class Multilang:
     return DisplayText(self._translations[text]) if self._translations.get(text) else text
 
   def tr_display(self, text: str) -> str:
-    return translate_display(text, self._translations, self._display_templates)
+    if isinstance(text, DisplayText):
+      return text
+    # Labels redraw every frame: keep each result for the loaded catalog.
+    if self._display_cache_owner is not self._translations:
+      self._display_cache_owner, self._display_cache = self._translations, {}
+    if (shown := self._display_cache.get(text)) is None:
+      if len(self._display_cache) >= 4096:
+        self._display_cache.clear()
+      shown = self._display_cache[text] = translate_display(text, self._translations, self._display_templates)
+    return shown
 
   def trn(self, singular: str, plural: str, n: int) -> str:
     if singular in self._plurals:

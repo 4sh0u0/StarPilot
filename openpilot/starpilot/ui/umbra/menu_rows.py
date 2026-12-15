@@ -7,13 +7,23 @@ from openpilot.system.ui.widgets.scroller import NavScroller, Scroller
 from openpilot.system.ui.widgets.nav_widget import NavWidget
 from openpilot.system.ui.lib.text_measure import measure_text_cached
 from openpilot.system.ui.lib.application import gui_app, FontWeight
+from openpilot.system.ui.lib.display_translation import DisplayText
+from openpilot.system.ui.lib.multilang import tr_display
 
 from openpilot.system.ui.widgets import Widget
 from .menu_theme import card, page_lines, SURFACE as BASE,LOW as HEADER,MUTED as SECONDARY,ICON_PURPLE,PRIMARY,PRESSED,SECONDARY as ACCENT,INK
 DISABLED=SECONDARY
 
-@lru_cache(1024)
+def shown(text):
+  """Umbra draws with raylib directly: localize a whole string before it is shortened, wrapped or measured.
+  A DisplayText (already translated, or a literal such as an SSID) is drawn as it is."""
+  return tr_display(text) if isinstance(text,str) else str(text)
+
 def lines(text,size,bold,width):
+  return _wrap(shown(text),size,bold,width)
+
+@lru_cache(1024)
+def _wrap(text,size,bold,width):
   font=gui_app.font(FontWeight.BOLD if bold else FontWeight.MEDIUM)
   result=[]
   for paragraph in str(text).splitlines():
@@ -32,7 +42,7 @@ def lines(text,size,bold,width):
           line+=char
       else:line=(line+' '+word).strip()
     result.append(line)
-  return tuple(result)
+  return tuple(DisplayText(line) for line in result)
 
 def row(item):
   if getattr(item,'trial_row',False) or not isinstance(item,BigButton):return
@@ -106,7 +116,7 @@ def style(scroller):
           x=left+16+index*256
           from .menu_icons import draw_label
           draw_label(title,x,top+7,21,ICON_PURPLE)
-          rl.draw_text_ex(gui_app.font(FontWeight.BOLD),title.capitalize(),rl.Vector2(x+29,top+7),21,0,SECONDARY)
+          rl.draw_text_ex(gui_app.font(FontWeight.BOLD),shown(title.capitalize()),rl.Vector2(x+29,top+7),21,0,SECONDARY)
           for j,part in enumerate(parts):
             rl.draw_text_ex(gui_app.font(FontWeight.MEDIUM),part,rl.Vector2(x,top+34+j*26),22,0,rl.WHITE)
       item.set_rect(rl.Rectangle(0,0,516,80))
@@ -306,7 +316,7 @@ class ModelPair(Widget):
         card(rect,secondary=i==0,pressed=b.is_pressed)
         from .menu_icons import draw_label
         draw_label(labels[i],x+14,y+10,23,ICON_PURPLE)
-        rl.draw_text_ex(gui_app.font(FontWeight.MEDIUM),labels[i],rl.Vector2(x+46,y+11),21,0,ICON_PURPLE)
+        rl.draw_text_ex(gui_app.font(FontWeight.MEDIUM),shown(labels[i]),rl.Vector2(x+46,y+11),21,0,ICON_PURPLE)
         for j,s in enumerate(self.names[i]):
           rl.draw_text_ex(gui_app.font(FontWeight.BOLD),s,rl.Vector2(x+15,y+44+32*j),26,0,rl.WHITE if b.enabled else DISABLED)
       button._render=paint

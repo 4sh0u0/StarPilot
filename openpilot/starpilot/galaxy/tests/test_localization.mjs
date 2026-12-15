@@ -71,6 +71,29 @@ assert.equal(hiddenText.nodeValue,"Save","GalaxySelect must retain canonical hid
 assert.equal(translateText('Reset Language to default', {Language:'Sprache','Reset {label} to default':'{label} zurücksetzen'}),'Sprache zurücksetzen')
 
 {
+  // Same rules as display_translation.py: case variants, composed descriptions, and short templates kept off prose.
+  const cased = { "Aggressive personality": "Agresivo", galaxy: "galaxy" }
+  assert.equal(translateText("Aggressive Personality", cased), "Agresivo")
+  assert.equal(translateText("Galaxy", cased), "Galaxy", "a name kept as written is not re-cased")
+  const described = { "Pauses steering below this speed.": "Pausa la dirección.", "Zero disables it.": "Cero lo desactiva.",
+    "Changes apply on the next drive.": "Se aplica en el próximo trayecto.",
+    "Pauses steering below this speed. Zero disables it.": "Pausa la dirección por debajo; cero la desactiva." }
+  assert.equal(translateText("Pauses steering below this speed. Zero disables it. Changes apply on the next drive.", described),
+    "Pausa la dirección por debajo; cero la desactiva. Se aplica en el próximo trayecto.")
+  assert.equal(translateText("Pauses steering below this speed. Unknown sentence.", described), "Pauses steering below this speed. Unknown sentence.")
+  const chinese = { "Zero disables it.": "设为零即可关闭。", "Changes apply on the next drive.": "下次行程生效。" }
+  assert.equal(translateText("Zero disables it. Changes apply on the next drive.", chinese), "设为零即可关闭。下次行程生效。")
+  const short = { "{} to {} {}": "{} 至 {} {}", "{} to {}": "{} 至 {}", "Step: {}": "步长：{}", "{} minute{}": "{} min{}",
+    "Requests {} {} this speed {}.": "请求 {}：车速{}此速度且{}。" }
+  assert.equal(translateText("-20 to 20 ft", short), "-20 至 20 ft")
+  assert.equal(translateText("1 to 10", short), "1 至 10")
+  assert.equal(translateText("Step: 0.5", short), "步长：0.5")
+  assert.equal(translateText("5 minutes", short), "5 mins")
+  for (const prose of ["Turn left to 3rd street", "Speed 0 to 10", "Turns off the screen after this many minutes without a touch.",
+    "Requests End. Next {} {} this speed now."]) assert.equal(translateText(prose, short), prose)
+}
+
+{
   // Poll the language once a minute after a confirmed load; retry quickly only while it cannot be read.
   const delays = [], pending = [], listeners = {}
   const realSetTimeout = globalThis.setTimeout, realClearTimeout = globalThis.clearTimeout

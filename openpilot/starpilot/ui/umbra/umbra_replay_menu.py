@@ -7,13 +7,14 @@ from openpilot.system.ui.widgets import Widget
 from openpilot.system.ui.lib.application import gui_app,FontWeight
 from openpilot.system.ui.lib.text_measure import measure_text_cached
 from .menu_theme import rl,card,LOW,SURFACE,MUTED,INK,SECONDARY,ICON_PURPLE
-from .menu_rows import lines
+from .menu_rows import lines,shown
 
 def text(s,x,y,size,ink,bold=False):
-  rl.draw_text_ex(gui_app.font(FontWeight.BOLD if bold else FontWeight.MEDIUM),s,rl.Vector2(round(x),round(y)),size,0,ink)
+  rl.draw_text_ex(gui_app.font(FontWeight.BOLD if bold else FontWeight.MEDIUM),shown(s),rl.Vector2(round(x),round(y)),size,0,ink)
 
 @lru_cache(512)
 def fit(s,size,width,bold=False):
+  s=shown(s)
   font=gui_app.font(FontWeight.BOLD if bold else FontWeight.MEDIUM)
   if measure_text_cached(font,s,size,0).x<=width:return s
   for i in range(len(s)-1,-1,-1):
@@ -92,6 +93,7 @@ def route_list(self,rect):
   text('Recorded routes',x+13,y+10,27,INK,True)
   if self.controller.routes:
     sub=f'{len(self.controller.routes)} · Newest first'
+    sub=shown(sub)
     width=measure_text_cached(gui_app.font(FontWeight.MEDIUM),sub,18,0).x
     text(sub,x+522-width,y+17,18,MUTED)
   self.cards.render(rl.Rectangle(x,y+48,536,184))

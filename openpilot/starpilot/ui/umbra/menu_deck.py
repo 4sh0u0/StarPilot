@@ -9,9 +9,10 @@ from openpilot.system.ui.lib.text_measure import measure_text_cached
 from openpilot.selfdrive.ui.mici.widgets.info import InfoLayoutMici
 from openpilot.selfdrive.ui.mici.widgets.button import BigButton
 from .menu_theme import page_lines, INK,MUTED,ICON_PURPLE,PRIMARY,SECONDARY,card
-from .menu_rows import lines
+from .menu_rows import lines,shown
 
 def label(text,size,bold,cx,y,ink):
+  text=shown(text)
   font=gui_app.font(FontWeight.BOLD if bold else FontWeight.MEDIUM)
   w=measure_text_cached(font,text,size,0).x
   rl.draw_text_ex(font,text,rl.Vector2(round(cx-w/2),round(y)),size,0,ink)
