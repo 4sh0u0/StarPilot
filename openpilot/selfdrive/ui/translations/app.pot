@@ -23681,6 +23681,7 @@ msgstr ""
 
 #: openpilot/starpilot/ui/translation_strings.py
 msgid "Age"
+msgstr ""
 
 #: openpilot/starpilot/galaxy/web/js/cloudflared-tunnel.js
 msgid "Run a lightweight cloudflared connector so the hostnames you set up in Cloudflare reach this comma. No VPN interface or firewall changes."
@@ -23824,5 +23825,4 @@ msgstr ""
 
 #: openpilot/starpilot/galaxy/server.py
 msgid "Park before changing Cloudflare Tunnel."
-
 msgstr ""
