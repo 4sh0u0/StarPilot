@@ -274,7 +274,8 @@ int main() {
   }
   for (uint32_t word = 0U; word <= 65535U; word++) {
     assert(mazda_aol_param(static_cast<uint16_t>(word)) == (word == 0U));
-    const bool preap_expected = (word == 0U) || (word == 1U) || (word == 2U) || (word == 3U) || (word == 6U) || (word == 7U);
+    const bool preap_expected = (word == 0U) || (word == 1U) || (word == 2U) || (word == 3U) || (word == 6U) || (word == 7U) ||
+                                 (word == 8U) || (word == 10U) || (word == 14U) || (word == 18U) || (word == 19U);
     assert(tesla_preap_aol_param(static_cast<uint16_t>(word)) == preap_expected);
     auto preap = status();
     preap.safety_mode = 39U;
@@ -379,7 +380,7 @@ int main() {
     assert(aol_capable(legacy, HYUNDAI_LEGACY_AOL_PROFILE.mode, VEHICLE_REGISTRY) ==
            (word == 0xE902U || word == 0xE903U || word == 0xE912U || word == 0xE913U ||
             (scc_expected && ((word & 8U) == 0U))));
-    bool long_expected = false;
+    bool long_expected = word == 0x840CU || word == 0x840EU || word == 0x8C0CU || word == 0x8C0EU;
     for (const uint16_t gas : {0U, 1U, 2U}) {
       for (const uint16_t limits : {0U, 64U}) {
         for (const uint16_t lda : {0U, 2048U}) {
@@ -561,7 +562,7 @@ int main() {
   constexpr uint16_t sportage_long_words[] = {0x0804U, 0x0806U, 0x080CU, 0x080EU, 0x0814U, 0x0816U,
                                               0x0894U, 0x0896U, 0x0824U, 0x0826U, 0x082CU, 0x082EU};
   for (uint32_t word = 0U; word <= 0xFFFFU; ++word) {
-    bool expected = word == 0x1C0CU || word == 0x0C0CU || word == 0x0C0EU || word == 0x0C2CU || word == 0x0C2EU || word == 0x28B4U || word == 0x28B6U || word == 0x080DU || word == 0x2815U || word == 0x2895U || word == 0x0815U || word == 0x0895U || word == 0x1895U || word == 0x8815U || word == 0x8895U || word == 0x5491U || word == 0x5C91U || word == 0x5C95U || word == 0x5495U;
+    bool expected = word == 0x182EU || word == 0x1C0CU || word == 0x0C0CU || word == 0x0C0EU || word == 0x0C2CU || word == 0x0C2EU || word == 0x28B4U || word == 0x28B6U || word == 0x080DU || word == 0x2815U || word == 0x2895U || word == 0x0815U || word == 0x0895U || word == 0x1895U || word == 0x8815U || word == 0x8895U || word == 0x5491U || word == 0x5C91U || word == 0x5C95U || word == 0x5495U;
     expected = expected || word == 0xD491U || word == 0xD495U || word == 0xDC91U || word == 0xDC95U;
     for (uint16_t stock_word : stock_canfd_words) {
       expected = expected || word == stock_word;

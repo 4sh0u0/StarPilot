@@ -74,7 +74,7 @@ class AuthRuntimeTest(unittest.TestCase):
       # A tunnel with httpHostHeader set moves the public host to X-Forwarded-Host.
       moved = {'Host': 'localhost:8085', 'X-Forwarded-Host': 'starpilot.example.com', 'Cookie': cookie}
       self.assertEqual(self.request('/api/system/monitor', headers=moved, local=True)[0], 200)
-      # A route still pointed at the main port is recognised by Cloudflare's client header on loopback.
+      # A route still pointed at the main port is recognized by Cloudflare's client header on loopback.
       self.server = local_server
       forwarded = {'Host': 'starpilot.example.com', 'Cf-Connecting-Ip': '203.0.113.8'}
       self.assertEqual(self.request('/api/system/monitor', headers=forwarded, local=True)[0], 401)

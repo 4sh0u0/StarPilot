@@ -29,6 +29,7 @@ from openpilot.starpilot.galaxy import managed
 from openpilot.starpilot.galaxy.access import GalaxyAccessOwner
 from openpilot.starpilot.galaxy.server import make_server
 from openpilot.starpilot.galaxy.server import make_remote_server
+from openpilot.starpilot.galaxy.server import make_tunnel_server
 from openpilot.starpilot.galaxy.remote import RemotePairing, make_gateway_auth_server
 
 root = Path(sys.argv[1])
@@ -69,8 +70,10 @@ def remote_factory(local):
   (root / 'remote-port.tmp').replace(root / 'remote-port')
   return remote
 managed.make_remote_server = remote_factory
+# The cloudflared listener's fixed port would collide between concurrent children.
+managed.make_tunnel_server = lambda local: make_tunnel_server(local, port=0)
 managed.default_remote_pairing = lambda: pairing
-managed.make_gateway_auth_server = lambda pairing, dongle_id: make_gateway_auth_server(pairing, dongle_id, port=0)
+managed.make_gateway_auth_server = lambda pairing, dongle_id, **kwargs: make_gateway_auth_server(pairing, dongle_id, port=0, **kwargs)
 managed.main()
 '''
 
@@ -106,7 +109,7 @@ class ManagedGalaxyTest(unittest.TestCase):
       os.environ.pop('STARPILOT_GALAXY_DEV', None)
       os.environ.pop('STARPILOT_GALAXY_DISABLE', None)
       with mock.patch.object(managed, 'serve_managed'), mock.patch.object(managed, 'make_remote_server'), \
-           mock.patch.object(managed, 'make_gateway_auth_server'):
+           mock.patch.object(managed, 'make_tunnel_server'), mock.patch.object(managed, 'make_gateway_auth_server'):
         managed.main()
       make.assert_called_once_with(port=8082, host='0.0.0.0')
       make.reset_mock()

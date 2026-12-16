@@ -131,6 +131,69 @@ class TestHyundaiClassicLongAol(ClassicLongAolFixture):
     self.assertEqual(self.request(3), 0)
 
 
+class TestHyundaiRefreshLongAol(ClassicLongAolFixture):
+  # Elantra 2024 refresh Alpha Long AOL words. The hybrid words keep the 0x800E physical
+  # MAIN tracking under AOL; the ICE words keep the untracked classic long gesture.
+  HYBRID_WORDS = (0x840E, 0x8C0E)
+  ICE_WORDS = (0x840C, 0x8C0C)
+
+  def gesture(self, word, button=0, main=False):
+    self.feed(word, button=button, main=main)
+    self.feed(word)
+
+  def assert_axes(self, engaged, mask, msg):
+    self.assertEqual(self.safety.get_controls_allowed(), engaged, msg)
+    self.assertEqual(self.safety.safety_tx_hook(self.packer.make_can_msg_safety('SCC12', 0, {'aReqRaw': .1, 'aReqValue': .1})), engaged, msg)
+    self.assertEqual(self.request(3), mask, msg)
+
+  def test_hybrid_refresh_words_track_physical_main(self):
+    live = not self.release
+    for word in self.HYBRID_WORDS:
+      with self.subTest(word=hex(word)):
+        self.reset(word)
+        for _ in range(6):
+          self.feed(word)
+        self.assert_axes(False, 0, 'Idle sources grant nothing')
+        self.gesture(word, button=2)
+        self.assert_axes(False, 0, 'SET before a tracked MAIN-on edge cannot engage')
+        self.gesture(word, main=True)
+        self.assert_axes(False, 0, 'MAIN alone grants no longitudinal while both axes are still requested')
+        self.gesture(word, button=2)
+        self.assertEqual(self.safety.safety_config_valid(), live)
+        self.assert_axes(live, 3 if live else 0, 'SET after a tracked MAIN-on edge engages DEBUG Alpha Long')
+        self.feed(word, main=True)
+        self.assert_axes(False, 1 if live else 0, 'A second MAIN press withdraws longitudinal immediately')
+        self.feed(word)
+        self.gesture(word, button=2)
+        self.assert_axes(False, 1 if live else 0, 'Tracked MAIN off blocks SET re-engagement')
+        self.gesture(word, main=True)
+        self.gesture(word, button=1)
+        self.assert_axes(live, 3 if live else 0, 'A fresh MAIN-on edge rearms RES')
+
+  def test_ice_refresh_words_do_not_track_main(self):
+    live = not self.release
+    for word in self.ICE_WORDS:
+      with self.subTest(word=hex(word)):
+        self.reset(word)
+        for _ in range(6):
+          self.feed(word)
+        self.assert_axes(False, 0, 'Idle sources grant nothing')
+        self.gesture(word, button=2)
+        self.assert_axes(live, 3 if live else 0, 'ICE refresh words engage on SET without a MAIN edge')
+
+  def test_hybrid_refresh_words_require_aol_experience(self):
+    for word in self.HYBRID_WORDS:
+      for experience in (0, 1, 33):
+        with self.subTest(word=hex(word), experience=experience):
+          self.reset(word, experience=experience)
+          for _ in range(6):
+            self.feed(word)
+          self.gesture(word, main=True)
+          self.gesture(word, button=2)
+          self.assertFalse(self.safety.safety_config_valid())
+          self.assert_axes(False, 0, 'Marked refresh words have no admission outside AOL')
+
+
 class TestHyundaiLegacyLongAol(ClassicLongAolFixture):
   def test_legacy_lda_bit_selects_real_physical_source_without_longitudinal_grant(self):
     for word in (0xE902, 0xE903, 0xE912, 0xE913):

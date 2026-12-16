@@ -429,7 +429,9 @@ class CarInterface(CarInterfaceBase):
       ret.pcmCruise = True
       ret.stopAccel = -0.85
       from opendbc.car.hyundai.blended_longitudinal import mixed_startup_qualified
-      ret.alphaLongitudinalAvailable = mixed_startup_qualified(ret, is_release=is_release)
+      hdai_fca = ret.flags & HyundaiFlags.USE_FCA and not ret.flags & HyundaiFlags.CANFD_LKA_STEER_MSG
+      radar_fca = all(fingerprint[0].get(address) == 8 for address in (0x38D, 0x420, 0x421)) and fingerprint[2].get(0x340) == 8
+      ret.alphaLongitudinalAvailable = mixed_startup_qualified(ret, is_release=is_release) and (not hdai_fca or radar_fca)
 
     if candidate == CAR.KIA_OPTIMA_G4_FL:
       ret.steerActuatorDelay = 0.2
@@ -524,6 +526,8 @@ class CarInterface(CarInterfaceBase):
       if self.CS.stock_lfa_status is not None:
         self.CS.stock_lfa_status.update(can_packets)
         self.CS.stock_cluster_status.update(can_packets)
+    if self.CP.carFingerprint == CAR.HYUNDAI_ELANTRA_HEV_2024:
+      self.CS.update_refresh_dashboard_limit(can_packets)
     ret = super().update(can_packets)
     self.CS.finalize_blended_cancel(ret)
     return ret

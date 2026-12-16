@@ -95,8 +95,12 @@ def network_snapshot() -> tuple[str, str | None, float]:
     status = read_status()
   except Exception:
     status = {}
-  link = status.get('link') if type(status.get('link')) is str else ''
-  changed = status.get('changedAt') if type(status.get('changedAt')) in (int, float) else 0.0
+  link = status.get('link')
+  if not isinstance(link, str):
+    link = ''
+  changed = status.get('changedAt')
+  if isinstance(changed, bool) or not isinstance(changed, (int, float)):
+    changed = 0.0
   return link, route_source(), float(changed)
 
 

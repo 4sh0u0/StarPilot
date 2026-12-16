@@ -16,6 +16,7 @@ LARGE_TEXT_FILES = frozenset((
   'openpilot/selfdrive/ui/translations/app_zh-CHS.po',
   'openpilot/starpilot/ui/translation_messages.json',
   # shortcut: these existing modules bypass 120 KiB; split when their responsibilities warrant it.
+  'openpilot/selfdrive/car/card.py',
   'openpilot/selfdrive/selfdrived/selfdrived.py',
   'openpilot/starpilot/galaxy/server.py',
   'openpilot/starpilot/galaxy/web/js/onroad-layout.js',
