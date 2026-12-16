@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from opendbc.car import Bus, gen_empty_fingerprint, structs
 from opendbc.car.hyundai.blended_disable_ecu import confirm_disable_ecu
-from opendbc.car.hyundai.blended_longitudinal import BlendedLongitudinalOwner, BlendedLongitudinalController, candidate_from_stock
+from opendbc.car.hyundai.blended_longitudinal import BlendedLongitudinalOwner, BlendedLongitudinalController, candidate_from_stock, mixed_startup_qualified
 from opendbc.car.hyundai.hyundaican import hyundai_checksum
 from opendbc.car.hyundai.hyundaicanfd import CanBus
 from opendbc.car.hyundai.interface import CarInterface
@@ -147,13 +147,52 @@ class TestBlendedSender(unittest.TestCase):
           expected_fca = observation_bus in (int(hdaii), 2)
           self.assertEqual(bool(stock.flags & HyundaiFlags.USE_FCA), expected_fca)
           self.assertEqual(stock.deprecated.enableBsm, observation_bus == int(hdaii))
-          candidate = candidate_from_stock(stock, alpha_requested=True, native_qualified=True)
-          if not hdaii and expected_fca:
+          # HDA I FCA is no longer refused by alpha eligibility; get_params withholds alpha
+          # availability until the complete radar FCA layout is observed, which FCA metadata alone is not.
+          hdai_fca = not hdaii and expected_fca
+          self.assertTrue(mixed_startup_qualified(stock))
+          self.assertEqual(stock.alphaLongitudinalAvailable, not hdai_fca)
+          candidate = candidate_from_stock(stock, alpha_requested=True,
+                                           native_qualified=stock.alphaLongitudinalAvailable and mixed_startup_qualified(stock))
+          if hdai_fca:
             self.assertIsNone(candidate)
+            self.assertIsNone(CarInterface.startup_owner(stock, (list, lambda frames: None), requested=True))
           else:
             self.assertIsNotNone(candidate)
             self.assertEqual(bool(candidate.flags & HyundaiFlags.USE_FCA), expected_fca)
             self.assertEqual(candidate.deprecated.enableBsm, stock.deprecated.enableBsm)
+
+  def test_hdai_fca_admission_requires_complete_radar_fca_layout(self):
+    # Radar FCA/SCC on bus 0 and camera LKAS on bus 2. 0x38D on bus 0 or bus 2 selects USE_FCA, but only the
+    # complete 8-byte radar layout admits alpha long: an element that is absent (None), on a wrong bus or of
+    # another length withholds admission. 0x38D only moves to bus 2, since elsewhere it drops USE_FCA itself.
+    layout = ((0, 0x38D), (0, 0x420), (0, 0x421), (2, 0x340))
+    variants: list[tuple | None] = [None, (layout[0], 2, 8)]
+    variants += [(element, bus, 8) for element in layout[1:] for bus in (None, 0, 1, 2) if bus != element[0]]
+    variants += [(element, element[0], 16) for element in layout]
+    for variant in variants:
+      with self.subTest(variant=variant):
+        fingerprint = gen_empty_fingerprint()
+        fingerprint[0][0x58B] = 8
+        for element in layout:
+          bus, length = (variant[1], variant[2]) if variant is not None and element == variant[0] else (element[0], 8)
+          if bus is not None:
+            fingerprint[bus][element[1]] = length
+        stock = CarInterface.get_params(CAR.HYUNDAI_PALISADE_2023, fingerprint, [], False, False, False)
+        self.assertTrue(stock.flags & HyundaiFlags.USE_FCA)
+        self.assertFalse(stock.flags & HyundaiFlags.CANFD_LKA_STEER_MSG)
+        self.assertTrue(stock.deprecated.enableBsm)
+        self.assertTrue(mixed_startup_qualified(stock))
+        self.assertEqual(stock.alphaLongitudinalAvailable, variant is None)
+        startup = CarInterface.startup_owner(stock, (list, lambda frames: None), requested=True)
+        if variant is not None:
+          self.assertIsNone(startup)
+        else:
+          candidate = startup.owner.cp
+          self.assertTrue(candidate.openpilotLongitudinalControl)
+          self.assertEqual(candidate.safetyConfigs[0].safetyParam, 0x2004)
+          self.assertTrue(candidate.flags & HyundaiFlags.USE_FCA)
+          self.assertTrue(candidate.deprecated.enableBsm)
 
   def test_mixed_standstill_metadata_retains_original_bus_zero(self):
     for hdaii in (False, True):
