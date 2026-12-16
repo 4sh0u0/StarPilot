@@ -14,6 +14,8 @@ import threading
 import time
 from typing import Protocol, cast
 
+from openpilot.starpilot.galaxy import tesla_vehicle_text
+from openpilot.starpilot.galaxy.tesla_controls import GalaxyTeslaControls
 from openpilot.starpilot.ui.feature_settings_owner import FeatureSettingsOwner, AGGRESSIVE_COOLING_KEY
 from openpilot.starpilot.galaxy.setting_descriptions import description
 from openpilot.starpilot.galaxy.settings_mode import read_mode, save_mode
@@ -45,7 +47,7 @@ from openpilot.starpilot.ui.sentry_owner import RESET as SENTRY_RESET, SentryOwn
 from openpilot.starpilot.ui.vasm_owner import ANNOTATION as VASM_ANNOTATION, RESET as VASM_RESET, VASMOwner, validated_annotation
 
 
-PAGES = frozenset(("hub", "developer", "localization", "starport_options", "vehicle",
+PAGES = frozenset(("hub", "developer", "localization", "starport_options", "vehicle", "vehicle/pedal", "vehicle/radar",
                    "slc", "lane", "lane_change", "profiles", "profiles/developer", "personalities",
                    "traffic", "aggressive", "standard", "relaxed",
                    "curve", "torque", "torque/developer", "tuning", "torque/bluepilot", "aol", "wheel", "appearance", "display",
@@ -504,10 +506,8 @@ def _alpha_long_rows(page: str, cp, source: tuple[FeatureRow, ...], *, slc_avail
 def _projection(row: FeatureRow, default_level: SettingLevel = SettingLevel.SIMPLE) -> dict:
   # This read-only row has no setting key. Give the cable shortcut a stable target without making the row editable.
   anchor = row.key
-  if row.status and row.links:
-    from openpilot.starpilot.ui.tesla_set_speed_feature import CABLE_LINKS
-    if row.links == CABLE_LINKS:
-      anchor = "tesla-cable-status"
+  if row.status and row.label == "Tesla CAN add-on cable":
+    anchor = "tesla-cable-status"
   return {"id": anchor, "level": row.level if row.level is not None else default_level, "label": row.label,
           "value": row.value, "choices": list(row.choices), "step": row.step,
           "minimum": row.minimum, "maximum": row.maximum, "unit": row.unit,
@@ -607,7 +607,7 @@ def _question(row: FeatureRow, request: FeatureSettingsRequest) -> str:
   if key.startswith("lane_change:"):
     return lane_change_question(request)
   if key in VEHICLE_BOOL_KEYS:
-    return vehicle_question(request)
+    return tesla_vehicle_text.question(request) or vehicle_question(request)
   if key == "ToyotaAutoHold":
     return f"Set automatic brake hold to {request.value}? The next startup configures the required brake-hold safety permissions."
   value = f"{request.value} {row.unit}".rstrip()
@@ -671,7 +671,7 @@ class SettingsGateway:
         return False
       fresh = self.context.sample() if live else ctx
       return fresh.cp_raw == ctx.cp_raw and _qualified(fresh, group, params=self.params)
-    return FeatureSettingsOwner(self.params, authorized,
+    owner = FeatureSettingsOwner(self.params, authorized,
                                 learning_messages=lambda: self.context._messages() if isinstance(self.context, LiveContextSource) else None,
                                 vehicle_fingerprint=lambda: getattr(current().cp, "carFingerprint", None),
                                 vehicle_params=lambda: current().cp,
@@ -680,6 +680,9 @@ class SettingsGateway:
                                 configuration_longitudinal=lambda: current().configuration_longitudinal,
                                 configuration_vehicle=lambda: current().configuration_vehicle,
                                 galaxy=lambda: not current().editing_saved_vehicle)
+    if tesla_vehicle_text.is_tesla(getattr(ctx.cp, 'carFingerprint', None)):
+      owner.wheel.tesla = owner.tesla_screen.controls = GalaxyTeslaControls(owner)
+    return owner
 
   def _pip_owner(self, ctx: AuthorityContext, *, live: bool = False,
                  session_valid: Callable[[], bool] = lambda: True) -> PiPOwner:
@@ -861,6 +864,8 @@ class SettingsGateway:
                                       system_long=_qualified(ctx, "long", params=self.params),
                                       lateral_context=_qualified(ctx, "lane") or (page == "lane" and _qualified(ctx, "lane_live")),
                                       metric=ctx.metric, configure_while_driving=True)
+    if page == "vehicle":
+      state = replace(state, rows=tuple(tesla_vehicle_text.vehicle_rows(state.rows, self.params)))
     if page == "conditional/cem":
       (document, readable), (experimental, experimental_readable), _ = read_mode_sources(self.params)
       if readable and experimental_readable and experimental == b"1":
@@ -880,6 +885,10 @@ class SettingsGateway:
       ))
     if page in ("torque", "torque/developer"):
       state = replace(state, rows=tuple(row for row in state.rows if row.key not in ("torque:factor:reset", "torque:friction:reset")))
+    if page in ("vehicle", "vehicle/pedal", "vehicle/radar"):
+      from openpilot.starpilot.ui.preap_radar_feature import DEVICE_ONLY, DEVICE_ONLY_REASON
+      state = replace(state, rows=tuple(replace(row, available=False, reason=DEVICE_ONLY_REASON) if row.key in DEVICE_ONLY else row
+                                        for row in state.rows))
     if ctx.editing_saved_vehicle:
       from opendbc.car.values import PLATFORMS
       platform = PLATFORMS[ctx.cp.carFingerprint]
@@ -1143,5 +1152,8 @@ class SettingsGateway:
       return self._localization_owner(ctx, live=True, session_valid=session_valid).apply(intent.request)
     if intent.page == "starport_options":
       return self._device_settings_owner(ctx, live=True, session_valid=session_valid).apply(intent.request)
+    from openpilot.starpilot.ui.preap_radar_feature import DEVICE_ONLY
+    if intent.request.key in DEVICE_ONLY:
+      raise SettingsChanged("Change this on the device")
     owner = self._owner(ctx, live=True, session_valid=session_valid)
     return owner.apply(intent.request, reset_default=True) if intent.recovery_default else owner.apply(intent.request)
