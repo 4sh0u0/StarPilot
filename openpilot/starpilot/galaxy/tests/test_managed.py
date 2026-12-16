@@ -109,7 +109,7 @@ class ManagedGalaxyTest(unittest.TestCase):
       os.environ.pop('STARPILOT_GALAXY_DEV', None)
       os.environ.pop('STARPILOT_GALAXY_DISABLE', None)
       with mock.patch.object(managed, 'serve_managed'), mock.patch.object(managed, 'make_remote_server'), \
-           mock.patch.object(managed, 'make_gateway_auth_server'):
+           mock.patch.object(managed, 'make_tunnel_server'), mock.patch.object(managed, 'make_gateway_auth_server'):
         managed.main()
       make.assert_called_once_with(port=8082, host='0.0.0.0')
       make.reset_mock()
