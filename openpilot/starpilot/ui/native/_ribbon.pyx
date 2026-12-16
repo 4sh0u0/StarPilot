@@ -279,7 +279,8 @@ def shade_pip(const float[:, :] luma, const float[:, :] cb, const float[:, :] cr
   cdef float gains[3]
   cdef float lum, u, v, preserve, gray, a, value
   cdef unsigned char[:, :, ::1] out
-  for plane in (cb, cr, shade, highlight, rim, opacity):
+  # Python objects: Cython 3.3 rejects a C tuple of memoryviews here.
+  for plane in (<object>cb, <object>cr, <object>shade, <object>highlight, <object>rim, <object>opacity):
     if plane.shape[0] != h or plane.shape[1] != w:
       raise ValueError("PiP planes must have matching dimensions")
   if gamma.shape[0] != 16385:
