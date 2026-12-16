@@ -229,6 +229,7 @@ class SupervisorTests(unittest.TestCase):
 
   def test_frpc_left_by_an_earlier_galaxy_is_stopped(self):
     stale_config = self.root / '.frpc-earlier.toml'
+    assert self.slug is not None
     stale_config.write_text(self.pairing.frpc_config(self.slug, 8084, 8083))
     stale_config.chmod(0o600)
     stale = subprocess.Popen([str(self.binary), '-c', str(stale_config)], stdout=subprocess.DEVNULL, start_new_session=True)

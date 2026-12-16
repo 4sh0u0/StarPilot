@@ -126,7 +126,7 @@ class CloudflaredTunnelTest(unittest.TestCase):
         self.end_headers()
         self.wfile.write(Handler.body)
 
-      def log_message(self, *args):
+      def log_message(self, format, *args):  # noqa: A002 - Match BaseHTTPRequestHandler.
         pass
 
     server = http.server.HTTPServer(('127.0.0.1', 0), Handler)
@@ -191,7 +191,7 @@ class CloudflaredTunnelHttpTest(unittest.TestCase):
       response = connection.getresponse()
       response.read()
       self.assertEqual(response.status, 200)
-      return response.getheader('Set-Cookie').split(';', 1)[0]
+      return response.getheader('Set-Cookie', '').split(';', 1)[0]
     finally:
       connection.close()
 

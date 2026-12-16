@@ -215,7 +215,7 @@ class RemotePairing:
       drops every open stream.
     - No clientID: in 0.67 it does not take over a stale registration; a second login is refused as
       "already online" and frpc only sees EOF.
-    - log.to = console without colour: the supervisor caps and redacts it (frp's own file log rotates only
+    - log.to = console without color: the supervisor caps and redacts it (frp's own file log rotates only
       at midnight, by day, never by size).
     """
     if not SLUG.fullmatch(slug):
