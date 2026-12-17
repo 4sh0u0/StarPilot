@@ -15,6 +15,7 @@ from unittest.mock import patch
 
 from openpilot.starpilot.galaxy import mdns
 from openpilot.starpilot.galaxy.http_server import _LocalHTTPHandler, _LocalHTTPServer, allowed_authority
+from openpilot.starpilot.galaxy.remote import RemotePairing, make_gateway_auth_server
 from openpilot.starpilot.galaxy.replay_http import ReplayHTTP
 from openpilot.starpilot.galaxy.recording_http import send_recording
 
@@ -164,6 +165,144 @@ def test_idle_persistent_connections_release_capacity(server):
   finally:
     for connection in held:
       connection.close()
+
+
+def wait_until(predicate, timeout=2.0):
+  deadline = time.monotonic() + timeout
+  while not predicate():
+    if time.monotonic() >= deadline:
+      return False
+    time.sleep(.005)
+  return True
+
+
+def test_remote_keepalive_outlasts_request_timeout_while_reads_stay_bounded(server, monkeypatch):
+  """frps reuses an idle connection for 60 s; one closed under it turns a POST into a 404."""
+  running, _, _ = server
+  monkeypatch.setattr(running, 'loopback', lambda request: False)
+  monkeypatch.setattr(running, 'REQUEST_TIMEOUT', .15)
+  running.idle_timeout = .8
+  with closing(http.client.HTTPConnection('127.0.0.1', running.server_port, timeout=3)) as connection:
+    connection.request('GET', '/first')
+    assert connection.getresponse().read() == b'ok'
+    opened = connection.sock
+    time.sleep(.4)  # idle past REQUEST_TIMEOUT, still within the keep-alive wait
+    connection.request('GET', '/after-idle')
+    assert connection.getresponse().read() == b'ok'
+    assert connection.sock is opened
+    # Past the keep-alive wait the listener closes the connection itself.
+    started = time.monotonic()
+    assert opened.recv(1) == b''
+    assert .5 < time.monotonic() - started < 2.5
+  # Within a request each read stays bounded by REQUEST_TIMEOUT.
+  with closing(socket.create_connection(('127.0.0.1', running.server_port), timeout=3)) as stalled:
+    stalled.sendall(b'GET /stalled HTTP/1.1\r\nHost: 127.0.0.1\r\n')
+    started = time.monotonic()
+    try:
+      assert stalled.recv(64) == b''
+    except ConnectionResetError:
+      pass
+    assert time.monotonic() - started < .7
+
+
+def test_long_keepalive_waits_give_way_to_new_connections(server, monkeypatch):
+  running, state, _ = server
+  monkeypatch.setattr(running, 'loopback', lambda request: False)
+  running.idle_timeout = 30.0
+  held = []
+  try:
+    for index in range(running.MAX_CONNECTIONS):
+      connection = http.client.HTTPConnection('127.0.0.1', running.server_port, timeout=2)
+      held.append(connection)
+      connection.request('GET', f'/held-{index}')
+      assert connection.getresponse().read() == b'ok'
+      assert wait_until(lambda expected=index + 1: len(running._idle) == expected)
+    started = time.monotonic()
+    with closing(http.client.HTTPConnection('127.0.0.1', running.server_port, timeout=2)) as opening:
+      opening.request('GET', '/new')
+      assert opening.getresponse().read() == b'ok'
+    assert time.monotonic() - started < 1
+    # Only the connection that waited longest gave way.
+    first = held[0].sock
+    assert first is not None
+    first.settimeout(2)
+    assert first.recv(1) == b''
+    for connection in held[1:]:
+      opened = connection.sock
+      connection.request('GET', '/still-open')
+      assert connection.getresponse().read() == b'ok'
+      assert connection.sock is opened
+    assert state['requests'].count('/still-open') == running.MAX_CONNECTIONS - 1
+  finally:
+    for connection in held:
+      connection.close()
+
+
+def test_drain_and_close_end_long_keepalive_waits(server, monkeypatch):
+  running, _, _ = server
+  monkeypatch.setattr(running, 'loopback', lambda request: False)
+  running.idle_timeout = 30.0
+  held = []
+  try:
+    for _ in range(4):
+      connection = http.client.HTTPConnection('127.0.0.1', running.server_port, timeout=2)
+      held.append(connection)
+      connection.request('GET', '/held')
+      assert connection.getresponse().read() == b'ok'
+    assert wait_until(lambda: len(running._idle) == 4)
+    started = time.monotonic()
+    assert running.drain_requests(2)
+    assert time.monotonic() - started < 1
+    for connection in held:
+      sock = connection.sock
+      assert sock is not None
+      sock.settimeout(2)
+      assert sock.recv(1) == b''
+  finally:
+    for connection in held:
+      connection.close()
+
+
+def test_closing_a_remote_listener_does_not_wait_out_idle_connections():
+  class Handler(_LocalHTTPHandler):
+    def do_GET(self):
+      self.respond(200, b'ok')
+
+  listener = _LocalHTTPServer(('127.0.0.1', 0), Handler)
+  listener.idle_timeout = 30.0
+  listener.remote_transport = True  # as make_remote_server: never a loopback service
+  worker = threading.Thread(target=listener.serve_forever, kwargs={'poll_interval': .01}, daemon=True)
+  worker.start()
+  with closing(http.client.HTTPConnection('127.0.0.1', listener.server_port, timeout=2)) as connection:
+    try:
+      connection.request('GET', '/')
+      assert connection.getresponse().read() == b'ok'
+      assert wait_until(lambda: len(listener._idle) == 1)
+    finally:
+      listener.shutdown()
+      worker.join(2)
+      started = time.monotonic()
+      listener.server_close()  # joins handler threads
+    assert time.monotonic() - started < 1
+    sock = connection.sock
+    assert sock is not None
+    sock.settimeout(2)
+    assert sock.recv(1) == b''
+
+
+@pytest.mark.parametrize('kind', ['galaxy', 'gateway'])
+def test_listeners_queue_connection_bursts(tmp_path, kind):
+  """Before anything is accepted, a burst of frpc's loopback connects must complete instead of losing SYNs."""
+  listener = _LocalHTTPServer(('127.0.0.1', 0), _LocalHTTPHandler) if kind == 'galaxy' else \
+    make_gateway_auth_server(RemotePairing(tmp_path), 'dongle', port=0)
+  held = []
+  try:
+    for _ in range(40):
+      held.append(socket.create_connection(('127.0.0.1', listener.server_port), timeout=.5))
+  finally:
+    for connection in held:
+      connection.close()
+    listener.server_close()
 
 
 def test_busy_keepalive_tabs_do_not_hold_request_slots(server, monkeypatch):

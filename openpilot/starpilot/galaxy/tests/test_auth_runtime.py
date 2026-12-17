@@ -12,7 +12,7 @@ from unittest import mock
 
 from openpilot.common.test import require_value
 from openpilot.starpilot.galaxy.access import GalaxyAccessOwner
-from openpilot.starpilot.galaxy.http_server import ReverseProxy
+from openpilot.starpilot.galaxy.http_server import TUNNEL_IDLE_TIMEOUT, ReverseProxy
 from openpilot.starpilot.galaxy.server import _LocalHTTPServer, allowed_authority, direct_local_connection, make_server, make_tunnel_server
 
 
@@ -49,6 +49,9 @@ class AuthRuntimeTest(unittest.TestCase):
 
   def test_cloudflared_listener_requires_password_and_matching_origin(self):
     tunnel = make_tunnel_server(self.server, port=0)
+    # Longer than cloudflared's 90 s keepAliveTimeout, so cloudflared closes an idle connection first.
+    self.assertGreater(TUNNEL_IDLE_TIMEOUT, 90)
+    self.assertEqual(tunnel.idle_timeout, TUNNEL_IDLE_TIMEOUT)
     worker = threading.Thread(target=tunnel.serve_forever, kwargs={'poll_interval': 0.01}, daemon=True)
     worker.start()
     local_server = self.server

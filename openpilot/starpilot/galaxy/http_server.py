@@ -8,11 +8,19 @@ import gzip
 import hashlib
 from ipaddress import IPv4Address, ip_address, ip_network
 import json
+from itertools import islice
 import mimetypes
 from pathlib import Path
+import socket
 import threading
 import time
 from urllib.parse import urlsplit
+
+# Keep-alive waits on the remote listeners outlast their proxy's own idle limit, so the proxy always closes an idle
+# connection first. Otherwise a request it sends on a connection Galaxy is closing at that moment fails: frps answers
+# 404 and cloudflared 502, and neither retries a POST.
+REMOTE_IDLE_TIMEOUT = 75.0  # frps 0.67 keeps an idle connection 60 s (vhost http.Transport, not configurable)
+TUNNEL_IDLE_TIMEOUT = 100.0  # cloudflared's originRequest keepAliveTimeout defaults to 90 s
 
 
 @dataclass(frozen=True)
@@ -51,13 +59,21 @@ class _LocalHTTPServer(ThreadingHTTPServer):
   MAX_ACTIVE_REQUESTS = 8  # requests being handled; idle keep-alive sockets don't count
   # comma's own services call back over loopback while a browser request waits on them.
   LOOPBACK_CONNECTIONS = 4
-  REQUEST_TIMEOUT = 4.0
+  REQUEST_TIMEOUT = 4.0  # each read or write within a request
+  # frpc and cloudflared open many loopback connections at once; the default backlog of 5 drops SYNs (+1-3 s).
+  request_queue_size = 128
+  # How long a keep-alive connection waits for its next request; None keeps REQUEST_TIMEOUT (local listener).
+  # A longer wait holds a connection slot and thread, so an idle connection gives way whenever a new one needs them.
+  idle_timeout: float | None = None
 
   def __init__(self, *args, **kwargs):
     self._slots = threading.BoundedSemaphore(self.MAX_CONNECTIONS)
     self._loopback_slots = threading.BoundedSemaphore(self.LOOPBACK_CONNECTIONS)
     self._active = threading.BoundedSemaphore(self.MAX_ACTIVE_REQUESTS)
     self._draining = False
+    self._idle_lock = threading.Lock()
+    self._idle: dict[socket.socket, bool] = {}  # connections waiting for their next request, oldest first
+    self._idle_closed = False
     super().__init__(*args, **kwargs)
 
   def get_request(self):
@@ -81,7 +97,59 @@ class _LocalHTTPServer(ThreadingHTTPServer):
       if self._slots.acquire(blocking=False):
         return self._slots
       return self._loopback_slots if self._loopback_slots.acquire(timeout=self.REQUEST_TIMEOUT) else None
+    if self.idle_timeout is not None:
+      if self._slots.acquire(blocking=False):
+        return self._slots
+      # The connection that has waited longest is the one its proxy is least likely to reuse.
+      self._evict_idle(1)
     return self._slots if self._slots.acquire(timeout=self.REQUEST_TIMEOUT) else None
+
+  def await_request(self, connection, rfile) -> str:
+    """Wait for a connection's next request: 'ready', or why it ends ('closed', 'timeout', 'evicted', 'draining')."""
+    if self.idle_timeout is None:
+      try:
+        return 'ready' if rfile.peek(1) else 'closed'
+      except TimeoutError:
+        return 'timeout'
+    with self._idle_lock:
+      if self._idle_closed:
+        return 'draining'
+      self._idle[connection] = True
+    ready: bytes | None = None
+    try:
+      connection.settimeout(self.idle_timeout)
+      ready = rfile.peek(1)
+    except TimeoutError:
+      pass
+    finally:
+      with self._idle_lock:
+        evicted = self._idle.pop(connection, None) is None
+      if not evicted:
+        connection.settimeout(self.REQUEST_TIMEOUT)  # reading and answering the request stay bounded
+    if evicted:
+      return 'draining' if self._idle_closed else 'evicted'
+    if ready is None:
+      return 'timeout'
+    return 'ready' if ready else 'closed'
+
+  def _evict_idle(self, count: int | None) -> int:
+    """End up to ``count`` (None: all) idle keep-alive connections; their threads then release their slots."""
+    with self._idle_lock:
+      victims = list(islice(self._idle, count))
+      for connection in victims:
+        del self._idle[connection]
+        # Under the lock: the waiting thread cannot close (and the kernel reuse) this socket before the shutdown.
+        try:
+          connection.shutdown(socket.SHUT_RDWR)
+        except OSError:
+          pass
+    return len(victims)
+
+  def _retire_idle(self) -> None:
+    """Stop keep-alive waits: idle connections close now, and busy ones once their request ends."""
+    with self._idle_lock:
+      self._idle_closed = True
+    self._evict_idle(None)
 
   def process_request_thread(self, request, client_address):
     # Wait on the request's own thread so a full browser pool never blocks accepting.
@@ -116,6 +184,7 @@ class _LocalHTTPServer(ThreadingHTTPServer):
   def drain_requests(self, timeout: float) -> bool:
     """Wait for accepted requests before closing their shared data sources."""
     self._draining = True
+    self._retire_idle()  # a remote listener's long keep-alive wait must not hold the drain
     deadline = time.monotonic() + timeout
     acquired: list[threading.BoundedSemaphore] = []
     try:
@@ -139,6 +208,8 @@ class _LocalHTTPServer(ThreadingHTTPServer):
         pass  # Optional housekeeping must never stop serve_forever.
 
   def server_close(self, *, close_sources: bool = True):
+    # ThreadingMixIn joins its handler threads; idle keep-alive connections must not hold that for a whole wait.
+    self._retire_idle()
     if not close_sources:
       # Managed shutdown can abandon a stuck daemon request. Its readers must
       # remain alive until that process exits; only retire the listening socket.
@@ -254,18 +325,14 @@ class _LocalHTTPHandler(BaseHTTPRequestHandler):
     pass
 
   def handle_one_request(self):
-    slot = getattr(self.server, 'request_slot', None)
-    if slot is None:
+    server = self.server
+    if not isinstance(server, _LocalHTTPServer):
       return super().handle_one_request()
-    try:
-      # Wait for the next keep-alive request without holding a request slot.
-      if not self.rfile.peek(1):
-        self.close_connection = True
-        return
-    except TimeoutError:
+    # Wait for the next keep-alive request without holding a request slot.
+    if server.await_request(self.connection, self.rfile) != 'ready':
       self.close_connection = True
       return
-    with slot(self.connection) as admitted:
+    with server.request_slot(self.connection) as admitted:
       if not admitted:
         self.close_connection = True
         return

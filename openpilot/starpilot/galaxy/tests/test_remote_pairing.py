@@ -11,6 +11,7 @@ import unittest
 from unittest import mock
 
 from openpilot.starpilot.galaxy.access import GalaxyAccessOwner
+from openpilot.starpilot.galaxy.http_server import REMOTE_IDLE_TIMEOUT
 from openpilot.starpilot.galaxy.remote import RemotePairing, RemoteTokens, gateway_cookie_valid, make_gateway_auth_server
 from openpilot.starpilot.galaxy.server import make_remote_server, make_server
 
@@ -57,6 +58,13 @@ class RemotePairingTest(unittest.TestCase):
     result = response.status, response.read(), dict(response.getheaders())
     connection.close()
     return result
+
+  def test_remote_listener_outwaits_frps_idle_connections(self):
+    # frps 0.67 reuses an idle connection for up to 60 s; the LAN listener keeps its short wait.
+    self.assertGreater(REMOTE_IDLE_TIMEOUT, 60)
+    self.assertEqual(self.remote.idle_timeout, REMOTE_IDLE_TIMEOUT)
+    self.assertIsNone(self.local.idle_timeout)
+    self.assertEqual((self.local.request_queue_size, self.remote.request_queue_size), (128, 128))
 
   def test_app_key_export_requires_direct_session_or_matching_gateway_cookie(self):
     for path in ('/api/galaxy/session', '/api/galaxy/session/qr.svg'):

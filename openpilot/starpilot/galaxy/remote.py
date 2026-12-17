@@ -262,6 +262,7 @@ def default_remote_pairing() -> RemotePairing:
 class _GatewayAuthServer(ThreadingHTTPServer):
   daemon_threads = True
   block_on_close = False
+  request_queue_size = 128  # frpc opens a loopback connection per call; the default backlog of 5 drops SYNs
 
   def __init__(self, *args, on_busy: Callable[[], None] | None = None, **kwargs):
     self.slots = threading.BoundedSemaphore(8)

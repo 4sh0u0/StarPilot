@@ -21,8 +21,8 @@ from openpilot.starpilot.galaxy.batch_routes import change_drive_state, delete_r
 from openpilot.starpilot.audio.preview import AlertPreview, AlertPreviewError
 from openpilot.starpilot.galaxy.access import AccessStatus, default_owner
 from openpilot.starpilot.galaxy.auth import LocalSessions
-from openpilot.starpilot.galaxy.http_server import (_LocalHTTPHandler, _LocalHTTPServer, ReverseProxy, allowed_authority,
-                                                  direct_local_connection, dns_authority_name, install_origin_allowed)
+from openpilot.starpilot.galaxy.http_server import (REMOTE_IDLE_TIMEOUT, TUNNEL_IDLE_TIMEOUT, _LocalHTTPHandler, _LocalHTTPServer, ReverseProxy,
+                                                  allowed_authority, direct_local_connection, dns_authority_name, install_origin_allowed)
 from openpilot.starpilot.galaxy.camera_snapshot import CameraSnapshot, SnapshotDenied, SnapshotUnavailable
 from openpilot.starpilot.galaxy.remote import default_remote_pairing, gateway_cookie_valid
 from openpilot.starpilot.galaxy.crash_reports import CrashChanged, CrashMissing, CrashReports, CrashUnavailable
@@ -3652,6 +3652,8 @@ def make_tunnel_server(local_server, *, port=8085):
   """Loopback listener for cloudflared: same owners and sessions, always password auth, never local access."""
   server = _LocalHTTPServer(('127.0.0.1', port), local_server.RequestHandlerClass)
   server.tunnel_transport = True
+  # cloudflared keeps up to 100 idle connections; past the connection slots, the oldest idle ones give way.
+  server.idle_timeout = TUNNEL_IDLE_TIMEOUT
   return server
 
 
@@ -3659,6 +3661,7 @@ def make_remote_server(local_server, *, port=8084):
   """Share local owners and sessions while forcing all tunnel requests through password auth."""
   server = _LocalHTTPServer(('127.0.0.1', port), local_server.RequestHandlerClass)
   server.remote_transport = True
+  server.idle_timeout = REMOTE_IDLE_TIMEOUT
   return server
 
 
