@@ -100,6 +100,40 @@ for (const mode of ["import-hangs", "cleanup-hangs", "import-rejects", "success"
 }
 ''')
 
+  def test_boot_waits_longer_over_a_remote_link(self):
+    self.run_node(r'''
+import assert from "node:assert/strict"
+import fs from "node:fs"
+import vm from "node:vm"
+const source = fs.readFileSync("./web/js/boot.js", "utf8")
+// [scheme, Bluetooth app] -> [slow notice, failure] in ms. Remote entries are https; local Galaxy is plain http.
+for (const [protocol, bluetooth, expected] of [["http:", false, [10000, 30000]], ["https:", false, [20000, 60000]],
+                                               ["https:", true, [10000, 120000]], ["http:", true, [10000, 120000]]]) {
+  const delays = []
+  const context = vm.createContext({
+    setTimeout: (_fn, ms) => { delays.push(ms); return delays.length }, clearTimeout: () => {},
+    document: { querySelector: () => ({}) }, location: { protocol, reload: () => assert.fail("unexpected reload") },
+    ...(bluetooth ? { StarPilotApp: { bluetooth: () => true } } : {}),
+  })
+  async function makeModule(values) {
+    const module = new vm.SyntheticModule(Object.keys(values), function() {
+      for (const [key, value] of Object.entries(values)) this.setExport(key, value)
+    }, { context })
+    await module.link(() => {})
+    await module.evaluate()
+    return module
+  }
+  const boot = new vm.SourceTextModule(source, { context, importModuleDynamically: () => new Promise(() => {}) })
+  await boot.link(name => {
+    if (name === "./startup.js") return new vm.SourceTextModule(fs.readFileSync("./web/js/startup.js", "utf8"), { context })
+    if (name === "./update-restart.js") return makeModule({ savedUpdateRestart: () => false })
+    return makeModule({ bootScreenMode: () => "opening", dismissBootScreen: () => {}, showBootScreen: () => {}, showRestartScreen: () => {} })
+  })
+  await boot.evaluate()
+  assert.deepEqual(delays.slice(0, 2), expected, `${protocol} bluetooth=${bluetooth}`)
+}
+''')
+
 
 if __name__ == '__main__':
   unittest.main()

@@ -60,6 +60,9 @@ class AuthRuntimeTest(unittest.TestCase):
     self.server = tunnel
     try:
       headers = {'Host': 'starpilot.example.com', 'Origin': 'https://starpilot.example.com'}
+      status, body, _ = self.request('/data/runtime.json', headers={'Host': 'starpilot.example.com'}, local=True)
+      self.assertEqual(status, 200)
+      self.assertIs(json.loads(body)['remote'], True, 'the browser widens its timeouts over the tunnel')
       # Plain loopback without proxy headers is still never passwordless on this listener.
       self.assertEqual(self.request('/api/system/monitor', headers={'Host': 'starpilot.example.com'}, local=True)[0], 503)
       self.assertTrue(self.owner.configure('password123', lambda: True))
@@ -82,6 +85,8 @@ class AuthRuntimeTest(unittest.TestCase):
       # A route still pointed at the main port is recognized by Cloudflare's client header on loopback.
       self.server = local_server
       forwarded = {'Host': 'starpilot.example.com', 'Cf-Connecting-Ip': '203.0.113.8'}
+      self.assertIs(json.loads(self.request('/data/runtime.json', headers=forwarded, local=True)[1])['remote'], True)
+      self.assertNotIn('remote', json.loads(self.request('/data/runtime.json', local=True)[1]))
       self.assertEqual(self.request('/api/system/monitor', headers=forwarded, local=True)[0], 401)
       self.assertEqual(self.request('/api/system/monitor', headers={**forwarded, 'Cookie': cookie}, local=True)[0], 200)
       self.assertEqual(self.post('/api/auth/logout', {}, headers={**forwarded, 'Origin': 'https://evil.example', 'Cookie': cookie},

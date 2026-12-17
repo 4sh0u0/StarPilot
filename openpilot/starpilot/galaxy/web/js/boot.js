@@ -1,5 +1,5 @@
 import { savedUpdateRestart } from "./update-restart.js"
-import { claimBootRetry, clearBootRetry, requestJson } from "./startup.js"
+import { claimBootRetry, clearBootRetry, remoteConnection, requestJson } from "./startup.js"
 import { bootScreenMode, dismissBootScreen, showBootScreen, showRestartScreen } from "./boot-screen.js"
 
 if (savedUpdateRestart()) showRestartScreen()
@@ -21,10 +21,12 @@ function failed() {
   reloadWhenBack()
   if (bootScreenMode() === "opening") showBootScreen("failed", FAILURE, true)
 }
+// A cold start fetches some 80 modules; over a remote link each costs a round trip, so allow longer before calling it slow.
+const remote = remoteConnection()
 const slow = setTimeout(() => {
   if (bootScreenMode() === "opening") showBootScreen("opening", "Still opening Galaxy…", true)
-}, 10000)
-const timer = setTimeout(failed, globalThis.StarPilotApp?.bluetooth?.() ? 120000 : 30000)
+}, remote ? 20000 : 10000)
+const timer = setTimeout(failed, globalThis.StarPilotApp?.bluetooth?.() ? 120000 : remote ? 60000 : 30000)
 // Local pages use their local origin; public pages use the authenticated tunnel.
 // Do not intercept fetch or ask a public page to probe private network addresses.
 const migration = Promise.race([

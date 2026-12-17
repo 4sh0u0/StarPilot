@@ -1081,7 +1081,10 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
         self.respond(200, svg.encode(), 'image/svg+xml')
       elif path in ('/data/runtime.json', '/api/companion/runtime'):
         device = device_identity.value()
-        self.json(200, {'schemaVersion': 1, 'monitor': 'local', 'instance': INSTANCE, **({'device': device} if device is not None else {})})
+        # The browser widens its timeouts on the Firestar (8084) and Cloudflare tunnel (8085) links.
+        remote = getattr(self.server, 'remote_transport', False) or self.via_tunnel()
+        self.json(200, {'schemaVersion': 1, 'monitor': 'local', 'instance': INSTANCE, **({'device': device} if device is not None else {}),
+                        **({'remote': True} if remote else {})})
       elif path == '/api/companion/web-manifest':
         self.json(200, web_manifest(WEB))
       elif path == '/api/companion/bluetooth-ready':

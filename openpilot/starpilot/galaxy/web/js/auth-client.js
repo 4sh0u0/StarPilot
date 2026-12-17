@@ -1,10 +1,12 @@
 // Browser-only Galaxy session boundary; never persists passwords or tokens.
-import { requestJson } from "./startup.js"
+import { REMOTE_RETRY_MS, pause, remoteConnection, requestJson } from "./startup.js"
 
 export class LocalAuth {
-  constructor({ publish, fetcher = (...args) => fetch(...args) }) {
+  constructor({ publish, fetcher = (...args) => fetch(...args), remote = remoteConnection, later = (fn, ms) => setTimeout(fn, ms) }) {
     this.publish = publish
     this.fetcher = fetcher
+    this.remote = remote
+    this.later = later
     this.generation = 0
     this.gatewayAccess = false
     this.localAccess = false
@@ -24,20 +26,33 @@ export class LocalAuth {
 
   async check() {
     const generation = ++this.generation
-    try {
-      const result = await requestJson("./api/auth/session", { fetcher: this.fetcher })
+    // Over a remote link a lost reply is routine: ask again, with backoff, before reporting access as unavailable.
+    const retries = this.remote() ? REMOTE_RETRY_MS : []
+    for (let attempt = 0; ; attempt++) {
+      try {
+        await this.checkOnce(generation)
+        return
+      } catch {
+        if (generation !== this.generation) return
+        if (attempt >= retries.length) break
+      }
+      await pause(retries[attempt], { later: this.later })
       if (generation !== this.generation) return
-      this.gatewayAccess = result.gatewayAccess === true
-      this.publish({ gatewayAccess: this.gatewayAccess })
-      if (result.state === "unavailable") this.update({ status: "unavailable", error: "Galaxy access is unavailable." })
-      else if (result.state === "setup_required") this.update({ status: "setup_required", error: "Remote Galaxy access is not configured." })
-      else if (result.state === "configured") this.update({ status: result.authenticated === true ? "authenticated" : this.gatewayAccess ? "gateway_login" : "login", error: "",
-        ...(this.gatewayAccess ? { gatewayAccess: true } : {}) },
-        result.authenticated === true && result.localAccess === true)
-      else throw new Error("Invalid session state")
-    } catch {
-      if (generation === this.generation) this.update({ status: "unavailable", error: "Galaxy access could not be checked." })
     }
+    this.update({ status: "unavailable", error: "Galaxy access could not be checked." })
+  }
+
+  async checkOnce(generation) {
+    const result = await requestJson("./api/auth/session", { fetcher: this.fetcher })
+    if (generation !== this.generation) return
+    this.gatewayAccess = result.gatewayAccess === true
+    this.publish({ gatewayAccess: this.gatewayAccess })
+    if (result.state === "unavailable") this.update({ status: "unavailable", error: "Galaxy access is unavailable." })
+    else if (result.state === "setup_required") this.update({ status: "setup_required", error: "Remote Galaxy access is not configured." })
+    else if (result.state === "configured") this.update({ status: result.authenticated === true ? "authenticated" : this.gatewayAccess ? "gateway_login" : "login", error: "",
+      ...(this.gatewayAccess ? { gatewayAccess: true } : {}) },
+      result.authenticated === true && result.localAccess === true)
+    else throw new Error("Invalid session state")
   }
 
   login(password) {

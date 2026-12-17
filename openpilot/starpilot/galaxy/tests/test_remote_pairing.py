@@ -150,6 +150,11 @@ class RemotePairingTest(unittest.TestCase):
     self.assertEqual(self.request(self.remote, '/api/system/monitor', host=f'{slug}.devices.local', cookie=local_cookie)[0], 401)
     gateway_cookie = f"galaxy_session={slug}%3A{record['session']}"
     self.assertEqual(self.request(self.remote, f'/{slug}', host=f'{slug}.devices.local')[0], 308)
+    # The browser widens its timeouts only on the remote link; the local listener's runtime stays as it was.
+    status, body, _ = self.request(self.remote, f'/{slug}/data/runtime.json', host=f'{slug}.devices.local')
+    self.assertEqual(status, 200)
+    self.assertIs(json.loads(body)['remote'], True)
+    self.assertNotIn('remote', json.loads(self.request(self.local, '/data/runtime.json')[1]))
     self.assertEqual(self.request(self.remote, f'/{slug}/api/system/monitor',
                                   host=f'{slug}.devices.local', cookie=gateway_cookie)[0], 200)
     remote_origin = 'https://galaxy.firestar.link'
