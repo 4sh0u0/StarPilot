@@ -2,7 +2,7 @@ import unittest
 
 from opendbc.can import CANParser
 from opendbc.car import Bus, gen_empty_fingerprint, structs
-from opendbc.car.ford.carcontroller import CarController, apply_creep_compensation
+from opendbc.car.ford.carcontroller import EV_DECEL_OFF, FORD_EV_CARS, CarController, apply_creep_compensation
 from opendbc.car.ford.carstate import CarState
 from opendbc.car.ford.interface import CarInterface
 from opendbc.car.ford.values import CAR, DBC
@@ -93,7 +93,13 @@ class TestCreepCompensation(unittest.TestCase):
       cases.update({guard: (True, -.05, 25., True) for guard in
                     ('stop', 'standstill', 'stock_fcw', 'stock_aeb', 'force_decel', 'driver_brake', 'invalid_can', 'no_pitch')})
       for case, (before, accel, speed, expected) in cases.items():
+        # Ford EVs split the bits: while coasting is allowed the decel bit keeps its own stock-like
+        # hysteresis, so light braking sets only pre-charge and regen rides on the propulsion request.
+        ev_light_decel = candidate in FORD_EV_CARS and case in ('brake', 'hold')
+        expected_decel = expected and not ev_light_decel
         with self.subTest(candidate=candidate, case=case):
+          if ev_light_decel:
+            self.assertGreater(accel, EV_DECEL_OFF)
           controller.frame = 0
           controller.brake_request = before
           controller.accel = accel
@@ -109,8 +115,8 @@ class TestCreepCompensation(unittest.TestCase):
           parser.update([(20_000_000, [msg for msg in messages if msg[0] == 0x186])])
           decoded = parser.vl['ACCDATA']
           self.assertEqual(decoded['AccBrkPrchg_B_Rq'], int(expected))
-          self.assertEqual(decoded['AccBrkDecel_B_Rq'], int(expected))
-          if not expected:
+          self.assertEqual(decoded['AccBrkDecel_B_Rq'], int(expected_decel))
+          if not expected_decel:
             self.assertAlmostEqual(decoded['AccPrpl_A_Rq'], accel, delta=.01)
 
 

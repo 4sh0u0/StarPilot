@@ -707,18 +707,36 @@ class TestOnroadAxes(unittest.TestCase):
     self.assertEqual(sidebar._cue_name(replace(state, e2e_selected=False)), 'chill')
 
   def test_saved_mode_owns_the_resting_moon_when_live_mode_disagrees(self):
+    from openpilot.tools.replay.display_clock import ClockSample
+
     sidebar = MiciSidebarWidgets(Mock())
-    for choice, baseline, expected in ((ModeChoice.STOCK, True, 'gibbous'),
-                                       (ModeChoice.STOCK, False, 'chill'),
-                                       (ModeChoice.CEM, True, 'chill')):
+
+    def check(choice, baseline, safe_mode, expected):
       self.ui.params.put('ConditionalModeConfig', json.loads(encode_preferences(SavedPreferences(mode=choice))), block=True)
       self.ui.params.put_bool('ExperimentalMode', baseline, block=True)
+      self.ui.params.put_bool('SafeMode', safe_mode, block=True)
+      self.adapter.invalidate_appearance()
       self.adapter._conditional_read_ns = None
       for gear in ('drive', 'reverse'):
         self.ui.sm['carState'].gearShifter = gear
         for live in (False, True):
           self.ui.sm['selfdriveState'].experimentalMode = live
-          self.assertEqual(sidebar._cue_name(self.state(False, False)), expected, (choice, baseline, gear, live))
+          self.assertEqual(sidebar._cue_name(self.state(False, False)), expected, (choice, baseline, safe_mode, gear, live))
+
+    # The saved End to End / Automatic choice was retired upstream: on a live drive the resting
+    # moon follows End to End availability (Safe Mode off), not the old saved params.
+    for choice, baseline, safe_mode, expected in ((ModeChoice.STOCK, True, False, 'gibbous'),
+                                                  (ModeChoice.STOCK, False, False, 'gibbous'),
+                                                  (ModeChoice.CEM, True, False, 'gibbous'),
+                                                  (ModeChoice.STOCK, True, True, 'chill')):
+      check(choice, baseline, safe_mode, expected)
+    # A replay still shows the mode saved on the recorded route.
+    self.ui.replay_clock = object()
+    self.ui.replay_sample = self.ui.sm.replay_sample = ClockSample(NOW, None, NOW, epoch=1, valid=True)
+    for choice, baseline, expected in ((ModeChoice.STOCK, True, 'gibbous'),
+                                       (ModeChoice.STOCK, False, 'chill'),
+                                       (ModeChoice.CEM, True, 'chill')):
+      check(choice, baseline, False, expected)
 
   def test_end_to_end_sidebar_uses_the_active_slowdown_reason(self):
     self.ui.params.put('ConditionalModeConfig', json.loads(encode_preferences(SavedPreferences(mode=ModeChoice.STOCK))), block=True)

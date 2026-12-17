@@ -13,8 +13,9 @@ test("global search reads every current settings section and nested page, then r
     if (["ui_layout", "favorites"].includes(page)) continue
     pages.set(page, response(page, [{ label: `Saved ${page} setting`, value: "Off", available: true }]))
   }
-  pages.set("conditional", response("conditional", [{ label: "CEM options", page: "conditional/cem" }], "Conditional modes"))
-  pages.set("conditional/cem", response("conditional/cem", [{ label: "Remember manual choice", reason: "Saved choice", unit: "drives" }], "CEM"))
+  // The retired conditional pages used to supply the nested link; a personality category page is a current nested page.
+  pages.set("standard", response("standard", [{ label: "Following options", page: "standard/following" }], "Standard Personality"))
+  pages.set("standard/following", response("standard/following", [{ label: "Following time curve", reason: "Saved curve", unit: "seconds" }], "Standard Following"))
   const requested = []
   let state
   const index = new SettingsSearchIndex({
@@ -31,45 +32,16 @@ test("global search reads every current settings section and nested page, then r
   await index.load()
   assert.equal(state.status, "ready")
   assert.deepEqual(new Set(requested), new Set(pages.keys()))
-  assert.deepEqual(searchSettings(state.entries, "manual choice").map(({ page, label, section }) => ({ page, label, section })),
-    [{ page: "conditional/cem", label: "Remember manual choice", section: "Longitudinal (Speed & Following)" }])
-  assert.equal(searchSettings(state.entries, "saved drives")[0].page, "conditional/cem")
+  assert.deepEqual(searchSettings(state.entries, "following time").map(({ page, label, section }) => ({ page, label, section })),
+    [{ page: "standard/following", label: "Following time curve", section: "Longitudinal (Speed & Following)" }])
+  assert.equal(searchSettings(state.entries, "saved seconds")[0].page, "standard/following")
   assert.equal(searchSettings(state.entries, "torque")[0].page, "torque")
   const opened = []
-  ToggleSearch.methods.choose.call({ state: { query: "manual", open: true }, openPage: (hit) => opened.push(hit.page) },
-    searchSettings(state.entries, "manual")[0])
-  assert.deepEqual(opened, ["conditional/cem"])
+  ToggleSearch.methods.choose.call({ state: { query: "time curve", open: true }, openPage: (hit) => opened.push(hit.page) },
+    searchSettings(state.entries, "time curve")[0])
+  assert.deepEqual(opened, ["standard/following"])
   index.stop()
   assert.deepEqual(state.entries, [])
-})
-
-test("changing driving mode refreshes an open search and clears a closed search", (t) => {
-  const listeners = new EventTarget()
-  t.mock.method(listeners, "addEventListener")
-  t.mock.method(listeners, "removeEventListener")
-  for (const [property, value] of Object.entries({
-    window: listeners,
-    document: listeners,
-    addEventListener: listeners.addEventListener.bind(listeners),
-    removeEventListener: listeners.removeEventListener.bind(listeners),
-  })) {
-    const original = Object.getOwnPropertyDescriptor(globalThis, property)
-    Object.defineProperty(globalThis, property, { configurable: true, value })
-    t.after(() => original ? Object.defineProperty(globalThis, property, original) : delete globalThis[property])
-  }
-  const index = { stop: t.mock.fn(), load: t.mock.fn() }
-  const search = { state: { open: false }, onOutsidePointer() {}, index, settingsEnabled: true, showResults: true }
-  ToggleSearch.mounted.call(search)
-  listeners.dispatchEvent(new Event("galaxy-driving-mode-changed"))
-  assert.equal(index.stop.mock.callCount(), 1)
-  assert.equal(index.load.mock.callCount(), 1)
-  search.showResults = false
-  listeners.dispatchEvent(new Event("galaxy-driving-mode-changed"))
-  assert.equal(index.stop.mock.callCount(), 2)
-  assert.equal(index.load.mock.callCount(), 1)
-  ToggleSearch.beforeUnmount.call(search)
-  listeners.dispatchEvent(new Event("galaxy-driving-mode-changed"))
-  assert.equal(index.stop.mock.callCount(), 3)
 })
 
 test("search revokes cached labels on unauthorized response and ignores late reads", async () => {

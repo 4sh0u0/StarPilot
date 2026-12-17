@@ -179,7 +179,12 @@ def test_raw_projection_owner_excludes_separate_pedal_profiles(topology, alpha, 
     options['sascm'] = True
   cp = getattr(factory, 'volt_' + topology + '_pedal_params')(**options)
   cp.alternativeExperience = 32
-  assert not steering_raw_projection_owner(cp)
+  # The ASCM radar pedal profile (0xE403) is a monitored steering profile and owns its raw receipt;
+  # every other separate pedal profile stays excluded.
+  radar_pedal_monitor = topology == 'ascm' and not be and not release
+  if radar_pedal_monitor:
+    assert cp.safetyConfigs[0].safetyParam == 0xE403
+  assert steering_raw_projection_owner(cp) == radar_pedal_monitor
 
 
 @pytest.mark.parametrize('sdgm', [False, True])

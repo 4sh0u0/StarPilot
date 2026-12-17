@@ -4,7 +4,7 @@ from openpilot.starpilot.aol.intent import AOL_TOGGLE, read_settings
 from openpilot.starpilot.aol.tests import test_ev6_physical_authorization as fixture
 from opendbc.car.hyundai.values import Buttons
 from opendbc.car import structs
-from openpilot.starpilot.controllers.wheel_actions import DELIVERED_ACTIONS
+from openpilot.starpilot.controllers.wheel_actions import DELIVERED_ACTIONS, RETIRED_MODE_ACTION, capture
 
 
 @pytest.mark.parametrize("action", (0, 1, 2, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15))
@@ -57,7 +57,14 @@ def test_lkas_wheel_action_catalog_matches_publisher(tmp_path):
   params = Params(str(tmp_path))
   for action in range(16):
     params.put("LKASButtonControl", action, block=True)
-    assert read_settings(params).lkas_wheel_action == (action in DELIVERED_ACTIONS)
+    settings = read_settings(params)
+    if action == RETIRED_MODE_ACTION:
+      # Experimental override is retired: the publisher reads it as Off and never delivers it,
+      # and an assigned saved value can never become the default LKAS toggle.
+      assert action not in DELIVERED_ACTIONS and capture(params)["LKASButtonControl"] == 0
+      assert not settings.lkas_unassigned and not settings.default_lkas_toggle
+      continue
+    assert settings.lkas_wheel_action == (action in DELIVERED_ACTIONS)
 
 
 @pytest.mark.parametrize("boundary", ("fault", "acc_fault", "invalid", "native_rejection"))
