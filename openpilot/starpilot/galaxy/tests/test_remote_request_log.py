@@ -296,6 +296,44 @@ def test_turned_away_requests_are_logged_by_outcome(remote):
   assert wait_until(lambda: lines_with(path, 'draining'))
 
 
+def test_wait_for_a_connection_slot_counts_toward_wait_and_total(remote):
+  listener, log, path = remote
+  listener.REQUEST_TIMEOUT = 2.0
+  for _ in range(listener.MAX_CONNECTIONS):
+    assert listener._slots.acquire(blocking=False)
+  held = listener.MAX_CONNECTIONS
+  try:
+    took: dict[str, float] = {}
+
+    def fetch():
+      with closing(http.client.HTTPConnection('127.0.0.1', listener.server_port, timeout=3)) as connection:
+        started = time.monotonic()
+        connection.request('GET', '/api/device/state')
+        connection.getresponse().read()
+        took['seconds'] = time.monotonic() - started
+        connection.request('GET', '/api/device/state')  # the same connection's next request had no slot to wait for
+        connection.getresponse().read()
+
+    worker = threading.Thread(target=fetch)
+    worker.start()
+    time.sleep(.5)
+    listener._slots.release()
+    held -= 1
+    worker.join(3)
+  finally:
+    for _ in range(held):
+      listener._slots.release()
+  assert took['seconds'] >= .45
+  assert wait_until(lambda: lines_with(path, 'slow'))
+  line = lines_with(path, 'slow')[0]
+  assert 'GET /api/device/state 200 slow' in line and '#1 ' in line
+  assert int(line.split('wait=')[1].split()[0]) >= 450 and int(line.split(' t=')[1].split()[0]) >= 450
+  assert len(lines_with(path, 'slow')) == 1
+  log.close()
+  summary = lines_with(path, '[SUM]')[0].split()
+  assert 'req=2' in summary and 'slow=1' in summary
+
+
 def test_timeouts_before_and_after_the_response_starts(remote):
   listener, log, path = remote
   # The body never arrives in full.

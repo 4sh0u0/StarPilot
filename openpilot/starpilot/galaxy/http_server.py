@@ -8,9 +8,9 @@ import gzip
 import hashlib
 from ipaddress import IPv4Address, ip_address, ip_network
 import json
-from itertools import islice
 import mimetypes
 from pathlib import Path
+import select
 import socket
 import sys
 import threading
@@ -20,14 +20,17 @@ from urllib.parse import urlsplit
 from openpilot.starpilot.galaxy.request_log import (CountingWriter, Record, RequestLog, content_length, error_location, outq,
                                                     parse_request_line, peek_request, peer_port, route_name, ua_class)
 
-# Keep-alive waits on the remote listeners outlast their proxy's own idle limit, so the proxy always closes an idle
-# connection first. Otherwise a request it sends on a connection Galaxy is closing at that moment fails: frps answers
-# 404 and cloudflared 502, and neither retries a POST.
-REMOTE_IDLE_TIMEOUT = 75.0  # frps 0.67 keeps an idle connection 60 s (vhost http.Transport, not configurable)
-TUNNEL_IDLE_TIMEOUT = 100.0  # cloudflared's originRequest keepAliveTimeout defaults to 90 s
+# Keep-alive waits on the remote listeners outlast their proxy's own idle limit, so that the proxy, not Galaxy, closes
+# an idle connection. Otherwise a request it sends on a connection Galaxy is closing at that moment fails: frps answers
+# 404 and cloudflared 502, and neither retries a POST. The two clocks do not start together: Galaxy's starts once a
+# response is in its socket, the proxy's (Go's http.Transport) only once it has read that response to the end, which
+# behind a congested uplink can take many seconds. The margin is a whole minute so that it covers such a response too.
+REMOTE_IDLE_TIMEOUT = 120.0  # frps 0.67 keeps an idle connection 60 s (vhost http.Transport, not configurable)
+TUNNEL_IDLE_TIMEOUT = 150.0  # cloudflared's originRequest keepAliveTimeout defaults to 90 s
 # How a keep-alive wait ended, as counted in remote-requests.log.
 IDLE_ENDS = {'closed': 'peer_close', 'timeout': 'idle_to', 'evicted': 'evicted', 'draining': 'idle_drained'}
 _logged = threading.local()  # the exception a handler already logged, so handle_error does not log it twice
+_admission = threading.local()  # how long this connection's thread waited for its connection slot, for its first request
 
 
 @dataclass(frozen=True)
@@ -70,7 +73,8 @@ class _LocalHTTPServer(ThreadingHTTPServer):
   # frpc and cloudflared open many loopback connections at once; the default backlog of 5 drops SYNs (+1-3 s).
   request_queue_size = 128
   # How long a keep-alive connection waits for its next request; None keeps REQUEST_TIMEOUT (local listener).
-  # A longer wait holds a connection slot and thread, so an idle connection gives way whenever a new one needs them.
+  # A longer wait holds a connection slot and thread, so it shrinks back to REQUEST_TIMEOUT while a new connection
+  # waits for a slot (_acquire_giving_way).
   idle_timeout: float | None = None
   # Remote listeners only: where each request's outcome goes (request_log.py), and their name in it.
   request_log: RequestLog | None = None
@@ -82,8 +86,9 @@ class _LocalHTTPServer(ThreadingHTTPServer):
     self._active = threading.BoundedSemaphore(self.MAX_ACTIVE_REQUESTS)
     self._draining = False
     self._idle_lock = threading.Lock()
-    self._idle: dict[socket.socket, bool] = {}  # connections waiting for their next request, oldest first
+    self._idle: dict[socket.socket, float] = {}  # connections waiting for their next request: since when, oldest first
     self._idle_closed = False
+    self._slot_waiters = 0  # new connections waiting for a connection slot (under _idle_lock)
     self._usage_lock = threading.Lock()
     self._in_use = {'act': 0, 'conn': 0}  # counted here: a semaphore's own count is private
     super().__init__(*args, **kwargs)
@@ -119,11 +124,28 @@ class _LocalHTTPServer(ThreadingHTTPServer):
         return self._slots
       return self._loopback_slots if self._loopback_slots.acquire(timeout=self.REQUEST_TIMEOUT) else None
     if self.idle_timeout is not None:
-      if self._slots.acquire(blocking=False):
-        return self._slots
-      # The connection that has waited longest is the one its proxy is least likely to reuse.
-      self._evict_idle(1)
+      return self._slots if self._acquire_giving_way() else None
     return self._slots if self._slots.acquire(timeout=self.REQUEST_TIMEOUT) else None
+
+  def _acquire_giving_way(self) -> bool:
+    """A connection slot within REQUEST_TIMEOUT, as on the local listener, whose idle connections would close by then.
+
+    While a new connection waits for one, keep-alive waits shrink back to that REQUEST_TIMEOUT: connections idle that
+    long end now, the others when they reach it (_wait_idle). A younger one never ends early: the proxy reuses its
+    most recent idle connection first, and in a burst every idle one is recent, while the request still has a trip
+    through the tunnel to make; ended under it, the request fails, and a POST is not retried. The single wait below
+    keeps the semaphore's first-come order among waiting connections.
+    """
+    if self._slots.acquire(blocking=False):
+      return True
+    with self._idle_lock:
+      self._slot_waiters += 1  # before looking for idle connections, so none reaches REQUEST_TIMEOUT unseen
+    try:
+      self._evict_idle(self.REQUEST_TIMEOUT)
+      return self._slots.acquire(timeout=self.REQUEST_TIMEOUT)
+    finally:
+      with self._idle_lock:
+        self._slot_waiters -= 1
 
   def await_request(self, connection, rfile) -> str:
     """Wait for a connection's next request: 'ready', or why it ends ('closed', 'timeout', 'evicted', 'draining')."""
@@ -135,11 +157,10 @@ class _LocalHTTPServer(ThreadingHTTPServer):
     with self._idle_lock:
       if self._idle_closed:
         return 'draining'
-      self._idle[connection] = True
-    ready: bytes | None = None
+      self._idle[connection] = time.monotonic()
+    ended = 'timeout'
     try:
-      connection.settimeout(self.idle_timeout)
-      ready = rfile.peek(1)
+      ended = self._wait_idle(connection, rfile, self.idle_timeout)
     except TimeoutError:
       pass
     finally:
@@ -149,14 +170,35 @@ class _LocalHTTPServer(ThreadingHTTPServer):
         connection.settimeout(self.REQUEST_TIMEOUT)  # reading and answering the request stay bounded
     if evicted:
       return 'draining' if self._idle_closed else 'evicted'
-    if ready is None:
-      return 'timeout'
-    return 'ready' if ready else 'closed'
+    return ended
 
-  def _evict_idle(self, count: int | None) -> int:
-    """End up to ``count`` (None: all) idle keep-alive connections; their threads then release their slots."""
+  def _wait_idle(self, connection, rfile, idle_timeout: float) -> str:
+    """'ready', 'closed' or 'timeout'. Once idle for REQUEST_TIMEOUT, the connection gives way to a new one waiting
+    for a slot by leaving the idle registry, which await_request reports as 'evicted'."""
+    # A request already buffered or arrived, without waiting (b'' here also means nothing has arrived yet). After a
+    # timeout a socket's file refuses to read, so the waits below poll the socket itself.
+    connection.settimeout(0.0)
+    if rfile.peek(1):
+      return 'ready'
+    poller = select.poll()
+    poller.register(connection, select.POLLIN)
+    first = min(self.REQUEST_TIMEOUT, idle_timeout)
+    if not poller.poll(first * 1000):
+      with self._idle_lock:
+        if self._slot_waiters:
+          self._idle.pop(connection, None)
+          return 'evicted'
+      # From here on only a new connection's _evict_idle can end the wait early.
+      if not poller.poll((idle_timeout - first) * 1000):
+        return 'timeout'
+    connection.settimeout(self.REQUEST_TIMEOUT)
+    return 'ready' if rfile.peek(1) else 'closed'
+
+  def _evict_idle(self, min_idle: float = 0.0) -> int:
+    """End the keep-alive connections idle for ``min_idle`` seconds; their threads then release their slots."""
     with self._idle_lock:
-      victims = list(islice(self._idle, count))
+      cutoff = time.monotonic() - min_idle
+      victims = [connection for connection, since in self._idle.items() if since <= cutoff]
       for connection in victims:
         del self._idle[connection]
         # Under the lock: the waiting thread cannot close (and the kernel reuse) this socket before the shutdown.
@@ -170,7 +212,7 @@ class _LocalHTTPServer(ThreadingHTTPServer):
     """Stop keep-alive waits: idle connections close now, and busy ones once their request ends."""
     with self._idle_lock:
       self._idle_closed = True
-    self._evict_idle(None)
+    self._evict_idle()
 
   def process_request_thread(self, request, client_address):
     # Wait on the request's own thread so a full browser pool never blocks accepting.
@@ -180,6 +222,8 @@ class _LocalHTTPServer(ThreadingHTTPServer):
       self._turned_away(request, client_address, started, 'draining' if self._draining else 'busy_conn')
       self.shutdown_request(request)
       return
+    if self.request_log is not None:
+      _admission.queued_ms = (self.request_log.clock() - started) * 1000  # the handler runs on this thread
     self._use('conn', 1)
     try:
       if self._draining:
@@ -370,6 +414,7 @@ class _LocalHTTPHandler(BaseHTTPRequestHandler):
       self.request_log, self._listener = log, getattr(self.server, 'listener_name', 'galaxy')
       self._connection_id, self._served = log.next_conn(), 0
       self._first_port = peer_port(self.client_address)  # frpc's side, shown until a line of this connection is written
+      self._queued_ms, _admission.queued_ms = getattr(_admission, 'queued_ms', 0.0), 0.0
       self.wfile = CountingWriter(self.wfile, self)
       log.count(self._listener, 'conns')
 
@@ -430,8 +475,11 @@ class _LocalHTTPHandler(BaseHTTPRequestHandler):
     if log is not None:
       self._served += 1
       started = log.clock()
+      # A connection's first request also waited for its connection slot, which counts toward its wait and total. The
+      # gap between that slot and its first byte does not: a proxy can open a connection it only uses later.
+      queued, self._queued_ms = self._queued_ms / 1000, 0.0
       record = self.request_record = log.begin(self._listener, self._connection_id, self._served, (started - waiting_since) * 1000,
-                                               self._first_port, started=started)
+                                               self._first_port, started=started - queued)
       record.max_act, record.max_conns = server.MAX_ACTIVE_REQUESTS, server.MAX_CONNECTIONS
       record.method, record.route = parse_request_line(self.rfile.peek(512)[:512])  # known even if turned away
     with server.request_slot(self.connection) as admitted:

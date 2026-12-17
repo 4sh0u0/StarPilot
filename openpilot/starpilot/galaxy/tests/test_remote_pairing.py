@@ -60,8 +60,10 @@ class RemotePairingTest(unittest.TestCase):
     return result
 
   def test_remote_listener_outwaits_frps_idle_connections(self):
-    # frps 0.67 reuses an idle connection for up to 60 s; the LAN listener keeps its short wait.
+    # frps 0.67 reuses an idle connection for up to 60 s from when it has read the response, which a congested
+    # tunnel can delay by many seconds; the LAN listener keeps its short wait.
     self.assertGreater(REMOTE_IDLE_TIMEOUT, 60)
+    self.assertGreaterEqual(REMOTE_IDLE_TIMEOUT - 60, 60)
     self.assertEqual(self.remote.idle_timeout, REMOTE_IDLE_TIMEOUT)
     self.assertIsNone(self.local.idle_timeout)
     self.assertEqual((self.local.request_queue_size, self.remote.request_queue_size), (128, 128))

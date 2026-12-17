@@ -21,9 +21,10 @@ remote-requests-level containing "all" beside the log records every request.
 c<connection>#<request on it>, idle: ms the connection waited for this request,
 p: frpc's local port (on the connection's first line, to match frpc's debug
 log), in: request body bytes, out: body bytes written / declared, wait: ms for
-a connection and request slot, h: handler ms, w: socket write ms, t: total ms,
-q: bytes the proxy (frpc or cloudflared) has not read yet, act/conn: request and
-connection slots in use.
+a request slot and, on a connection's first request, its connection slot, h:
+handler ms, w: socket write ms, t: total ms from the first byte, plus that wait
+for a connection slot, q: bytes the proxy (frpc or cloudflared) has not read
+yet, act/conn: request and connection slots in use.
 
 The gateway auth listener ("auth", one request per connection) says why it
 refused a call (reason=mismatch, len, nopair, chunked, read, path, no_dongle)

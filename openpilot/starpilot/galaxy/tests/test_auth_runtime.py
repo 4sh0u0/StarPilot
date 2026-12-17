@@ -49,8 +49,10 @@ class AuthRuntimeTest(unittest.TestCase):
 
   def test_cloudflared_listener_requires_password_and_matching_origin(self):
     tunnel = make_tunnel_server(self.server, port=0)
-    # Longer than cloudflared's 90 s keepAliveTimeout, so cloudflared closes an idle connection first.
+    # Longer than cloudflared's 90 s keepAliveTimeout, so cloudflared closes an idle connection first, with a margin
+    # for a response still on its way out when Galaxy's own wait starts.
     self.assertGreater(TUNNEL_IDLE_TIMEOUT, 90)
+    self.assertGreaterEqual(TUNNEL_IDLE_TIMEOUT - 90, 60)
     self.assertEqual(tunnel.idle_timeout, TUNNEL_IDLE_TIMEOUT)
     worker = threading.Thread(target=tunnel.serve_forever, kwargs={'poll_interval': 0.01}, daemon=True)
     worker.start()
