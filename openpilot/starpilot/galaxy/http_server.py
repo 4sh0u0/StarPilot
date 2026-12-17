@@ -12,15 +12,22 @@ from itertools import islice
 import mimetypes
 from pathlib import Path
 import socket
+import sys
 import threading
 import time
 from urllib.parse import urlsplit
+
+from openpilot.starpilot.galaxy.request_log import (CountingWriter, Record, RequestLog, content_length, error_location, outq,
+                                                    parse_request_line, peek_request, peer_port, route_name, ua_class)
 
 # Keep-alive waits on the remote listeners outlast their proxy's own idle limit, so the proxy always closes an idle
 # connection first. Otherwise a request it sends on a connection Galaxy is closing at that moment fails: frps answers
 # 404 and cloudflared 502, and neither retries a POST.
 REMOTE_IDLE_TIMEOUT = 75.0  # frps 0.67 keeps an idle connection 60 s (vhost http.Transport, not configurable)
 TUNNEL_IDLE_TIMEOUT = 100.0  # cloudflared's originRequest keepAliveTimeout defaults to 90 s
+# How a keep-alive wait ended, as counted in remote-requests.log.
+IDLE_ENDS = {'closed': 'peer_close', 'timeout': 'idle_to', 'evicted': 'evicted', 'draining': 'idle_drained'}
+_logged = threading.local()  # the exception a handler already logged, so handle_error does not log it twice
 
 
 @dataclass(frozen=True)
@@ -65,6 +72,9 @@ class _LocalHTTPServer(ThreadingHTTPServer):
   # How long a keep-alive connection waits for its next request; None keeps REQUEST_TIMEOUT (local listener).
   # A longer wait holds a connection slot and thread, so an idle connection gives way whenever a new one needs them.
   idle_timeout: float | None = None
+  # Remote listeners only: where each request's outcome goes (request_log.py), and their name in it.
+  request_log: RequestLog | None = None
+  listener_name = 'galaxy'
 
   def __init__(self, *args, **kwargs):
     self._slots = threading.BoundedSemaphore(self.MAX_CONNECTIONS)
@@ -74,7 +84,18 @@ class _LocalHTTPServer(ThreadingHTTPServer):
     self._idle_lock = threading.Lock()
     self._idle: dict[socket.socket, bool] = {}  # connections waiting for their next request, oldest first
     self._idle_closed = False
+    self._usage_lock = threading.Lock()
+    self._in_use = {'act': 0, 'conn': 0}  # counted here: a semaphore's own count is private
     super().__init__(*args, **kwargs)
+
+  def _use(self, key: str, change: int) -> None:
+    with self._usage_lock:
+      self._in_use[key] += change
+
+  def usage(self) -> tuple[int, int]:
+    """Request slots and connection slots in use now."""
+    with self._usage_lock:
+      return self._in_use['act'], self._in_use['conn']
 
   def get_request(self):
     request, address = super().get_request()
@@ -153,17 +174,44 @@ class _LocalHTTPServer(ThreadingHTTPServer):
 
   def process_request_thread(self, request, client_address):
     # Wait on the request's own thread so a full browser pool never blocks accepting.
+    started = self.request_log.clock() if self.request_log is not None else 0.0
     slots = self._admit(request)
     if slots is None:
+      self._turned_away(request, client_address, started, 'draining' if self._draining else 'busy_conn')
       self.shutdown_request(request)
       return
+    self._use('conn', 1)
     try:
       if self._draining:
+        self._turned_away(request, client_address, started, 'draining')
         self.shutdown_request(request)
       else:
         super().process_request_thread(request, client_address)
     finally:
+      self._use('conn', -1)
       slots.release()
+
+  def _turned_away(self, request, client_address, started: float, outcome: str) -> None:
+    """Log a connection closed before any handler saw it; its request is peeked, never read."""
+    log = self.request_log
+    if log is None:
+      return
+    record = log.begin(self.listener_name, log.next_conn(), 1, None, peer_port(client_address), started=started)
+    record.method, record.route = peek_request(request)
+    record.outcome = outcome
+    record.wait_ms = (log.clock() - started) * 1000
+    record.act, record.conns = self.usage()
+    record.max_act, record.max_conns = self.MAX_ACTIVE_REQUESTS, self.MAX_CONNECTIONS
+    log.finish(record)
+
+  def handle_error(self, request, client_address):
+    log = self.request_log
+    if log is not None:
+      error = sys.exc_info()[1]
+      if error is not None and error is not getattr(_logged, 'error', None):
+        log.error(self.listener_name, error)
+      _logged.error = None
+    super().handle_error(request, client_address)  # the traceback still goes to stderr
 
   @contextmanager
   def request_slot(self, request):
@@ -175,10 +223,13 @@ class _LocalHTTPServer(ThreadingHTTPServer):
       yield True
       return
     admitted = self._active.acquire(timeout=self.REQUEST_TIMEOUT)
+    if admitted:
+      self._use('act', 1)
     try:
       yield admitted
     finally:
       if admitted:
+        self._use('act', -1)
         self._active.release()
 
   def drain_requests(self, timeout: float) -> bool:
@@ -308,42 +359,125 @@ def static_asset(path: str, identity: tuple[int, int, int]):
 
 class _LocalHTTPHandler(BaseHTTPRequestHandler):
   protocol_version = 'HTTP/1.1'
+  # Set on remote listeners with a request log only; the local listener never builds a record.
+  request_log: RequestLog | None = None
+  request_record: Record | None = None
+
+  def setup(self):
+    super().setup()
+    log = getattr(self.server, 'request_log', None)
+    if log is not None:
+      self.request_log, self._listener = log, getattr(self.server, 'listener_name', 'galaxy')
+      self._connection_id, self._served = log.next_conn(), 0
+      self._first_port = peer_port(self.client_address)  # frpc's side, shown until a line of this connection is written
+      self.wfile = CountingWriter(self.wfile, self)
+      log.count(self._listener, 'conns')
 
   def parse_request(self):
     parsed = super().parse_request()
     # Rejected writes can leave unread bodies; only bodyless reads are reusable.
     if parsed and (self.command not in ('GET', 'HEAD') or 'Content-Length' in self.headers or 'Transfer-Encoding' in self.headers):
       self.close_connection = True
+    record = self.request_record
+    if parsed and record is not None:
+      record.method, record.route = self.command[:8], route_name(self.path)
+      record.length, record.ua = content_length(self.headers), ua_class(self.headers.get('User-Agent'))
     return parsed
+
+  def send_response_only(self, code, message=None):
+    record = self.request_record
+    if record is not None and record.status is None and code >= 200:
+      record.status = int(code)
+    super().send_response_only(code, message)
+
+  def send_header(self, keyword, value):
+    record = self.request_record
+    if record is not None and keyword.lower() == 'content-length':
+      record.expect = str(value)
+    super().send_header(keyword, value)
 
   def end_headers(self):
     if self.close_connection:
       self.send_header('Connection', 'close')
     super().end_headers()
+    record = self.request_record
+    if record is not None:
+      record.head = record.out  # what follows is the body
 
   def log_message(self, format, *args):  # noqa: A002 - Match BaseHTTPRequestHandler's keyword signature.
     pass
+
+  def log_error(self, format, *args):  # noqa: A002 - Match BaseHTTPRequestHandler's keyword signature.
+    record = self.request_record
+    if record is not None and format.startswith('Request timed out'):
+      record.timeout = True
+    super().log_error(format, *args)
 
   def handle_one_request(self):
     server = self.server
     if not isinstance(server, _LocalHTTPServer):
       return super().handle_one_request()
+    log = self.request_log
+    waiting_since = log.clock() if log is not None else 0.0
     # Wait for the next keep-alive request without holding a request slot.
-    if server.await_request(self.connection, self.rfile) != 'ready':
+    ended = server.await_request(self.connection, self.rfile)
+    if ended != 'ready':
       self.close_connection = True
+      if log is not None:
+        log.count(self._listener, IDLE_ENDS[ended])
       return
+    record = None
+    if log is not None:
+      self._served += 1
+      started = log.clock()
+      record = self.request_record = log.begin(self._listener, self._connection_id, self._served, (started - waiting_since) * 1000,
+                                               self._first_port, started=started)
+      record.max_act, record.max_conns = server.MAX_ACTIVE_REQUESTS, server.MAX_CONNECTIONS
+      record.method, record.route = parse_request_line(self.rfile.peek(512)[:512])  # known even if turned away
     with server.request_slot(self.connection) as admitted:
+      if record is not None and log is not None:
+        record.admitted = log.clock()
+        record.wait_ms = (record.admitted - record.started) * 1000
+        record.act, record.conns = server.usage()
       if not admitted:
         self.close_connection = True
+        if record is not None:
+          record.outcome = 'draining' if server._draining else 'busy_active'
+          self._finish_record()
         return
       super().handle_one_request()
+    if record is not None:
+      record.q = outq(self.connection)
+      self._finish_record()
+
+  def _finish_record(self, outcome: str | None = None, error: BaseException | None = None) -> None:
+    record, self.request_record = self.request_record, None
+    if record is None or self.request_log is None:
+      return
+    if outcome is not None:
+      record.outcome = outcome
+    if error is not None:
+      record.error = error_location(error) if outcome == 'exception' else type(error).__name__
+    self.request_log.finish(record)
+    if record.logged:
+      self._first_port = None
 
   def handle(self):
     try:
       super().handle()
-    except (BrokenPipeError, ConnectionResetError):
+    except (BrokenPipeError, ConnectionResetError) as error:
       # The browser can retire an in-flight fetch or speculative connection.
       self.close_connection = True
+      if self.request_log is not None:
+        if self.request_record is None:
+          self.request_log.count(self._listener, 'peer_close')  # reset while waiting for a request
+        else:
+          self._finish_record('client_gone', error)
+    except Exception as error:
+      if self.request_record is not None:
+        self._finish_record('exception', error)
+        _logged.error = error
+      raise
 
   def respond(self, status, body, content_type='application/json', cookie=None, *, asset_headers=None, cache_control=None):
     self.send_response(status)

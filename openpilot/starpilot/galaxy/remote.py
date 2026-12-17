@@ -20,6 +20,9 @@ from collections.abc import Callable
 import threading
 from typing import TypedDict
 
+from openpilot.starpilot.galaxy.request_log import (Record, RequestLog, content_length, error_location, parse_request_line, peek_request,
+                                                    peer_port, route_name)
+
 SLUG = re.compile(r"[A-Za-z0-9]{16}\Z")
 HASH = re.compile(r"[0-9a-f]{64}\Z")
 
@@ -264,9 +267,10 @@ class _GatewayAuthServer(ThreadingHTTPServer):
   block_on_close = False
   request_queue_size = 128  # frpc opens a loopback connection per call; the default backlog of 5 drops SYNs
 
-  def __init__(self, *args, on_busy: Callable[[], None] | None = None, **kwargs):
+  def __init__(self, *args, on_busy: Callable[[], None] | None = None, request_log: RequestLog | None = None, **kwargs):
     self.slots = threading.BoundedSemaphore(8)
     self.on_busy = on_busy
+    self.request_log = request_log
     super().__init__(*args, **kwargs)
 
   def get_request(self):
@@ -276,6 +280,16 @@ class _GatewayAuthServer(ThreadingHTTPServer):
 
   def process_request(self, request, client_address):
     if not self.slots.acquire(blocking=False):
+      log = self.request_log
+      if log is not None:
+        try:
+          # Only what already arrived: this is the accepting thread.
+          record = log.begin('auth', log.next_conn(), 1, None, peer_port(client_address))
+          record.method, record.route = peek_request(request)
+          record.outcome = 'busy'
+          log.finish(record)
+        except Exception:
+          pass
       self.shutdown_request(request)
       if self.on_busy is not None:
         try:
@@ -297,38 +311,101 @@ class _GatewayAuthServer(ThreadingHTTPServer):
 
 
 def make_gateway_auth_server(pairing: RemotePairing, dongle_id: str | Callable[[], str], *, port: int = 8083,
-                             on_busy: Callable[[], None] | None = None):
-  """Original Galaxy gateway's two loopback auth endpoints, without local web authority."""
+                             on_busy: Callable[[], None] | None = None, request_log: RequestLog | None = None):
+  """Original Galaxy gateway's two loopback auth endpoints, without local web authority.
+
+  With a request log, each call's outcome is logged by reason code only, never its body (authHash or session).
+  """
   class Handler(BaseHTTPRequestHandler):
+    request_record: Record | None = None
+
+    def setup(self):
+      super().setup()
+      if request_log is not None:
+        self.request_record = request_log.begin('auth', request_log.next_conn(), 1, None, peer_port(self.client_address))
+
+    def parse_request(self):
+      record = self.request_record
+      if record is not None:  # known even if the headers never arrive
+        record.method, record.route = parse_request_line(self.raw_requestline)
+      parsed = super().parse_request()
+      if parsed and record is not None:
+        record.method, record.route, record.length = self.command[:8], route_name(self.path), content_length(self.headers)
+      return parsed
+
+    def send_response_only(self, code, message=None):
+      record = self.request_record
+      if record is not None and record.status is None and code >= 200:
+        record.status = int(code)
+      super().send_response_only(code, message)
+
     def log_message(self, format, *args):  # noqa: A002 - Match BaseHTTPRequestHandler.
       pass
 
+    def log_error(self, format, *args):  # noqa: A002 - Match BaseHTTPRequestHandler.
+      record = self.request_record
+      if record is not None and format.startswith('Request timed out'):
+        record.timeout = True
+      super().log_error(format, *args)
+
+    def handle(self):
+      try:
+        super().handle()
+      except (BrokenPipeError, ConnectionResetError) as error:
+        self._outcome('client_gone', type(error).__name__)
+        raise
+      except Exception as error:
+        self._outcome('exception', error_location(error))
+        raise
+
+    def finish(self):
+      try:
+        super().finish()
+      finally:
+        record, self.request_record = self.request_record, None
+        if record is not None and request_log is not None:
+          request_log.finish(record)
+
+    def _outcome(self, outcome: str, error: str) -> None:
+      if self.request_record is not None:
+        self.request_record.outcome, self.request_record.error = outcome, error
+
+    def _answer(self, reason: str) -> None:
+      if self.request_record is not None:
+        self.request_record.reason = reason
+
+    def _refuse(self, code: int, reason: str) -> None:
+      self._answer(reason)
+      self.send_error(code)
+
     def do_POST(self):
       if self.path not in ('/glxylogin', '/glxyverify'):
-        self.send_error(404)
+        self._refuse(404, 'path')
         return
       record = pairing.read()
       try:
         length = int(self.headers.get('Content-Length', ''))
       except ValueError:
         length = -1
-      if record is None or not 1 <= length <= 128 or self.headers.get('Transfer-Encoding') is not None:
-        self.send_error(403)
+      chunked = self.headers.get('Transfer-Encoding') is not None
+      if record is None or not 1 <= length <= 128 or chunked:
+        self._refuse(403, 'nopair' if record is None else 'chunked' if chunked else 'len')
         return
       try:
         body = self.rfile.read(length).decode('ascii').strip()
       except (OSError, UnicodeError):
-        self.send_error(403)
+        self._refuse(403, 'read')
         return
       expected = record['authHash'] if self.path == '/glxylogin' else record['session']
       if not hmac.compare_digest(body, expected):
-        self.send_error(403)
+        self._refuse(403, 'mismatch')
         return
       device_id = dongle_id() if callable(dongle_id) else dongle_id
       if self.path == '/glxylogin' and not device_id:
-        self.send_error(503)
+        self._refuse(503, 'no_dongle')
         return
       data = json.dumps({'dongle_id': device_id, 'token': record['session']}).encode() if self.path == '/glxylogin' else b''
+      self._answer('login_ok' if self.path == '/glxylogin' else 'verify_ok')
       self.send_response(200)
       self.send_header('Content-Type', 'application/json')
       self.send_header('Content-Length', str(len(data)))
@@ -336,4 +413,4 @@ def make_gateway_auth_server(pairing: RemotePairing, dongle_id: str | Callable[[
       self.end_headers()
       self.wfile.write(data)
 
-  return _GatewayAuthServer(('127.0.0.1', port), Handler, on_busy=on_busy)
+  return _GatewayAuthServer(('127.0.0.1', port), Handler, on_busy=on_busy, request_log=request_log)

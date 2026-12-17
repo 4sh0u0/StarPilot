@@ -9,6 +9,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from unittest import mock
@@ -16,6 +17,8 @@ from unittest import mock
 from opendbc.car.structs import car
 from openpilot.common.params import Params
 from openpilot.starpilot.galaxy import managed
+from openpilot.starpilot.galaxy.remote import RemotePairing
+from openpilot.starpilot.galaxy.request_log import RequestLog
 from openpilot.starpilot.galaxy.server import make_server
 from openpilot.system.manager.process import PythonProcess, ensure_running
 from openpilot.system.manager.process_config import managed_processes
@@ -64,14 +67,14 @@ def factory(port, host):
   return server
 
 managed.make_server = factory
-def remote_factory(local):
-  remote = make_remote_server(local, port=0)
+def remote_factory(local, **kwargs):
+  remote = make_remote_server(local, port=0, **kwargs)
   (root / 'remote-port.tmp').write_text(str(remote.server_port))
   (root / 'remote-port.tmp').replace(root / 'remote-port')
   return remote
 managed.make_remote_server = remote_factory
 # The cloudflared listener's fixed port would collide between concurrent children.
-managed.make_tunnel_server = lambda local: make_tunnel_server(local, port=0)
+managed.make_tunnel_server = lambda local, **kwargs: make_tunnel_server(local, port=0, **kwargs)
 managed.default_remote_pairing = lambda: pairing
 managed.make_gateway_auth_server = lambda pairing, dongle_id, **kwargs: make_gateway_auth_server(pairing, dongle_id, port=0, **kwargs)
 managed.main()
@@ -117,6 +120,30 @@ class ManagedGalaxyTest(unittest.TestCase):
       with self.assertRaisesRegex(RuntimeError, 'STARPILOT_GALAXY_DISABLE=1'):
         managed.main()
       make.assert_not_called()
+
+  def test_one_request_log_reaches_every_remote_listener_and_the_supervisor(self):
+    with tempfile.TemporaryDirectory() as directory, mock.patch.dict(os.environ, {}, clear=False):
+      os.environ.pop('STARPILOT_GALAXY_DISABLE', None)
+      pairing = RemotePairing(Path(directory))
+      served = {}
+
+      def serve(server, *, extra_servers=(), tunnel=None):
+        served['extras'], served['tunnel'] = extra_servers, tunnel
+
+      with mock.patch.object(managed, 'make_server'), mock.patch.object(managed, 'default_remote_pairing', return_value=pairing), \
+           mock.patch.object(managed, 'make_remote_server') as remote, mock.patch.object(managed, 'make_tunnel_server') as tunnel, \
+           mock.patch.object(managed, 'make_gateway_auth_server') as auth, mock.patch.object(managed, 'serve_managed', side_effect=serve), \
+           mock.patch.object(managed, 'supervise_tunnel') as supervise, mock.patch.object(managed, 'run_mdns'), \
+           mock.patch.object(RequestLog, 'close', autospec=True) as close:
+        managed.main()
+        served['tunnel'](threading.Event())
+      log = remote.call_args.kwargs['request_log']
+      self.assertIsInstance(log, RequestLog)
+      self.assertEqual(log.path, Path(directory) / 'remote-requests.log')
+      self.assertIs(tunnel.call_args.kwargs['request_log'], log)
+      self.assertIs(auth.call_args.kwargs['request_log'], log)
+      self.assertIs(supervise.call_args.kwargs['request_log'], log)
+      close.assert_called_once_with(log)
 
   def test_port_collision_does_not_fall_back_to_another_interface(self):
     with socket.socket() as held:
@@ -255,6 +282,12 @@ class ManagedGalaxyTest(unittest.TestCase):
           self.assertEqual(child.returncode, 0, stderr)
           self.assertLess(time.monotonic() - stopped_at, 5)
           self.assertEqual((root / 'closed').exists(), mode == 'remote-normal')
+          # The remote listener's outcome log is written beside the pairing, its last minute summed up on exit.
+          requests = (root / 'pairing' / 'remote-requests.log').read_text()
+          self.assertNotIn(slug, requests)
+          if mode == 'remote-normal':
+            self.assertIn('[SUM] galaxy', requests)
+            self.assertIn(' req=1 ok=1 ', requests)
           with self.assertRaises(OSError):
             socket.create_connection(('127.0.0.1', port), timeout=1)
         finally:

@@ -3648,20 +3648,22 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
 TUNNEL_HOST = re.compile(r'[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?(?::[0-9]{1,5})?')
 
 
-def make_tunnel_server(local_server, *, port=8085):
+def make_tunnel_server(local_server, *, port=8085, request_log=None):
   """Loopback listener for cloudflared: same owners and sessions, always password auth, never local access."""
   server = _LocalHTTPServer(('127.0.0.1', port), local_server.RequestHandlerClass)
   server.tunnel_transport = True
   # cloudflared keeps up to 100 idle connections; past the connection slots, the oldest idle ones give way.
   server.idle_timeout = TUNNEL_IDLE_TIMEOUT
+  server.request_log, server.listener_name = request_log, 'tunnel'
   return server
 
 
-def make_remote_server(local_server, *, port=8084):
+def make_remote_server(local_server, *, port=8084, request_log=None):
   """Share local owners and sessions while forcing all tunnel requests through password auth."""
   server = _LocalHTTPServer(('127.0.0.1', port), local_server.RequestHandlerClass)
   server.remote_transport = True
   server.idle_timeout = REMOTE_IDLE_TIMEOUT
+  server.request_log, server.listener_name = request_log, 'galaxy'
   return server
 
 
