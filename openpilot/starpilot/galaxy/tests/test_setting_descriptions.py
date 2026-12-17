@@ -36,9 +36,10 @@ def test_generated_inventory_matches_actual_canonical_field_and_button_sources()
     assert set(scalars) <= keys
     assert {'long_repair:' + key for key in scalars} <= keys
   assert {'wheel:' + key for key in WHEEL_KEYS} <= keys
-  for section in ('cem', 'ccm'):
-    assert {'conditional:' + section + ':' + field for field in
-            BOOLEAN_FIELDS[section] | NUMBER_FIELDS[section] | {'persist_manual'}} <= keys
+  # The conditional driving-mode pages are retired; only the Enhanced Stops fields keep Galaxy rows.
+  stops = {'stop_lights', 'model_stop_s'}
+  assert stops <= BOOLEAN_FIELDS['cem'] | NUMBER_FIELDS['cem']
+  assert {key for key in keys if key.startswith(('conditional:cem:', 'conditional:ccm:'))} == {'conditional:cem:' + field for field in stops}
   for name in ('traffic', 'aggressive', 'standard', 'relaxed'):
     for category in CATEGORY_HELP:
       assert 'profile:' + name + ':' + category in keys
@@ -72,8 +73,8 @@ def test_real_warning_kept_after_purpose_and_false_blanket_next_drive_removed():
   pending = FeatureRow('AlwaysOnLateral', 'Always On Lateral', 'On', reason='Applies after the next startup')
   assert 'pending vehicle configuration' in description(pending)
   assert 'pending vehicle configuration' not in description(replace(pending, reason='Keep steering assistance available'))
-  assert 'below' in purpose(FeatureRow('conditional:cem:speed_mps', 'Speed', '20'))
-  assert 'at or above' in purpose(FeatureRow('conditional:ccm:speed_mps', 'Speed', '20'))
+  assert 'Enhanced Stops' in purpose(FeatureRow('conditional:cem:stop_lights', 'Stop lights', 'On'))
+  assert 'look for a stop' in purpose(FeatureRow('conditional:cem:model_stop_s', 'Model stop time', '3'))
   camera = FeatureRow('SLCPriority1', 'Primary source', 'Vision',
                       reason='Camera signs are unavailable; choose a connected source')
   assert description(camera).startswith(purpose(camera))

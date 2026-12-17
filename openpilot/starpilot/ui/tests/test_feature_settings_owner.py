@@ -65,8 +65,9 @@ class FeatureSettingsOwnerTests(FeatureSettingsOwnerFixture):
       ("lane", "LaneCenteringStrength", "LaneCentering"),
       ("profiles", "profile:stopped_gap", "profile:global_acceleration"),
       ("lane_change", "lane_change:width", "lane_change:delay"),
-      ("lane_change", "conditional:cem:signal_lane_width_m", "lane_change:auto"),
-      ("conditional/cem", "conditional:cem:speed_mps", "conditional:cem:lead"),
+      # The Driving Modes pages and the signal-lane rows were retired upstream; the remaining
+      # saved stop settings now live on the Long Planner page.
+      ("profiles", "conditional:cem:model_stop_s", "conditional:cem:stop_lights"),
     ):
       state = snapshot(page)
       rows = {row.key: row for row in state.rows}

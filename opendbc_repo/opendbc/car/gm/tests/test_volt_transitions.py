@@ -590,6 +590,69 @@ class TestVoltAscmPedalProfiles(unittest.TestCase):
 
 
 class TestVoltCameraLaunchCurrentSchema(unittest.TestCase):
+  def test_ascm_legacy_brake_bus_requires_exact_profile_and_startup_layout(self):
+    from opendbc.car.gm.aol import qualified_gm
+    from opendbc.car.gm.values import is_volt_one_pedal
+    from opendbc.car.gm.tests.test_ascm_intercept import params
+    from openpilot.starpilot.vehicle_preferences import VehicleStartupPreferences
+
+    for pedal, radar, auto_hold, one_pedal in (
+      (False, True, False, False), (True, True, False, False), (True, False, False, False),
+      (False, True, True, False), (True, True, True, False),
+      (False, True, False, True), (True, True, False, True),
+      (False, True, True, True), (True, True, True, True),
+    ):
+      cp = volt_ascm_pedal_params(be=False, radar=radar) if pedal else params(
+        CAR.CHEVROLET_VOLT_ASCM, sascm=True, accelerator=False, radar=True, alpha=True)
+      cp.carVin = '1G1RD6S50JU000001'
+      pt = {0xF1: 6, 0xC9: 8, 0x180: 4, 0x184: 8, 0x1C4: 8, 0x1E1: 7, 0x2FF: 4, 0x348: 5, 0x34A: 5, 0x370: 6}
+      if pedal:
+        pt[0x201] = 6
+      startup = {0: pt, 1: {0x460: 8, 0x474: 8} if radar else {}, 2: dict(pt)}
+      prefs = VehicleStartupPreferences(gm_auto_hold=auto_hold, volt_one_pedal=one_pedal)
+      stock_cp = prefs.prepare(cp.as_reader().as_builder())
+      prefs.finalize(stock_cp)
+      stock = CarInterface(stock_cp)
+      self.assertFalse(stock.CC.volt_ascm_camera_brake)
+      cp = prefs.prepare(cp, fingerprints=startup)
+      ci = CarInterface(cp)
+      prefs.finalize(cp)
+      prefs.configure_controller(ci)
+      self.assertTrue(qualified_gm(cp))
+      self.assertEqual(ci.CC.volt_ascm_camera_brake, radar)
+      self.assertEqual(ci.CC.gm_auto_hold, auto_hold)
+      self.assertEqual(is_volt_one_pedal(cp), one_pedal)
+      expected = 0xEA00 + int(pedal) + 2 * int(auto_hold) + 4 * int(one_pedal) if radar else stock_cp.safetyConfigs[0].safetyParam
+      self.assertEqual(cp.safetyConfigs[0].safetyParam, expected)
+      command = structs.CarControl.new_message().as_reader()
+      stock.update([(1_000_000_000, [])])
+      ci.update([(1_000_000_000, [])])
+      _, original = stock.apply(command, 1_000_000_000)
+      _, candidate = ci.apply(command, 1_000_000_000)
+      self.assertEqual([(addr, data, 2 if addr == 0x315 and radar else bus) for addr, data, bus in original], candidate)
+      self.assertTrue(any(addr == 0x315 for addr, _, _ in candidate))
+
+  def test_ascm_pedal_resume_uses_the_controller_clock(self):
+    from unittest.mock import patch
+    from openpilot.starpilot.controller_extensions import configure_controller
+    from openpilot.starpilot.vehicle_preferences import VehicleStartupPreferences
+
+    for radar in (False, True):
+      ci = CarInterface(volt_ascm_pedal_params(be=False, radar=radar))
+      VehicleStartupPreferences(volt_sng=True).configure_controller(ci)
+      with patch('openpilot.starpilot.controller_extensions.messaging.SubMaster'):
+        configure_controller(ci, None)
+      resume = ci.CC.volt_sng_plan_input
+      self.assertEqual(ci.CS.steering_authority.enabled, radar)
+      self.assertEqual(resume.boottime, radar)
+      resume.sm['longitudinalPlan'].shouldStop = False
+      with patch.object(resume.freshness, 'current', return_value=True), \
+           patch('openpilot.starpilot.controller_extensions.time.CLOCK_BOOTTIME', 7, create=True), \
+           patch('openpilot.starpilot.controller_extensions.time.clock_gettime_ns', return_value=3_000_000_000), \
+           patch('openpilot.starpilot.controller_extensions.time.monotonic_ns', return_value=2_000_000_000):
+        self.assertTrue(resume.update(3_000_000_000 if radar else 2_000_000_000))
+        self.assertFalse(resume.update(2_000_000_000 if radar else 3_000_000_000))
+
   def test_actual_parser_launch_preserves_physical_standstill_bypass(self):
     from opendbc.can import CANPacker
     from opendbc.car import Bus

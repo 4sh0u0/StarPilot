@@ -73,6 +73,7 @@ class CardIntentTests(unittest.TestCase):
     sm.seen = dict.fromkeys(services, True)
     sm.logMonoTime = dict.fromkeys(services, now)
     sd = SelfdriveD.__new__(SelfdriveD)
+    sd.requested_experimental_mode = False  # __init__ default; step() copies it into experimental_mode
     sd.CP = cp.as_reader()
     sd.initialized, sd.enabled, sd.active = True, True, True
     sd.aol_replay, sd.axis_transport_required = True, True
@@ -113,7 +114,7 @@ class CardIntentTests(unittest.TestCase):
     with mock.patch('openpilot.selfdrive.selfdrived.selfdrived.time.monotonic_ns', return_value=now), \
          mock.patch.object(sd, 'sm', sm, create=True), mock.patch.object(sd, 'data_sample', side_effect=lambda: sample_car_state(sd, state, now)), \
          mock.patch.object(sd, 'update_events'), mock.patch.object(sd, 'update_alerts'), \
-         mock.patch.object(sd, 'update_conditional_mode'), mock.patch.object(sd, 'publish_selfdriveState'), mock.patch.object(sd, 'publish_axis_proof'), \
+         mock.patch.object(sd, 'publish_selfdriveState'), mock.patch.object(sd, 'publish_axis_proof'), \
          mock.patch('openpilot.selfdrive.selfdrived.selfdrived.aol_no_entry', wraps=aol_no_entry) as veto:
       for pressed in (True, False, None):
         retained = step(pressed=pressed)
@@ -183,6 +184,7 @@ class CardIntentTests(unittest.TestCase):
     sm.valid = sm.alive = sm.seen = dict.fromkeys(services, True)
     sm.logMonoTime = dict.fromkeys(services, now)
     sd = SelfdriveD.__new__(SelfdriveD)
+    sd.requested_experimental_mode = False  # __init__ default; step() copies it into experimental_mode
     sd.CP = cp
     sd.initialized, sd.enabled, sd.active = True, False, False
     sd.aol_replay, sd.axis_transport_required = True, True
@@ -214,7 +216,7 @@ class CardIntentTests(unittest.TestCase):
          mock.patch.object(sd, 'sm', sm, create=True), \
          mock.patch.object(sd, 'data_sample', side_effect=lambda: sample_car_state(sd, state, now)), \
          mock.patch.object(sd, 'update_events'), mock.patch.object(sd, 'update_alerts'), \
-         mock.patch.object(sd, 'update_conditional_mode'), mock.patch.object(sd, 'publish_selfdriveState'), mock.patch.object(sd, 'publish_axis_proof'):
+         mock.patch.object(sd, 'publish_selfdriveState'), mock.patch.object(sd, 'publish_axis_proof'):
       combined = step(1.40, armed=False, long_requested=True,
                       event=log.OnroadEvent.EventName.buttonEnable)
       self.assertEqual(combined.mode, 'combined')
@@ -1278,7 +1280,7 @@ class IpcAxisContractTests(availability_fixture.IoniqAuthorityFixture):
     sd.nostalgia_paddle_cancel = False
     self.enterContext(mock.patch.object(sd, 'data_sample', car_state))
     self.enterContext(mock.patch.object(sd, 'update_events', lambda _cs: sd.events.clear()))
-    sd.update_conditional_mode = mock.Mock()
+    sd.requested_experimental_mode = False  # __init__ default; step() copies it into experimental_mode
     sd.publish_selfdriveState = mock.Mock()
     sd.publish_axis_proof = mock.Mock()
 
@@ -1360,7 +1362,7 @@ class IpcAxisContractTests(availability_fixture.IoniqAuthorityFixture):
     state.steerFaultTemporary = True
     self.enterContext(mock.patch.object(sd, 'data_sample', return_value=state))
     self.enterContext(mock.patch.object(sd, 'update_events', lambda _cs: sd.events.clear()))
-    sd.update_conditional_mode = mock.Mock()
+    sd.requested_experimental_mode = False  # __init__ default; step() copies it into experimental_mode
     sd.publish_selfdriveState = mock.Mock()
     sd.publish_axis_proof = mock.Mock()
     native = SimpleNamespace(requestedLateral=False, requestedLongitudinal=False,
@@ -1600,7 +1602,7 @@ class IpcAxisContractTests(availability_fixture.IoniqAuthorityFixture):
         sd.events, sd.state_machine = Events(), StateMachine()
         sd.events_prev = []
         sd.update_alerts = mock.Mock()
-        sd.update_conditional_mode = mock.Mock()
+        sd.requested_experimental_mode = False  # __init__ default; step() copies it into experimental_mode
         sd.publish_selfdriveState = mock.Mock()
         sd.publish_axis_proof = mock.Mock()
         self.enterContext(mock.patch.object(sd, 'update_events', lambda _cs, sd=sd: sd.events.clear()))
@@ -1855,7 +1857,7 @@ class IpcAxisContractTests(availability_fixture.IoniqAuthorityFixture):
         sd.events, sd.state_machine = Events(), StateMachine()
         sd.events_prev = []
         sd.update_alerts = mock.Mock()
-        sd.update_conditional_mode = mock.Mock()
+        sd.requested_experimental_mode = False  # __init__ default; step() copies it into experimental_mode
         sd.publish_selfdriveState = mock.Mock()
         sd.publish_axis_proof = mock.Mock()
         self.enterContext(mock.patch.object(sd, 'update_events', lambda _cs, sd=sd: sd.events.clear()))
@@ -1931,7 +1933,7 @@ class IpcAxisContractTests(availability_fixture.IoniqAuthorityFixture):
       sd.nostalgia_paddle_cancel = False
       self.enterContext(mock.patch.object(sd, 'data_sample', car_state))
       sd.update_alerts = mock.Mock()
-      sd.update_conditional_mode = mock.Mock()
+      sd.requested_experimental_mode = False  # __init__ default; step() copies it into experimental_mode
       sd.publish_selfdriveState = mock.Mock()
       sd.publish_axis_proof = mock.Mock()
       self.enterContext(mock.patch.object(sd, 'update_events',

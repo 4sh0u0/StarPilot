@@ -56,19 +56,20 @@ def test_camera_scc_factory_offers_long_without_hda2_takeover(offset):
 
 
 @pytest.mark.parametrize('offset', (0, 4))
-def test_external_hda2_settings_explain_opt_in_without_claiming_stock_acc_authority(offset):
+def test_external_hda2_settings_do_not_claim_stock_acc_authority(offset):
   _, stock, _ = ioniq6_profiles(bus_offset=offset, alternate=True)
   with TemporaryDirectory() as root:
     params = Params(root)
     params.put_bool('ExperimentalMode', True, block=True)
+
     class Toggle:
       def __init__(self):
         self.action_item = self
-        self.description = ''
+        self.enabled = None
+
       def set_enabled(self, enabled):
         self.enabled = enabled
-      def set_description(self, description):
-        self.description = description
+
       def set_state(self, state):
         self.state = state
     panel = toggles.TogglesLayout.__new__(toggles.TogglesLayout)
@@ -76,17 +77,16 @@ def test_external_hda2_settings_explain_opt_in_without_claiming_stock_acc_author
     panel._is_release = False
     panel._initial_cruise_speed = Mock()
     panel._long_personality_setting = SimpleNamespace(action_item=Toggle())
-    panel._toggles = {'ExperimentalMode': Toggle(), 'IsRhdDetected': Toggle()}
+    # The End to End toggle (and its alpha-long opt-in description) is no longer part of this panel.
+    panel._toggles = {'IsRhdDetected': Toggle()}
     panel._toggle_defs = {}
     panel._locked_toggles = set()
-    panel._update_experimental_mode_icon = Mock()
     panel._slc_offsets = SimpleNamespace(_raw=lambda key: None)
     panel._localization = SimpleNamespace(snapshot=lambda: SimpleNamespace(rows=(None, SimpleNamespace(source=None, available=True))))
     ui = SimpleNamespace(CP=stock, has_longitudinal_control=False, update_params=lambda: None)
     with patch.object(toggles, 'ui_state', ui):
       panel._update_toggles()
-    assert 'Enable the openpilot longitudinal control (alpha)' in panel._toggles['ExperimentalMode'].description
-    assert not panel._toggles['ExperimentalMode'].enabled
+    assert panel._long_personality_setting.action_item.enabled is False
     assert params.get_bool('ExperimentalMode')
 
 

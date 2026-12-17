@@ -34,7 +34,7 @@ from functools import lru_cache
 from openpilot.cereal import messaging
 from openpilot.selfdrive.controls.radard import get_RadarState_from_vision
 from openpilot.starpilot.conditional_mode.stop_release import StoppedLeadRelease
-from openpilot.starpilot.longitudinal.tests import test_cem_green_release as green
+from openpilot.starpilot.conditional_mode.tests.test_projection import BOOT, MONO, CallerFrame, serialized_scene
 from openpilot.starpilot.tests.test_ford_recorded_departure import _motion_payloads, _samples
 
 
@@ -45,7 +45,7 @@ def recorded_motion():
 
 def scene(now, vision=False):
   motion = recorded_motion()
-  payloads = _motion_payloads(green.serialized_scene(stamp=green.BOOT + now - green.MONO - 2_000_000,
+  payloads = _motion_payloads(serialized_scene(stamp=BOOT + now - MONO - 2_000_000,
     speed=0., standstill=True), motion)
   for service in ('carControl', 'controlsState'):
     event = messaging.new_message(service)
@@ -57,7 +57,7 @@ def scene(now, vision=False):
       if lead.present:
         raw = model.leadsV3[slot]
         lead.from_dict(get_RadarState_from_vision(raw, payloads['carState'].vEgo, model.velocity.x[0], raw.prob))
-  return green.CallerFrame(payloads, now - 2_000_000)
+  return CallerFrame(payloads, now - 2_000_000)
 
 
 @pytest.mark.parametrize('brand', BRANDS)
@@ -76,8 +76,8 @@ def test_shared_release_preserves_native_target_with_radar_or_correlated_vision(
                             force_stop_plan=SimpleNamespace(forcing=False, should_stop=False))
   results = []
   for tick in range(13):
-    now = green.MONO + 1_000_000_000 + tick * 50_000_000
-    results.append(owner.sample(scene(now, vision), cp, planner, detector, now_ns=now, drive_id=green.MONO-1_000_000_000))
+    now = MONO + 1_000_000_000 + tick * 50_000_000
+    results.append(owner.sample(scene(now, vision), cp, planner, detector, now_ns=now, drive_id=MONO-1_000_000_000))
     assert planner.output_a_target == .5 and planner.output_should_stop is False
   assert not any(results[:10]) and all(results[10:])
 
@@ -92,7 +92,7 @@ def test_vision_release_requires_continuous_corroboration_and_native_go(defect):
                             force_stop_plan=SimpleNamespace(forcing=False, should_stop=False))
   results = []
   for tick in range(13):
-    now = green.MONO + 1_000_000_000 + tick * 50_000_000
+    now = MONO + 1_000_000_000 + tick * 50_000_000
     sm = scene(now, True)
     if defect == 'mismatched-model':
       sm['radarState'].leadOne.dRel += 1.
@@ -116,55 +116,8 @@ def test_vision_release_requires_continuous_corroboration_and_native_go(defect):
       cp.carFingerprint = str(tick)
     elif defect == 'source-change' and tick % 2:
       sm = scene(now, False)
-    results.append(owner.sample(sm, cp, planner, detector, now_ns=now, drive_id=green.MONO-1_000_000_000))
+    results.append(owner.sample(sm, cp, planner, detector, now_ns=now, drive_id=MONO-1_000_000_000))
   assert not any(results)
-
-
-@pytest.mark.parametrize('vision', [False, True])
-def test_niro_actual_cem_hold_releases_only_after_native_go(monkeypatch, vision):
-  from opendbc.car.hyundai.values import CAR
-  from openpilot.selfdrive.controls.lib.longitudinal_planner import LongitudinalPlanner
-  case = green.CemGreenCallerTests(methodName='runTest')
-  case.setUp()
-  case.cp = interfaces[CAR.KIA_NIRO_EV].get_non_essential_params(CAR.KIA_NIRO_EV)
-  case.cp.openpilotLongitudinalControl = True
-  case.cp.pcmCruise = False
-  case.planner = LongitudinalPlanner(case.cp, init_v=4.27)
-  try:
-    case.prime()
-    original = green.serialized_scene
-    samples = [sample for sample in _samples() if 334.29 <= sample['routeSeconds'] <= 335.3]
-    motion = samples[0]
-    def moving_lead(**kwargs):
-      payloads = _motion_payloads(original(**kwargs), motion)
-      if vision:
-        model = payloads['modelV2']
-        for slot, lead in enumerate((payloads['radarState'].leadOne, payloads['radarState'].leadTwo)):
-          if lead.present:
-            raw = model.leadsV3[slot]
-            lead.from_dict(get_RadarState_from_vision(raw, payloads['carState'].vEgo, model.velocity.x[0], raw.prob))
-      return payloads
-    monkeypatch.setattr(green, 'serialized_scene', moving_lead)
-    observations = []
-    original_sample = StoppedLeadRelease.sample
-    def observed(owner, sm, cp, planner, detector, **kwargs):
-      before = float(planner.output_a_target), bool(planner.output_should_stop)
-      released = original_sample(owner, sm, cp, planner, detector, **kwargs)
-      observations.append((released, before, float(planner.output_a_target), bool(planner.output_should_stop)))
-      return released
-    monkeypatch.setattr(StoppedLeadRelease, 'sample', observed)
-    results = []
-    for motion in samples:
-      _, _, held, plan = case.cycle(stopped=True, position=motion['model']['position']['x'],
-        velocity=motion['model']['velocity']['x'], should_stop=False,
-        desired_accel=motion['model']['action']['desiredAcceleration'], lead=True)
-      results.append((held, plan.shouldStop, plan.aTarget))
-    assert any(released for released, _, _, _ in observations), (observations, results)
-    assert all(before == (target, stop) for _, before, target, stop in observations)
-    assert any(not held and not stop and target > .1 for held, stop, target in results)
-    assert not case.owner.mode.projector.stop_detector.committed
-  finally:
-    case.doCleanups()
 
 
 @pytest.mark.parametrize(('fingerprint', 'slot', 'velocity', 'prefix_distance', 'clear'), [
@@ -182,13 +135,13 @@ def test_departure_tolerates_only_bounded_model_y_prefix_noise(fingerprint, slot
                             force_stop_plan=SimpleNamespace(forcing=False, should_stop=False))
   results = []
   for tick in range(13):
-    now = green.MONO + 1_000_000_000 + tick * 50_000_000
+    now = MONO + 1_000_000_000 + tick * 50_000_000
     sm = scene(now, True)
     model = sm['modelV2']
     xs, velocities = list(model.position.x), list(model.velocity.x)
     xs[4], velocities[slot] = prefix_distance, velocity
     model.position.x, model.velocity.x = xs, velocities
-    results.append(owner.sample(sm, cp, planner, detector, now_ns=now, drive_id=green.MONO-1_000_000_000))
+    results.append(owner.sample(sm, cp, planner, detector, now_ns=now, drive_id=MONO-1_000_000_000))
   assert not any(results[:10])
   assert results[10:] == [clear] * 3
 
@@ -203,7 +156,7 @@ def test_shorter_turn_path_can_release_only_with_matching_lead_and_no_stop(case)
                             force_stop_plan=SimpleNamespace(forcing=False, should_stop=False))
   results = []
   for tick in range(13):
-    now = green.MONO + 1_000_000_000 + tick * 50_000_000
+    now = MONO + 1_000_000_000 + tick * 50_000_000
     sm = scene(now, True)
     car, model = sm['carState'], sm['modelV2']
     car.leftBlinker, car.rightBlinker = case not in ('no-signal', 'opposite-signal'), case == 'opposite-signal'
@@ -226,6 +179,6 @@ def test_shorter_turn_path_can_release_only_with_matching_lead_and_no_stop(case)
         lead.from_dict(get_RadarState_from_vision(raw, car.vEgo, model.velocity.x[0], raw.prob))
         if case == 'no-lead':
           lead.present = False
-    results.append(owner.sample(sm, cp, planner, detector, now_ns=now, drive_id=green.MONO-1_000_000_000))
+    results.append(owner.sample(sm, cp, planner, detector, now_ns=now, drive_id=MONO-1_000_000_000))
   assert not any(results[:10])
   assert results[10:] == [case in ('matched-turn', 'duplicate', 'prefix-noise')] * 3
