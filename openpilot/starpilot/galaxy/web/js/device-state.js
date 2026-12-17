@@ -1,10 +1,14 @@
 import { SnapshotFeed } from "./snapshot-feed.js"
 
 const STATES = Object.freeze({ parked: "Parked", driving: "Driving", standby: "Standby" })
+const LONGEST_LEASE_MS = 3000
+// A remote tunnel spends a second or more on each reply, so the label waits this much past a reply's lease before it
+// reads as reconnecting; a reply that arrives within it still counts.
+export const REMOTE_STATE_SLACK_MS = 3000
 
 export const validDeviceState = (value) => value &&
   (value.state === null || Object.hasOwn(STATES, value.state)) &&
-  Number.isFinite(value.maxAgeMs) && value.maxAgeMs >= (value.state === null ? 0 : 1) && value.maxAgeMs <= 3000
+  Number.isFinite(value.maxAgeMs) && value.maxAgeMs >= (value.state === null ? 0 : 1) && value.maxAgeMs <= LONGEST_LEASE_MS
 
 // Reuse the authenticated request/deadline boundary; this lightweight endpoint
 // does not scan processes or start any device services.
@@ -23,6 +27,9 @@ export class DeviceStateFeed extends SnapshotFeed {
     this.lastState = null
     this.validUntil = this.retainUntil = 0
     this.presented = ""
+    this.slack = this.remote ? REMOTE_STATE_SLACK_MS : 0
+    // A reply is useless once it misses the longest lease plus that slack; stop waiting for it then.
+    if (this.remote) this.timeout = LONGEST_LEASE_MS + this.slack
   }
   stop() {
     this.cancelTimer(this.poll)
@@ -50,11 +57,11 @@ export class DeviceStateFeed extends SnapshotFeed {
     if (this.status === "loading") return
     const now = this.clock()
     const elapsed = now - this.startedAt
-    if (this.status === "ready" && this.data?.state !== null && elapsed >= 0 && this.data.maxAgeMs > elapsed) {
+    if (this.status === "ready" && this.data?.state !== null && elapsed >= 0 && this.data.maxAgeMs + this.slack > elapsed) {
       this.lastState = this.data.state
-      this.validUntil = this.startedAt + this.data.maxAgeMs
+      this.validUntil = this.startedAt + this.data.maxAgeMs + this.slack
       // Display continuity only. A missed poll never extends driving authority or this deadline.
-      this.retainUntil = this.validUntil + 5000
+      this.retainUntil = this.validUntil + (this.slack ? 10000 : 5000)
     }
     this.present()
     if (this.active && this.poll === null) {

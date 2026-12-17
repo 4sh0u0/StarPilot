@@ -4,10 +4,10 @@ import { ModelStatusFeed, ModelManagerFeed, ModelsPage, modelActionAllowed, fits
 assert.equal((ModelsPage.template.match(/v-if="m\.upstreamMaster === true"[^>]*>Upstream Master</g) || []).length, 2)
 
 const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve() }
-function fixture(bluetooth = false) {
+function fixture(bluetooth = false, remote = false) {
   const requests = [], states = [], timers = new Map()
   let now = 0, nextTimer = 0, unauthorized = 0
-  const feed = new ModelStatusFeed({ bluetooth, publish: (state) => states.push(state), unauthorized: () => { unauthorized++ },
+  const feed = new ModelStatusFeed({ bluetooth, remote, publish: (state) => states.push(state), unauthorized: () => { unauthorized++ },
     fetcher: (url, options) => new Promise((resolve) => requests.push({ url, signal: options.signal, resolve })),
     later: (fn, ms) => { timers.set(++nextTimer, { fn, due: now + ms }); return nextTimer },
     cancel: (id) => timers.delete(id) })
@@ -67,6 +67,55 @@ slow.advance(4000 + 15000)
 assert.equal(slow.requests[2].signal.aborted, true)
 assert.notEqual(slow.states.at(-1).status, "ready")
 slow.feed.stop()
+
+// A remote tunnel polls every 3 s, waits 10 s for a reply, and keeps a reading through failed polls until it is 15 s old.
+const far = fixture(false, true)
+far.feed.start()
+await far.reply(0, payload)
+far.advance(2999)
+assert.equal(far.requests.length, 1)
+far.advance(1)
+assert.equal(far.requests.length, 2)
+far.advance(2000) // a 2 s round trip is ordinary there
+await far.reply(1, payload)
+assert.ok(far.states.every(state => ["idle", "ready"].includes(state.status)), "round trips never read as stale")
+far.advance(3000)
+await far.reply(2, { error: "Not Found" }, 404)
+assert.equal(far.states.at(-1).status, "ready", "one lost reply keeps the current reading")
+assert.equal(far.states.at(-1).data.health, "active")
+far.advance(3000)
+assert.equal(far.requests.length, 4)
+far.advance(8999)
+assert.equal(far.states.at(-1).status, "ready")
+far.advance(1)
+assert.equal(far.states.at(-1).status, "stale", "15 s after the last reading it is stale, failed polls or not")
+assert.equal(far.states.at(-1).data, null)
+far.advance(999)
+assert.equal(far.requests[3].signal.aborted, false)
+far.advance(1)
+assert.equal(far.requests[3].signal.aborted, true, "a remote read is abandoned after 10 s")
+await far.reply(3, payload)
+assert.equal(far.states.at(-1).status, "stale", "an abandoned reply never restores the reading")
+far.advance(3000)
+assert.equal(far.requests.length, 5)
+await far.reply(4, { error: "Not Found" }, 404)
+assert.equal(far.states.at(-1).status, "unavailable", "with no current reading a failure shows at once")
+far.advance(3000)
+await far.reply(5, payload)
+assert.equal(far.states.at(-1).status, "ready")
+far.feed.stop()
+// Wi-Fi keeps its short lease: a 1 s round trip already reads as stale, and one failure clears the reading.
+const near = fixture()
+near.feed.start()
+await near.reply(0, payload)
+near.advance(1000)
+near.advance(1000)
+assert.equal(near.states.at(-1).status, "stale")
+await near.reply(1, payload)
+near.advance(1000)
+await near.reply(2, { error: "Not Found" }, 404)
+assert.equal(near.states.at(-1).status, "unavailable")
+near.feed.stop()
 
 const late = fixture()
 late.feed.start()

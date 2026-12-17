@@ -1,4 +1,4 @@
-import { requestJson } from "./startup.js"
+import { remoteConnection, requestJson } from "./startup.js"
 import { ref } from "../vendor/vue/vue.esm-browser.js"
 
 const language = ref(undefined)
@@ -187,9 +187,12 @@ export function localizeDocument(root, { language, messages }, records = new Wea
 // Recheck the language each minute and when shown; retry quickly only while it cannot be read.
 export const LANGUAGE_RECHECK_MS = 60000
 export const LANGUAGE_RETRY_MS = 2000
+// A full catalog can take many seconds through a remote tunnel: allow it that, and back off instead of fetching it every 2 s.
+export const REMOTE_LANGUAGE_TIMEOUT_MS = 20000
+export const REMOTE_LANGUAGE_RETRY_MAX_MS = 30000
 
-export function startLocalization(root = document.body, fetcher = fetch) {
-  let state = { language: "en", messages: {} }, stopped = false, timer, scheduled = false, generation = 0, request
+export function startLocalization(root = document.body, fetcher = fetch, { remote = remoteConnection } = {}) {
+  let state = { language: "en", messages: {} }, stopped = false, timer, scheduled = false, generation = 0, request, failures = 0
   const records = new WeakMap()
   const dirty = new Set()
   const observer = new MutationObserver(mutations => {
@@ -215,18 +218,24 @@ export function startLocalization(root = document.body, fetcher = fetch) {
     request?.abort()
     const current = ++generation
     request = new AbortController()
-    let delay = LANGUAGE_RETRY_MS
+    const far = remote()
+    let delay = far ? Math.min(REMOTE_LANGUAGE_RETRY_MAX_MS, LANGUAGE_RETRY_MS * 2 ** failures) : LANGUAGE_RETRY_MS
     try {
       const next = await requestJson(`./api/localization?language=${encodeURIComponent(state.language)}`,
-        { fetcher, timeout: 4000, request: { signal: request.signal } })
-      if (!stopped && current === generation && typeof next.language === "string" && next.messages && typeof next.messages === "object") {
-        state = next
-        activeMessages = next.messages
-        apply()
-        delay = LANGUAGE_RECHECK_MS
+        { fetcher, timeout: far ? REMOTE_LANGUAGE_TIMEOUT_MS : 4000, request: { signal: request.signal } })
+      if (!stopped && current === generation && typeof next.language === "string") {
+        if (next.messages && typeof next.messages === "object") {
+          state = next
+          activeMessages = next.messages
+          apply()
+          delay = LANGUAGE_RECHECK_MS
+        } else if (next.language === state.language) delay = LANGUAGE_RECHECK_MS // Galaxy sends no catalog for an unchanged language.
       }
     } catch { /* Keep the last confirmed language during connection loss. */ }
-    if (!stopped && current === generation) timer = setTimeout(refresh, delay)
+    if (!stopped && current === generation) {
+      failures = delay === LANGUAGE_RECHECK_MS ? 0 : failures + 1
+      timer = setTimeout(refresh, delay)
+    }
   }
   function shown() {
     if (globalThis.document?.visibilityState === "visible") refresh()

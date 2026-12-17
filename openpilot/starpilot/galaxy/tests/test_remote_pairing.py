@@ -11,6 +11,7 @@ import unittest
 from unittest import mock
 
 from openpilot.starpilot.galaxy.access import GalaxyAccessOwner
+from openpilot.starpilot.galaxy.http_server import REMOTE_IDLE_TIMEOUT
 from openpilot.starpilot.galaxy.remote import RemotePairing, RemoteTokens, gateway_cookie_valid, make_gateway_auth_server
 from openpilot.starpilot.galaxy.server import make_remote_server, make_server
 
@@ -57,6 +58,15 @@ class RemotePairingTest(unittest.TestCase):
     result = response.status, response.read(), dict(response.getheaders())
     connection.close()
     return result
+
+  def test_remote_listener_outwaits_frps_idle_connections(self):
+    # frps 0.67 reuses an idle connection for up to 60 s from when it has read the response, which a congested
+    # tunnel can delay by many seconds; the LAN listener keeps its short wait.
+    self.assertGreater(REMOTE_IDLE_TIMEOUT, 60)
+    self.assertGreaterEqual(REMOTE_IDLE_TIMEOUT - 60, 60)
+    self.assertEqual(self.remote.idle_timeout, REMOTE_IDLE_TIMEOUT)
+    self.assertIsNone(self.local.idle_timeout)
+    self.assertEqual((self.local.request_queue_size, self.remote.request_queue_size), (128, 128))
 
   def test_app_key_export_requires_direct_session_or_matching_gateway_cookie(self):
     for path in ('/api/galaxy/session', '/api/galaxy/session/qr.svg'):
@@ -140,6 +150,11 @@ class RemotePairingTest(unittest.TestCase):
     self.assertEqual(self.request(self.remote, '/api/system/monitor', host=f'{slug}.devices.local', cookie=local_cookie)[0], 401)
     gateway_cookie = f"galaxy_session={slug}%3A{record['session']}"
     self.assertEqual(self.request(self.remote, f'/{slug}', host=f'{slug}.devices.local')[0], 308)
+    # The browser widens its timeouts only on the remote link; the local listener's runtime stays as it was.
+    status, body, _ = self.request(self.remote, f'/{slug}/data/runtime.json', host=f'{slug}.devices.local')
+    self.assertEqual(status, 200)
+    self.assertIs(json.loads(body)['remote'], True)
+    self.assertNotIn('remote', json.loads(self.request(self.local, '/data/runtime.json')[1]))
     self.assertEqual(self.request(self.remote, f'/{slug}/api/system/monitor',
                                   host=f'{slug}.devices.local', cookie=gateway_cookie)[0], 200)
     remote_origin = 'https://galaxy.firestar.link'

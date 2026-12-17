@@ -1,12 +1,14 @@
 """FRPC supervision: bounded private log, keepalive config and restart policy, with a stand-in frpc."""
 
 import hashlib
+import ipaddress
 import os
 from pathlib import Path
 import re
 import signal
 import socket
 import stat
+import struct
 import subprocess
 import sys
 import tempfile
@@ -19,6 +21,7 @@ from unittest import mock
 from openpilot.starpilot.galaxy import remote_service
 from openpilot.starpilot.galaxy.remote import RemotePairing, make_gateway_auth_server
 from openpilot.starpilot.galaxy.remote_service import CappedLog, TunnelState, TunnelSupervisor
+from openpilot.starpilot.galaxy.request_log import LOG_NAME as REQUEST_LOG_NAME, RequestLog
 
 
 REPO = Path(__file__).resolve().parents[4]
@@ -47,7 +50,7 @@ from pathlib import Path
 from openpilot.starpilot.galaxy.remote import RemotePairing
 from openpilot.starpilot.galaxy.remote_service import TunnelState, TunnelSupervisor
 supervisor = TunnelSupervisor(RemotePairing(Path(sys.argv[1])), state=TunnelState(), tick=0.05,
-                              network=lambda: ('wifi', '192.0.2.10', 0.0))
+                              network=lambda: ('wifi', '192.0.2.10', 0.0, {}))
 supervisor.run_forever(threading.Event())
 '''
 
@@ -150,7 +153,7 @@ class SupervisorTests(unittest.TestCase):
     environment.start()
     self.addCleanup(environment.stop)
     self.state = TunnelState()
-    self.network = ('wifi', '192.0.2.10', 0.0)
+    self.network = ('wifi', '192.0.2.10', 0.0, {})
 
   def start(self, **options):
     supervisor = TunnelSupervisor(self.pairing, state=self.state, tick=0.05, network=lambda: self.network, **options)
@@ -251,11 +254,56 @@ class SupervisorTests(unittest.TestCase):
     with mock.patch.dict(os.environ, {'FAKE_FRPC_MODE': 'exit'}):
       self.start(backoff_base=30.0)
       self.assertTrue(wait_for(lambda: 'restarting in 30s' in self.log(), 10), self.log())
-      self.network = ('none', None, 0.0)
+      self.network = ('none', None, 0.0, {})
       self.assertTrue(wait_for(lambda: 'via no route' in self.log(), 5))
       started = len(self.pids())
-      self.network = ('cellular', '198.51.100.7', 1.0)
+      self.network = ('cellular', '198.51.100.7', 1.0, {})
       self.assertTrue(wait_for(lambda: len(self.pids()) > started, 5), self.log())
+
+  def test_logs_the_tunnel_path_and_what_netwatchd_did(self):
+    self.start(paths=lambda pid: ['Wi-Fi (wlan0) 192.0.2.10 -> 203.0.113.5:7000'])
+    self.assertTrue(wait_for(self.state.online), self.log())
+    self.assertTrue(wait_for(lambda: 'tunnel connection: Wi-Fi (wlan0) 192.0.2.10 -> 203.0.113.5:7000' in self.log(), 5),
+                    self.log())
+    self.network = ('wifi', '192.0.2.10', 5.0, {'link': 'wlan0', 'up': True, 'wasUp': False, 'closed': 0})
+    time.sleep(0.3)  # the first change seen after start may predate Galaxy, so it is not logged
+    self.network = ('cellular', '198.51.100.7', 6.0, {'link': 'wlan0', 'up': False, 'wasUp': True, 'closed': 2})
+    self.assertTrue(wait_for(lambda: 'netwatchd: Wi-Fi (wlan0) went down; closed 2 connection(s)' in self.log(), 5),
+                    self.log())
+    self.assertNotIn('came up', self.log())
+
+  def test_ticks_the_request_log_with_frpc_queues_and_the_slug_to_redact(self):
+    log = RequestLog(self.root / REQUEST_LOG_NAME, window=0.3)
+    asked = []
+
+    def queues(pid, local_ports):
+      asked.append((pid, local_ports))
+      return 70000, 8192, 2  # a congested uplink: summarized even without requests
+
+    with mock.patch.object(log, 'tick', wraps=log.tick) as tick:
+      self.start(request_log=log, queues=queues)
+      self.assertTrue(wait_for(self.state.online), self.log())
+      self.assertTrue(wait_for(lambda: '[SUM] frpc' in self.requests(), 5), self.requests())
+      self.assertGreaterEqual(tick.call_count, 2)
+    self.assertEqual(asked[-1], (self.pids()[0], (8084, 8083)))
+    summary = next(line for line in self.requests().splitlines() if '[SUM] frpc' in line).split()
+    self.assertIn('tunnel_txq_max=70000', summary)
+    self.assertIn('local_rxq_max=8192', summary)
+    self.assertEqual(log._secrets, (self.slug,))
+    self.assertEqual(stat.S_IMODE((self.root / REQUEST_LOG_NAME).stat().st_mode), 0o600)
+
+  def test_request_log_errors_never_reach_the_route(self):
+    log = RequestLog(self.root / REQUEST_LOG_NAME)
+    with mock.patch.object(log, 'tick', side_effect=RuntimeError('broken')):
+      self.start(request_log=log, queues=lambda pid, local_ports: None)
+      self.assertTrue(wait_for(self.state.online), self.log())
+    self.assertNotIn('supervisor error', self.log())
+
+  def requests(self) -> str:
+    try:
+      return (self.root / REQUEST_LOG_NAME).read_text()
+    except OSError:
+      return ''
 
   def test_frpc_dies_with_a_killed_galaxy(self):
     environment = dict(os.environ, PYTHONPATH=str(REPO))
@@ -267,6 +315,105 @@ class SupervisorTests(unittest.TestCase):
     child.send_signal(signal.SIGKILL)
     child.wait(timeout=5)
     self.assertTrue(wait_for(lambda: not alive(pid), 5))
+
+
+def proc_address(address: str, port: int) -> str:
+  packed = ipaddress.ip_address(address).packed
+  words = (struct.unpack('=I', packed[i:i + 4])[0] for i in range(0, len(packed), 4))
+  return ''.join(f'{word:08X}' for word in words) + f':{port:04X}'
+
+
+def proc_socket(slot: int, local: tuple[str, int], remote: tuple[str, int], state: str, inode: int, tx: int = 0, rx: int = 0) -> str:
+  rest = f'{tx:08X}:{rx:08X} 00:00000000 00000000  1000        0 {inode} 1 0000000000000000 20 4 30 10 -1'
+  return f'  {slot}: {proc_address(*local)} {proc_address(*remote)} {state} {rest}'
+
+
+class TunnelPathTests(unittest.TestCase):
+  def test_reads_frpc_server_connections_from_proc(self):
+    with tempfile.TemporaryDirectory() as temporary:
+      proc = Path(temporary)
+      (proc / '123' / 'fd').mkdir(parents=True)
+      (proc / '123' / 'net').mkdir()
+      for fd, target in (('3', 'socket:[555]'), ('4', 'socket:[556]'), ('5', '/dev/null'), ('6', 'socket:[557]')):
+        os.symlink(target, proc / '123' / 'fd' / fd)
+      header = '  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode'
+      (proc / '123' / 'net' / 'tcp').write_text('\n'.join((
+        header,
+        proc_socket(0, ('192.168.1.111', 40000), ('107.174.205.10', 7000), '01', 555),
+        proc_socket(1, ('10.17.175.26', 40001), ('107.174.205.10', 7000), '06', 556),  # closing, not in use
+        proc_socket(2, ('10.17.175.26', 40002), ('107.174.205.10', 7000), '01', 999),  # another process
+        proc_socket(3, ('127.0.0.1', 8084), ('127.0.0.1', 50000), '01', 555),
+      )) + '\n')
+      (proc / '123' / 'net' / 'tcp6').write_text('\n'.join((
+        header, proc_socket(0, ('2001:db8::5', 40003), ('64:ff9b::6bae:cd0a', 7000), '01', 557))) + '\n')
+      (proc / 'net').mkdir()
+      (proc / 'net' / 'if_inet6').write_text('20010db8000000000000000000000005 03 40 00 00 wlan0\n')
+      paths = remote_service.tunnel_paths(123, proc=proc, ipv4_interfaces=lambda: {'192.168.1.111': 'wlan0'})
+      self.assertEqual(paths, ['Wi-Fi (wlan0) 192.168.1.111 -> 107.174.205.10:7000',
+                               'Wi-Fi (wlan0) IPv6 -> [64:ff9b::6bae:cd0a]:7000'])
+      self.assertEqual(remote_service.tunnel_paths(124, proc=proc), [])
+
+  def test_finds_a_real_connection_of_this_process(self):
+    with socket.create_server(('127.0.0.1', 0)) as server:
+      port = server.getsockname()[1]
+      with socket.create_connection(('127.0.0.1', port)) as client:
+        accepted, _ = server.accept()
+        with accepted:
+          paths = remote_service.tunnel_paths(os.getpid(), port=port)
+    self.assertEqual(paths, [f'lo 127.0.0.1 -> 127.0.0.1:{port}'])
+    self.assertEqual(client.fileno(), -1)
+
+  def test_public_addresses_of_the_car_stay_out_of_the_log(self):
+    with tempfile.TemporaryDirectory() as temporary:
+      proc = Path(temporary)
+      (proc / '7' / 'fd').mkdir(parents=True)
+      (proc / '7' / 'net').mkdir()
+      os.symlink('socket:[42]', proc / '7' / 'fd' / '3')
+      (proc / '7' / 'net' / 'tcp').write_text('header\n' + proc_socket(0, ('8.8.4.4', 4000), ('107.174.205.10', 7000),
+                                                                         '01', 42) + '\n')
+      paths = remote_service.tunnel_paths(7, proc=proc, ipv4_interfaces=lambda: {'8.8.4.4': 'eth0'})
+    self.assertEqual(paths, ['eth0 public IPv4 -> 107.174.205.10:7000'])
+
+  def test_reads_frpc_socket_queues_from_proc(self):
+    with tempfile.TemporaryDirectory() as temporary:
+      proc = Path(temporary)
+      (proc / '9' / 'fd').mkdir(parents=True)
+      (proc / '9' / 'net').mkdir()
+      for fd, inode in enumerate((61, 62, 63, 64, 65, 66, 67), start=3):
+        os.symlink(f'socket:[{inode}]', proc / '9' / 'fd' / str(fd))
+      (proc / '9' / 'net' / 'tcp').write_text('\n'.join((
+        'header',
+        proc_socket(0, ('10.0.0.2', 40000), ('107.174.205.10', 7000), '01', 61, tx=70000, rx=3),
+        proc_socket(1, ('10.0.0.2', 40001), ('107.174.205.10', 7000), '01', 62, tx=256),
+        proc_socket(2, ('127.0.0.1', 50000), ('127.0.0.1', 8084), '01', 63, tx=5, rx=8192),
+        proc_socket(3, ('127.0.0.1', 50001), ('127.0.0.1', 8083), '01', 64),
+        proc_socket(4, ('127.0.0.1', 50002), ('127.0.0.1', 9999), '01', 65, rx=99999),  # not a Galaxy listener
+        proc_socket(5, ('127.0.0.1', 50003), ('127.0.0.1', 8084), '06', 66, rx=99999),  # closing
+        proc_socket(6, ('10.0.0.2', 40002), ('107.174.205.10', 7000), '01', 999, tx=99999),  # another process
+      )) + '\n')
+      self.assertEqual(remote_service.tunnel_queues(9, (8084, 8083), proc=proc), (70000, 8192, 2))
+      self.assertIsNone(remote_service.tunnel_queues(10, (8084, 8083), proc=proc))
+
+  def test_reads_a_real_unread_queue_of_this_process(self):
+    with socket.create_server(('127.0.0.1', 0)) as server:
+      port = server.getsockname()[1]
+      with socket.create_connection(('127.0.0.1', port)) as client:
+        accepted, _ = server.accept()
+        with accepted:
+          accepted.sendall(b'x' * 5000)
+          self.assertTrue(wait_for(lambda: (remote_service.tunnel_queues(os.getpid(), (port,)) or (0, 0, 0))[1] == 5000, 2))
+          self.assertEqual(remote_service.tunnel_queues(os.getpid(), (port,)), (0, 5000, 1))
+    self.assertEqual(client.fileno(), -1)
+
+  def test_netwatch_messages(self):
+    message = remote_service.netwatch_message
+    self.assertEqual(message({'link': 'wlan0', 'up': True, 'wasUp': False, 'closed': 0}), 'netwatchd: Wi-Fi (wlan0) came up')
+    self.assertEqual(message({'link': 'ppp0', 'up': False, 'wasUp': True, 'closed': 3}),
+                     'netwatchd: cellular (ppp0) went down; closed 3 connection(s) that were open on it')
+    self.assertEqual(message({'link': 'wlan0', 'up': True, 'wasUp': True, 'closed': 1}),
+                     'netwatchd: Wi-Fi (wlan0) moved to another network; closed 1 connection(s) left on the old one')
+    self.assertEqual(message({}), 'netwatchd accepted a network change')
+    self.assertEqual(message({'link': 'wlan0', 'closed': True}), 'netwatchd accepted a network change')
 
 
 class GatewayBusyTests(unittest.TestCase):

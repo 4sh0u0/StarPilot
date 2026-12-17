@@ -6,15 +6,21 @@ import { connectionError } from "./polling.js"
 import { GalaxySelect } from "./galaxy-select.js"
 import { reportSave } from "./save-feedback.js"
 import { bluetoothConnection } from "./bluetooth-notice.js"
+import { remoteConnection } from "./startup.js"
 import { refreshRestartNeeds } from "./restart-needs.js"
 
 // Read-only model identity; a saved label never proves what modeld loaded.
 export class ModelStatusFeed {
   constructor({ publish, unauthorized = () => {}, fetcher = (...args) => fetch(...args),
-                later = (fn, ms) => setTimeout(fn, ms), cancel = (id) => clearTimeout(id), bluetooth = bluetoothConnection() }) {
+                later = (fn, ms) => setTimeout(fn, ms), cancel = (id) => clearTimeout(id), bluetooth = bluetoothConnection(),
+                remote = remoteConnection() }) {
     Object.assign(this, { publish, unauthorized, fetcher, later, cancel })
-    // Bluetooth shares one slow link with the Home monitor.
-    this.timing = bluetooth ? { timeout: 10000, stale: 15000, interval: 4000 } : { timeout: 2500, stale: 1500, interval: 1000 }
+    // Bluetooth shares one slow link with the Home monitor. A remote tunnel adds a second or more to each reply and now and
+    // then loses one, so it polls less often and keeps a reading through a failed poll until the reading goes stale.
+    this.timing = bluetooth ? { timeout: 10000, stale: 15000, interval: 4000 } :
+      remote ? { timeout: 10000, stale: 15000, interval: 3000 } : { timeout: 2500, stale: 1500, interval: 1000 }
+    this.keepThroughFailure = !bluetooth && remote
+    this.current = false
     this.active = false
     this.generation = 0
     this.displayGeneration = 0
@@ -27,6 +33,7 @@ export class ModelStatusFeed {
     this.active = false
     this.generation++
     this.displayGeneration++
+    this.current = false
     this.request?.abort()
     this.request = null
     if (this.poll !== null) this.cancel(this.poll)
@@ -77,15 +84,18 @@ export class ModelStatusFeed {
         throw new Error("Invalid model status")
       }
       this.publish({ status: "ready", data, error: "" })
+      this.current = true
       if (this.expiry !== null) this.cancel(this.expiry)
       const displayGeneration = ++this.displayGeneration
       this.expiry = this.later(() => {
         if (this.active && displayGeneration === this.displayGeneration) {
+          this.current = false
           this.publish({ status: "stale", data: null, error: "" })
         }
       }, this.timing.stale)
     } catch (error) {
-      if (this.active && generation === this.generation) {
+      if (this.active && generation === this.generation && !(this.keepThroughFailure && this.current)) {
+        this.current = false
         this.displayGeneration++
         if (this.expiry !== null) this.cancel(this.expiry)
         this.expiry = null

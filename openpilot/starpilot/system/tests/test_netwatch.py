@@ -27,6 +27,19 @@ def test_leaving_wifi_closes_its_internet_connections_after_it_settles():
   assert made.tick(4.5) == [("wlan0", 1)] and closed == [SPOTIFY]
 
 
+def test_status_names_the_latest_change_and_what_it_closed():
+  marks = {"wlan0": None, "ppp0": CELL}
+  made, closed = watcher(marks, {SPOTIFY, OTHER})
+  marks["wlan0"] = PHONE
+  made.tick(0.0)
+  assert made.tick(13.0) == [("wlan0", 0)]
+  assert made.status()["last"] == {"link": "wlan0", "up": True, "wasUp": False, "closed": 0}
+  marks["wlan0"] = None
+  made.tick(14.0)
+  assert made.tick(19.0) == [("wlan0", 1)] and closed == [SPOTIFY]
+  assert made.status()["last"] == {"link": "wlan0", "up": False, "wasUp": True, "closed": 1}
+
+
 def test_a_short_drop_back_onto_the_same_network_closes_nothing():
   marks = {"wlan0": HOME, "ppp0": CELL}
   made, closed = watcher(marks, {("192.168.35.20", 1, "35.186.224.24", 443)})

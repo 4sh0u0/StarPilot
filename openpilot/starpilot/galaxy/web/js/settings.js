@@ -1,6 +1,6 @@
 import { WikiHelp } from './wiki-help.js'
 import { GxCollapse } from './disclosure.js'
-import { requestJson } from "./startup.js"
+import { remoteConnection, requestJson } from "./startup.js"
 import { GxDialog } from "./dialog.js"
 import { GxState } from "./state.js"
 import { connectionError } from "./polling.js"
@@ -99,8 +99,10 @@ export function sentryMonitorStatus(data, error = "") {
 
 export class SettingsFeed {
   constructor({ publish, unauthorized = () => { }, fetcher = (...args) => fetch(...args),
-    later = (fn, ms) => setTimeout(fn, ms), cancelTimer = (id) => clearTimeout(id) }) {
+    later = (fn, ms) => setTimeout(fn, ms), cancelTimer = (id) => clearTimeout(id), remote = remoteConnection() }) {
     Object.assign(this, { publish, unauthorized, fetcher, later, cancelTimer })
+    // A remote tunnel adds a second or more to each request and sometimes stalls: wait longer, and refresh less often.
+    this.timing = remote ? { timeout: 12000, refresh: 4000, retry: 6000 } : { timeout: 4000, refresh: 1500, retry: 3000 }
     this.active = false
     this.generation = 0
     this.request = null
@@ -162,7 +164,7 @@ export class SettingsFeed {
       this.error = saving ? "Saving timed out. Checking saved values before another change." : "Settings could not connect. Reconnecting automatically…"
       this.publish({ status: background && this.data ? "ready" : "unavailable", data: this.data, pending: this.pending, error: this.error })
       this.scheduleParkedRefresh()
-    }, 4000)
+    }, this.timing.timeout)
     try {
       const response = await operation(request.signal)
       if (!this.active || generation !== this.generation || request.signal.aborted) return null
@@ -216,7 +218,7 @@ export class SettingsFeed {
       this.pollTimer = null
       if (this.active && this.generation === generation && !this.pending && !this.request && !this.saving)
         this.load(this.page, { keepData: true, quiet: true })
-    }, this.error ? 3000 : 1500)
+    }, this.error ? this.timing.retry : this.timing.refresh)
   }
 
   async load(page = this.page, { keepData = page === this.page && this.data !== null, quiet = keepData } = {}) {

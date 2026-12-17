@@ -21,8 +21,8 @@ from openpilot.starpilot.galaxy.batch_routes import change_drive_state, delete_r
 from openpilot.starpilot.audio.preview import AlertPreview, AlertPreviewError
 from openpilot.starpilot.galaxy.access import AccessStatus, default_owner
 from openpilot.starpilot.galaxy.auth import LocalSessions
-from openpilot.starpilot.galaxy.http_server import (_LocalHTTPHandler, _LocalHTTPServer, ReverseProxy, allowed_authority,
-                                                  direct_local_connection, dns_authority_name, install_origin_allowed)
+from openpilot.starpilot.galaxy.http_server import (REMOTE_IDLE_TIMEOUT, TUNNEL_IDLE_TIMEOUT, _LocalHTTPHandler, _LocalHTTPServer, ReverseProxy,
+                                                  allowed_authority, direct_local_connection, dns_authority_name, install_origin_allowed)
 from openpilot.starpilot.galaxy.camera_snapshot import CameraSnapshot, SnapshotDenied, SnapshotUnavailable
 from openpilot.starpilot.galaxy.remote import default_remote_pairing, gateway_cookie_valid
 from openpilot.starpilot.galaxy.crash_reports import CrashChanged, CrashMissing, CrashReports, CrashUnavailable
@@ -1081,7 +1081,10 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
         self.respond(200, svg.encode(), 'image/svg+xml')
       elif path in ('/data/runtime.json', '/api/companion/runtime'):
         device = device_identity.value()
-        self.json(200, {'schemaVersion': 1, 'monitor': 'local', 'instance': INSTANCE, **({'device': device} if device is not None else {})})
+        # The browser widens its timeouts on the Firestar (8084) and Cloudflare tunnel (8085) links.
+        remote = getattr(self.server, 'remote_transport', False) or self.via_tunnel()
+        self.json(200, {'schemaVersion': 1, 'monitor': 'local', 'instance': INSTANCE, **({'device': device} if device is not None else {}),
+                        **({'remote': True} if remote else {})})
       elif path == '/api/companion/web-manifest':
         self.json(200, web_manifest(WEB))
       elif path == '/api/companion/bluetooth-ready':
@@ -3648,17 +3651,22 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
 TUNNEL_HOST = re.compile(r'[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?(?::[0-9]{1,5})?')
 
 
-def make_tunnel_server(local_server, *, port=8085):
+def make_tunnel_server(local_server, *, port=8085, request_log=None):
   """Loopback listener for cloudflared: same owners and sessions, always password auth, never local access."""
   server = _LocalHTTPServer(('127.0.0.1', port), local_server.RequestHandlerClass)
   server.tunnel_transport = True
+  # cloudflared keeps up to 100 idle connections; past the connection slots, ones idle for REQUEST_TIMEOUT give way.
+  server.idle_timeout = TUNNEL_IDLE_TIMEOUT
+  server.request_log, server.listener_name = request_log, 'tunnel'
   return server
 
 
-def make_remote_server(local_server, *, port=8084):
+def make_remote_server(local_server, *, port=8084, request_log=None):
   """Share local owners and sessions while forcing all tunnel requests through password auth."""
   server = _LocalHTTPServer(('127.0.0.1', port), local_server.RequestHandlerClass)
   server.remote_transport = True
+  server.idle_timeout = REMOTE_IDLE_TIMEOUT
+  server.request_log, server.listener_name = request_log, 'galaxy'
   return server
 
 

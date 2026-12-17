@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
-import { translateText, localizeDocument, startLocalization, localize, LANGUAGE_RECHECK_MS, LANGUAGE_RETRY_MS } from "../web/js/localization.js"
+import { translateText, localizeDocument, startLocalization, localize, LANGUAGE_RECHECK_MS, LANGUAGE_RETRY_MS,
+  REMOTE_LANGUAGE_RETRY_MAX_MS, REMOTE_LANGUAGE_TIMEOUT_MS } from "../web/js/localization.js"
 
 assert.equal(translateText("  Home\n", { Home: "ホーム" }), "  ホーム\n")
 assert.equal(translateText("SpeedLimitController", {}), "SpeedLimitController")
@@ -129,6 +130,40 @@ assert.equal(translateText('Reset Language to default', {Language:'Sprache','Res
 }
 
 {
+  // A remote tunnel allows the catalog 20 s and backs off 2 s → 30 s while it cannot be read; Wi-Fi keeps 4 s and 2 s.
+  assert.equal(REMOTE_LANGUAGE_TIMEOUT_MS, 20000)
+  assert.equal(REMOTE_LANGUAGE_RETRY_MAX_MS, 30000)
+  const realSetTimeout = globalThis.setTimeout, realClearTimeout = globalThis.clearTimeout
+  globalThis.MutationObserver = class { observe() {} disconnect() {} }
+  const settle = () => new Promise(resolve => realSetTimeout(resolve, 20))
+  for (const remote of [false, true]) {
+    const delays = [], deadlines = [], pending = []
+    globalThis.setTimeout = (fn, ms) => {
+      if (fn.name !== "refresh") { deadlines.push(ms); return 5000 + deadlines.length }
+      delays.push(ms); pending.push(fn); return pending.length
+    }
+    globalThis.clearTimeout = () => {}
+    const outcomes = [false, false, false, false, false, false, true, false]
+    let calls = 0
+    const fetcher = async () => {
+      calls++
+      if (!outcomes.shift()) throw new TypeError("Failed to fetch")
+      return new Response(JSON.stringify({ language: "en", messages: {} }), { status: 200, headers: { "Content-Type": "application/json" } })
+    }
+    const stop = startLocalization(new Element("main", {}, [text("Home")]), fetcher, { remote: () => remote })
+    await settle()
+    for (let retry = 0; retry < 7; retry++) { pending.at(-1)(); await settle() }
+    stop()
+    globalThis.setTimeout = realSetTimeout; globalThis.clearTimeout = realClearTimeout
+    assert.equal(calls, 8)
+    assert.deepEqual(deadlines, Array(8).fill(remote ? REMOTE_LANGUAGE_TIMEOUT_MS : 4000))
+    assert.deepEqual(delays, remote ? [2000, 4000, 8000, 16000, 30000, 30000, LANGUAGE_RECHECK_MS, 2000] :
+      [2000, 2000, 2000, 2000, 2000, 2000, LANGUAGE_RECHECK_MS, 2000], "a confirmed language resets the backoff")
+  }
+  delete globalThis.MutationObserver
+}
+
+{
   // Native confirm() text follows the last confirmed catalog, including its templates.
   const realSetTimeout = globalThis.setTimeout
   globalThis.MutationObserver = class { observe() {} disconnect() {} }
@@ -161,4 +196,31 @@ assert.equal(translateText('Reset Language to default', {Language:'Sprache','Res
   stop()
   assert.equal(late.nodeValue, "保存")
   delete globalThis.MutationObserver
+}
+
+{
+  // Galaxy answers a recheck of an unchanged language without its catalog: that confirms the language, it is not a failure.
+  const delays = [], pending = []
+  const realSetTimeout = globalThis.setTimeout, realClearTimeout = globalThis.clearTimeout
+  globalThis.MutationObserver = class { observe() {} disconnect() {} }
+  globalThis.setTimeout = (fn, ms) => { if (fn.name === "refresh") { delays.push(ms); pending.push(fn); return pending.length } return 5000 }
+  globalThis.clearTimeout = () => {}
+  const replies = [{ language: "en" }, { language: "zh-CHS", messages: { Home: "首页" } }, { language: "zh-CHS" }, { language: "ja" }]
+  const asked = []
+  const fetcher = async url => {
+    asked.push(new URL(url, "http://comma.local").searchParams.get("language"))
+    return new Response(JSON.stringify(replies.shift()), { status: 200, headers: { "Content-Type": "application/json" } })
+  }
+  const home = text("Home")
+  const stop = startLocalization(new Element("main", {}, [home]), fetcher)
+  const settle = () => new Promise(resolve => realSetTimeout(resolve, 20))
+  await settle()
+  for (let recheck = 0; recheck < 3; recheck++) { pending.at(-1)(); await settle() }
+  stop()
+  globalThis.setTimeout = realSetTimeout; globalThis.clearTimeout = realClearTimeout
+  delete globalThis.MutationObserver
+  assert.deepEqual(asked, ["en", "en", "zh-CHS", "zh-CHS"])
+  assert.equal(home.nodeValue, "首页")
+  assert.deepEqual(delays, [LANGUAGE_RECHECK_MS, LANGUAGE_RECHECK_MS, LANGUAGE_RECHECK_MS, LANGUAGE_RETRY_MS],
+    "an unchanged language waits a minute; a new language without its catalog is retried")
 }

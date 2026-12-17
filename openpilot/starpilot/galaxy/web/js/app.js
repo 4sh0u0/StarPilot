@@ -12,7 +12,7 @@ import { bootScreenMode, dismissBootScreen, showBootScreen, showRestartScreen } 
 import { GxNotice } from "./notice.js"
 import { createApp, reactive, defineAsyncComponent } from "../vendor/vue/vue.esm-browser.js"
 import { route, navigate, navigateBack, ensureBackEntry, setRouteLeaveGuard, startRouter } from "./router.js"
-import { loadCatalog } from "./startup.js"
+import { loadCatalog, remoteConnection } from "./startup.js"
 import { Tools } from "./tools.js"
 import { galaxyTabIndex } from "./bluetooth-tabs.js"
 window.addEventListener("beforeinstallprompt", rememberInstallPrompt)
@@ -54,7 +54,8 @@ import { spawnAmbientStars, pauseStarsOnSlowFirefoxScroll } from "./ambient-star
 
 function page(loader) {
   return defineAsyncComponent({
-    loader, delay: 150, timeout: 10000,
+    // A page pulls in its own modules one round trip per level of imports; over a remote link that alone can pass 10 s.
+    loader, delay: 150, timeout: remoteConnection() ? 30000 : 10000,
     loadingComponent: { components: { GxState }, template: '<GxState loading>Opening page…</GxState>' },
     errorComponent: { components: { GxState }, template: '<GxState tone="danger">This page could not open.<template #actions><button class="gx-btn" @click="reload">Reload page</button></template></GxState>',
       methods: { reload() { location.reload() } } },

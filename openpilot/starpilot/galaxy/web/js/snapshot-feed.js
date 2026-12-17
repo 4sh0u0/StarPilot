@@ -1,12 +1,15 @@
 import { PollTimer, connectionError } from "./polling.js"
+import { remoteConnection } from "./startup.js"
 
 export class SnapshotFeed {
   static interval = 10000
   static unavailable = "This information is unavailable."
   static invalid = "This response is unavailable."
   constructor({ publish, unauthorized = () => {}, fetcher = (...args) => fetch(...args),
-                later = (fn, ms) => setTimeout(fn, ms), cancelTimer = (id) => clearTimeout(id) }) {
-    Object.assign(this, { publish, unauthorized, fetcher, later, cancelTimer })
+                later = (fn, ms) => setTimeout(fn, ms), cancelTimer = (id) => clearTimeout(id), remote = remoteConnection() }) {
+    Object.assign(this, { publish, unauthorized, fetcher, later, cancelTimer, remote })
+    // A remote tunnel adds a second or more to each reply and sometimes stalls; wait longer before calling a read lost.
+    this.timeout = remote ? 10000 : 4000
     this.active = false
     this.generation = 0
     this.request = null
@@ -47,7 +50,7 @@ export class SnapshotFeed {
       this.status = "unavailable"
       this.error = `Reading ${this.constructor.subject} timed out. Reconnecting automatically…`
       this.emit()
-    }, 4000)
+    }, this.timeout)
     try {
       const response = await this.fetcher(this.constructor.endpoint, { credentials: "same-origin", cache: "no-store", signal: request.signal })
       if (!this.active || generation !== this.generation || request.signal.aborted) return

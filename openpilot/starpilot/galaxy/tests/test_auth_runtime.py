@@ -12,7 +12,7 @@ from unittest import mock
 
 from openpilot.common.test import require_value
 from openpilot.starpilot.galaxy.access import GalaxyAccessOwner
-from openpilot.starpilot.galaxy.http_server import ReverseProxy
+from openpilot.starpilot.galaxy.http_server import TUNNEL_IDLE_TIMEOUT, ReverseProxy
 from openpilot.starpilot.galaxy.server import _LocalHTTPServer, allowed_authority, direct_local_connection, make_server, make_tunnel_server
 
 
@@ -49,12 +49,20 @@ class AuthRuntimeTest(unittest.TestCase):
 
   def test_cloudflared_listener_requires_password_and_matching_origin(self):
     tunnel = make_tunnel_server(self.server, port=0)
+    # Longer than cloudflared's 90 s keepAliveTimeout, so cloudflared closes an idle connection first, with a margin
+    # for a response still on its way out when Galaxy's own wait starts.
+    self.assertGreater(TUNNEL_IDLE_TIMEOUT, 90)
+    self.assertGreaterEqual(TUNNEL_IDLE_TIMEOUT - 90, 60)
+    self.assertEqual(tunnel.idle_timeout, TUNNEL_IDLE_TIMEOUT)
     worker = threading.Thread(target=tunnel.serve_forever, kwargs={'poll_interval': 0.01}, daemon=True)
     worker.start()
     local_server = self.server
     self.server = tunnel
     try:
       headers = {'Host': 'starpilot.example.com', 'Origin': 'https://starpilot.example.com'}
+      status, body, _ = self.request('/data/runtime.json', headers={'Host': 'starpilot.example.com'}, local=True)
+      self.assertEqual(status, 200)
+      self.assertIs(json.loads(body)['remote'], True, 'the browser widens its timeouts over the tunnel')
       # Plain loopback without proxy headers is still never passwordless on this listener.
       self.assertEqual(self.request('/api/system/monitor', headers={'Host': 'starpilot.example.com'}, local=True)[0], 503)
       self.assertTrue(self.owner.configure('password123', lambda: True))
@@ -77,6 +85,8 @@ class AuthRuntimeTest(unittest.TestCase):
       # A route still pointed at the main port is recognized by Cloudflare's client header on loopback.
       self.server = local_server
       forwarded = {'Host': 'starpilot.example.com', 'Cf-Connecting-Ip': '203.0.113.8'}
+      self.assertIs(json.loads(self.request('/data/runtime.json', headers=forwarded, local=True)[1])['remote'], True)
+      self.assertNotIn('remote', json.loads(self.request('/data/runtime.json', local=True)[1]))
       self.assertEqual(self.request('/api/system/monitor', headers=forwarded, local=True)[0], 401)
       self.assertEqual(self.request('/api/system/monitor', headers={**forwarded, 'Cookie': cookie}, local=True)[0], 200)
       self.assertEqual(self.post('/api/auth/logout', {}, headers={**forwarded, 'Origin': 'https://evil.example', 'Cookie': cookie},
