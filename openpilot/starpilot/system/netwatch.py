@@ -152,6 +152,7 @@ class Watcher:
   changes: int = 0
   closed: int = 0
   changed_at: float = 0.0
+  last: dict = field(default_factory=dict)  # the latest accepted change, for the tunnel log
 
   def start(self) -> None:
     self.links = {name: Link(stable=self.read(name)) for name in LINKS}
@@ -179,6 +180,7 @@ class Watcher:
         continue
       still_open = link.pending & self.connections() if link.pending else set()
       count = sum(1 for connection in sorted(still_open) if self.close(connection))
+      self.last = {'link': name, 'up': current is not None, 'wasUp': link.stable is not None, 'closed': count}
       link.stable, link.changing, link.candidate, link.pending = current, False, None, None
       self.changes += 1
       self.closed += count
@@ -191,7 +193,7 @@ class Watcher:
     best = routes[0][1] if routes else ''
     return {'link': 'wifi' if best.startswith('wlan') else 'cellular' if best.startswith('ppp') else 'none' if not best else 'other',
             'wifi': self.links['wlan0'].stable is not None, 'cellular': self.links['ppp0'].stable is not None,
-            'changes': self.changes, 'closed': self.closed, 'changedAt': self.changed_at,
+            'changes': self.changes, 'closed': self.closed, 'changedAt': self.changed_at, 'last': dict(self.last),
             'updated': time.monotonic()}
 
 

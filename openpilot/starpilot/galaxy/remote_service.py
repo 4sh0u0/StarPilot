@@ -7,7 +7,10 @@ pairing slug, and frp's run ID, with which anyone could register work
 connections for this device on the shared server and receive its visitors'
 requests. A run ID becomes a short tag that is stable only within this Galaxy
 process, so a reconnect on the same registration can still be told apart from
-a new one. The same lines drive a small status for /api/galaxy/status.
+a new one. After each login the log also says which interface and addresses
+the server connection uses (read from /proc; frp's info lines never say),
+and what netwatchd did on each network change. The same lines drive a small
+status for /api/galaxy/status.
 
 Keepalive. frpc keeps one process alive for as long as it can: its server
 registration (run ID) lives only in that process, and a new process cannot
@@ -25,6 +28,7 @@ Galaxy down.
 from collections import deque
 from collections.abc import Callable
 import hashlib
+import ipaddress
 import os
 from pathlib import Path
 import re
@@ -33,6 +37,7 @@ import shutil
 import signal
 import socket
 import stat
+import struct
 import subprocess
 import sys
 import tempfile
@@ -56,6 +61,8 @@ BACKOFF_MAX = 60.0
 STALL_RESTART = 600.0   # online, yet no working route through frpc for this long
 STOP_TIMEOUT = 3.0      # frpc exits at once on SIGTERM over TCP
 ROUTE_PROBE = ('1.1.1.1', 7000)  # a UDP connect only chooses a route; nothing is sent
+SERVER_PORT = 7000      # serverPort in remote.py's frpc_config
+LINK_NAMES = {'wlan0': 'Wi-Fi', 'ppp0': 'cellular'}
 PROXY_ENV = ('http_proxy', 'HTTP_PROXY', 'https_proxy', 'HTTPS_PROXY', 'all_proxy', 'ALL_PROXY')
 PROXIES = ('galaxy', 'auth')
 
@@ -88,8 +95,8 @@ def route_source(probe: tuple[str, int] = ROUTE_PROBE) -> str | None:
   return address if address and address != '0.0.0.0' else None
 
 
-def network_snapshot() -> tuple[str, str | None, float]:
-  """(netwatch link, local route address, netwatch change time) for the tunnel log."""
+def network_snapshot() -> tuple[str, str | None, float, dict]:
+  """(netwatch link, local route address, netwatch change time, netwatch's latest change) for the tunnel log."""
   try:
     from openpilot.starpilot.system.netwatch import read_status
     status = read_status()
@@ -101,7 +108,109 @@ def network_snapshot() -> tuple[str, str | None, float]:
   changed = status.get('changedAt')
   if isinstance(changed, bool) or not isinstance(changed, (int, float)):
     changed = 0.0
-  return link, route_source(), float(changed)
+  last = status.get('last')
+  return link, route_source(), float(changed), last if isinstance(last, dict) else {}
+
+
+def _link_name(interface: str) -> str:
+  return f'{LINK_NAMES[interface]} ({interface})' if interface in LINK_NAMES else interface
+
+
+def netwatch_message(last: dict) -> str:
+  """What netwatchd's latest accepted change was, in the words of the tunnel log."""
+  interface, closed = last.get('link'), last.get('closed')
+  if not isinstance(interface, str) or isinstance(closed, bool) or not isinstance(closed, int):
+    return 'netwatchd accepted a network change'
+  name = _link_name(interface)
+  up, was_up = last.get('up') is True, last.get('wasUp') is True
+  if up and not was_up:
+    return f'netwatchd: {name} came up'  # nothing to close: no connection was open on it
+  if was_up and not up:
+    return f'netwatchd: {name} went down; closed {closed} connection(s) that were open on it'
+  return f'netwatchd: {name} moved to another network; closed {closed} connection(s) left on the old one'
+
+
+def _proc_address(text: str) -> tuple[str, int] | None:
+  """An address:port from /proc/net/tcp{,6}: each 32-bit word is printed in host byte order."""
+  host, _, port = text.partition(':')
+  try:
+    words = [int(host[i:i + 8], 16) for i in range(0, len(host), 8)]
+    packed = b''.join(struct.pack('=I', word) for word in words)
+    address = ipaddress.ip_address(packed)
+    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped is not None:
+      address = address.ipv4_mapped
+    return str(address), int(port, 16)
+  except (ValueError, struct.error):
+    return None
+
+
+def _ipv4_interfaces() -> dict[str, str]:
+  from openpilot.starpilot.system.netwatch import address
+  found = {}
+  for interface in sorted(os.listdir('/sys/class/net')):
+    local = address(interface)
+    if local:
+      found.setdefault(local, interface)
+  return found
+
+
+def _ipv6_interfaces(proc: Path) -> dict[str, str]:
+  found = {}
+  try:
+    lines = (proc / 'net' / 'if_inet6').read_text().splitlines()
+  except OSError:
+    return found
+  for line in lines:
+    fields = line.split()
+    try:
+      found.setdefault(str(ipaddress.IPv6Address(bytes.fromhex(fields[0]))), fields[5])
+    except (IndexError, ValueError):
+      continue
+  return found
+
+
+def tunnel_paths(pid: int, port: int = SERVER_PORT, proc: Path = Path('/proc'),
+                 ipv4_interfaces: Callable[[], dict[str, str]] = _ipv4_interfaces) -> list[str]:
+  """Which interface and addresses frpc's established connections to the server use, read from /proc.
+
+  The car's own address is shown only when it is not a public one; an IPv6 address is never shown.
+  """
+  inodes = set()
+  try:
+    for fd in os.listdir(proc / str(pid) / 'fd'):
+      try:
+        target = os.readlink(proc / str(pid) / 'fd' / fd)
+      except OSError:
+        continue
+      if target.startswith('socket:['):
+        inodes.add(target[8:-1])
+  except OSError:
+    return []
+  paths = []
+  interfaces: dict[str, str] | None = None
+  for table in ('tcp', 'tcp6'):
+    try:
+      lines = (proc / str(pid) / 'net' / table).read_text().splitlines()[1:]
+    except OSError:
+      continue
+    for line in lines:
+      fields = line.split()
+      if len(fields) < 10 or fields[3] != '01' or fields[9] not in inodes:  # 01: established
+        continue
+      local, remote = _proc_address(fields[1]), _proc_address(fields[2])
+      if local is None or remote is None or remote[1] != port:
+        continue
+      if interfaces is None:
+        try:
+          interfaces = {**ipv4_interfaces(), **_ipv6_interfaces(proc)}
+        except OSError:
+          interfaces = {}
+      address = ipaddress.ip_address(local[0])
+      shown = 'IPv6' if address.version == 6 else 'public IPv4' if address.is_global else local[0]
+      server = f'[{remote[0]}]' if ':' in remote[0] else remote[0]
+      interface = interfaces.get(local[0])
+      paths.append(f'{_link_name(interface) if interface else "unknown interface"} {shown} -> {server}:{remote[1]}')
+  return paths
 
 
 def _wall() -> float:
@@ -302,9 +411,11 @@ class _Run:
 class TunnelSupervisor:
   def __init__(self, pairing: RemotePairing, *, remote_port: int = 8084, auth_port: int = 8083,
                state: TunnelState = TUNNEL_STATE, tick: float = 1.0, clock: Callable[[], float] = time.monotonic,
-               network: Callable[[], tuple[str, str | None, float]] = network_snapshot, backoff_base: float = 1.0):
+               network: Callable[[], tuple[str, str | None, float, dict]] = network_snapshot, backoff_base: float = 1.0,
+               paths: Callable[[int], list[str]] = tunnel_paths):
     self.pairing, self.remote_port, self.auth_port = pairing, remote_port, auth_port
     self.state, self.tick, self.clock, self.network, self.backoff_base = state, tick, clock, network, backoff_base
+    self.paths = paths
     self.log = CappedLog(pairing.root / LOG_NAME)
     self.run: _Run | None = None
     self.failures = 0
@@ -334,7 +445,7 @@ class TunnelSupervisor:
     self.log.write(line)
     self.state.note(line)
 
-  def _pump(self, stream) -> None:
+  def _pump(self, stream, pid: int) -> None:
     try:
       for raw in iter(lambda: stream.readline(LOG_LINE_MAX), b''):
         try:
@@ -342,6 +453,8 @@ class TunnelSupervisor:
           if line:
             self.log.write(line)
             self.state.line(line)
+            if LOGIN_OK.search(line):
+              self._log_path(pid)
         except Exception:
           pass  # keep draining: a full pipe would block frpc's own logging, reconnects included
     except (OSError, ValueError):
@@ -351,6 +464,11 @@ class TunnelSupervisor:
         stream.close()
       except OSError:
         pass
+
+  def _log_path(self, pid: int) -> None:
+    """Say which link the new server connection uses: frp's info lines never do."""
+    paths = self.paths(pid)
+    self.event('tunnel connection: ' + ('; '.join(paths) if paths else 'not found in /proc'))
 
   # ---- frpc -----------------------------------------------------------------------------------------
   def _log_level(self) -> str:
@@ -387,7 +505,7 @@ class TunnelSupervisor:
       self.state.set('waiting')
       raise
     try:
-      reader = threading.Thread(target=self._pump, args=(process.stdout,), name='galaxy-frpc-log', daemon=True)
+      reader = threading.Thread(target=self._pump, args=(process.stdout, process.pid), name='galaxy-frpc-log', daemon=True)
       reader.start()
     except BaseException:
       # Never leave an untracked frpc holding the proxies.
@@ -474,7 +592,7 @@ class TunnelSupervisor:
 
   def _watch_network(self, now: float) -> bool:
     """Log network moves; True while the device has a route to the internet."""
-    link, route, changed = self.network()
+    link, route, changed, last = self.network()
     current = (link, route)
     if current != self.last_network:
       was = 'start' if self.last_network is None else f'{self.last_network[0] or "unknown"} via {self.last_network[1] or "no route"}'
@@ -484,7 +602,7 @@ class TunnelSupervisor:
       self.last_network = current
     if changed and changed != self.last_change:
       if self.last_change:
-        self.event('netwatchd closed connections left on the old network')
+        self.event(netwatch_message(last))
         if self.run is None:
           self.next_start, self.failures = now, 0
       self.last_change = changed
