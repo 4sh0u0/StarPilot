@@ -2,6 +2,7 @@ from contextlib import closing
 import gzip
 import hashlib
 import http.client
+import posixpath
 import re
 from pathlib import Path
 import tempfile
@@ -11,10 +12,42 @@ from unittest import mock
 from urllib.parse import urljoin, urlsplit
 
 from openpilot.starpilot.galaxy.http_server import _LocalHTTPHandler, _LocalHTTPServer
-from openpilot.starpilot.galaxy.web_assets import IMMUTABLE, WebAssets
+from openpilot.starpilot.galaxy.web_assets import IMMUTABLE, WebAssets, _module_imports
 from openpilot.starpilot.galaxy.web_manifest import web_manifest
 
 REVALIDATE = 'private, max-age=0, must-revalidate'
+PRELOAD = re.compile(r'<link rel="modulepreload" href="([^"]+)">')
+# boot.js imports a stage list; app.js mixes real imports with look-alikes in comments, strings, templates and regexes.
+BOOT_GRAPH = {
+  'index.html': '<!doctype html>\n<html>\n<head>\n  <link rel="stylesheet" href="./css/galaxy.css">\n</head>\n<body>\n' +
+                '  <script type="module" src="./js/boot.js"></script>\n</body>\n</html>\n',
+  'js/boot.js': 'import { start } from "./startup.js"\nstart()\nimport("./connection.js").then(() => import("./app.js"))\n',
+  'js/startup.js': 'export * from "./shared.js"\nexport function start() {}\n',
+  'js/shared.js': 'export const shared = 1\n',
+  'js/connection.js': 'export function retire() {}\n',
+  'js/app.js': '\n'.join((
+    'import {',
+    '  named,',
+    '  other,',
+    "} from './named.js'",
+    'import "../vendor/lib.js"',
+    'export { shared } from "./shared.js"',
+    '// import { fake } from "./fake-line.js"',
+    '/* import "./fake-block.js" */',
+    "const text = \"import fake from './fake-string.js'\"",
+    'const template = `import fake from "./fake-template.js" ${"}"} export * from "./fake-template.js"`',
+    "const quotes = /[\"'`]/g",
+    'const ratio = 4 / 2 / 1',
+    'const Page = () => import("./page.js")',
+    '',
+  )),
+  'js/named.js': 'import { shared } from "./shared.js"\nexport const named = shared, other = 2\n',
+  'vendor/lib.js': 'export default 1\n',
+  'js/page.js': 'import "./page-only.js"\n',
+  'js/page-only.js': 'export const lazy = true\n',
+  **{f'js/fake-{kind}.js': 'export const fake = true\n' for kind in ('line', 'block', 'string', 'template')},
+}
+
 
 class Capture:
   """A handler stand-in that records what WebAssets.serve answered."""
@@ -183,6 +216,110 @@ class TestWebAssets(unittest.TestCase):
     self.assertNotEqual(self.assets.prefix + 'js/app.js', path)
     self.assertEqual(self.request(self.assets.prefix + 'js/app.js')[1]['Cache-Control'], IMMUTABLE)
 
+  def write_web(self, files):
+    for relative, content in files.items():
+      target = self.root / relative
+      target.parent.mkdir(parents=True, exist_ok=True)
+      if isinstance(content, bytes):
+        target.write_bytes(content)
+      else:
+        target.write_text(content)
+    self.assets = WebAssets(self.root)
+
+  def page(self):
+    status, headers, body = self.request('/ExistingGalaxy01/')
+    self.assertEqual((status, headers['Cache-Control']), (200, 'no-store'))
+    return body.decode()
+
+  def test_page_preloads_boot_and_app_graph_under_its_revision(self):
+    self.write_web(BOOT_GRAPH)
+    document = self.page()
+    expected = ['js/startup.js', 'js/shared.js', 'js/connection.js', 'js/app.js', 'js/named.js', 'vendor/lib.js']
+    preloads = PRELOAD.findall(document)
+    # Boot's own imports first, then the stages it imports, each with its static graph; lazy pages stay lazy.
+    self.assertEqual(preloads, ['.' + self.assets.prefix + module for module in expected])
+    self.assertLess(document.rindex('modulepreload'), document.index('</head>'))
+    self.assertIn('<script type="module" src=".' + self.assets.prefix + 'js/boot.js"></script>', document)
+    for href in preloads:
+      status, headers, _ = self.request(urlsplit(urljoin('https://galaxy.example/ExistingGalaxy01/', href)).path)
+      self.assertEqual(status, 200, href)
+      self.assertTrue(headers['Content-Type'].endswith('/javascript'), href)
+    # A new revision reparses: the added import is preloaded under the new prefix.
+    self.write_web({'js/connection.js': 'import "./migration.js"\n', 'js/migration.js': 'export {}\n'})
+    self.assertEqual(PRELOAD.findall(self.page())[2:4], ['.' + self.assets.prefix + module for module in ('js/connection.js', 'js/migration.js')])
+
+  def test_unclear_module_graph_injects_no_preloads(self):
+    (self.root.parent / 'outside.js').write_text('export {}\n')
+    broken = {
+      'unterminated string': 'const text = "never closed\nimport "./named.js"\n',
+      'unterminated comment': '/* import "./named.js"\n',
+      'missing module': 'import { gone } from "./missing.js"\n',
+      'outside the web root': 'import outside from "../../outside.js"\n',
+      'unversioned directory': 'import data from "../data/catalog.js"\n',
+      'not UTF-8': b'import "./named.js"\n\xff\xfe\n',
+    }
+    self.write_web({**BOOT_GRAPH, 'data/catalog.js': 'export {}\n'})
+    self.assertTrue(PRELOAD.findall(self.page()))
+    for reason, source in broken.items():
+      with self.subTest(reason=reason):
+        self.write_web({'js/app.js': source})
+        document = self.page()
+        self.assertNotIn('modulepreload', document)
+        self.assertIn('src=".' + self.assets.prefix + 'js/boot.js"', document)
+    # Without a head to put them in, the page is served as before.
+    self.write_web({**BOOT_GRAPH, 'index.html': '<script type="module" src="./js/boot.js"></script>'})
+    self.assertEqual(self.page(), '<script type="module" src=".' + self.assets.prefix + 'js/boot.js"></script>')
+
+  def test_import_scanner_skips_comments_strings_templates_and_regular_expressions(self):
+    cases = {
+      'import{a}from"./min.js";export*from"./all.js";export*as ns from"./ns.js"': (['./min.js', './all.js', './ns.js'], []),
+      'import x, * as y from "./both.js"\nimport z, { w } from "./mixed.js"': (['./both.js', './mixed.js'], []),
+      'export { local }\nexport const path = "./not-an-import.js"\nconsole.log(import.meta.url)': ([], []),
+      'if (x) return /"import a from \'.\\/re.js\'"/.test(y)\nimport "./after-regex.js"': (['./after-regex.js'], []),
+      'const half = total / 2 // import "./comment.js"\nimport "./after-division.js"': (['./after-division.js'], []),
+      'const t = `${`${"`"}`}import "./nested.js"`\nimport("./stage.js")\nimport(name)': ([], ['./stage.js']),
+      'const o = { import: 1, export: 2 }\no.import("./method.js")': ([], []),
+    }
+    for source, expected in cases.items():
+      with self.subTest(source=source):
+        self.assertEqual(_module_imports(source), expected)
+
+  def test_shipped_page_preloads_exactly_the_modules_boot_needs_before_the_app_mounts(self):
+    web = Path(__file__).resolve().parents[1] / 'web'
+    assets = WebAssets(web)
+    handler = Capture()
+    assets.serve(handler, '/')
+    preloads = [href.removeprefix('.' + assets.prefix) for href in PRELOAD.findall(handler.body.decode())]
+
+    # An independent, line-based reading of the same graph: boot.js, the stages it imports, and their static imports.
+    static = re.compile(r'^(?:import|(?:import|export)\b[^"\'();=]*?\bfrom)\s*["\'](\.{1,2}/[^"\']+)["\']', re.M)
+    dynamic = re.compile(r'\bimport\(\s*["\'](\.{1,2}/[^"\']+)["\']\s*\)')
+
+    def imports(module, pattern):
+      return [posixpath.normpath(posixpath.join(posixpath.dirname(module), specifier))
+              for specifier in pattern.findall((web / module).read_text())]
+
+    def closure(*modules):
+      graph, pending = set(), list(modules)
+      while pending:
+        module = pending.pop()
+        if module not in graph:
+          graph.add(module)
+          pending.extend(imports(module, static))
+      return graph
+
+    graph = closure('js/boot.js', *imports('js/boot.js', dynamic))
+    self.assertEqual(len(preloads), len(set(preloads)))
+    self.assertEqual(set(preloads), graph - {'js/boot.js'})
+    self.assertTrue({'js/connection-migration.js', 'js/app.js', 'vendor/vue/vue.esm-browser.js'} <= set(preloads))
+    # Pages app.js opens on demand stay lazy unless the startup graph imports them anyway.
+    lazy = set(imports('js/app.js', dynamic)) - graph
+    self.assertTrue({'js/logs.js', 'js/flm.js', 'js/cameras.js'} <= lazy)
+    self.assertFalse(lazy & set(preloads))
+    # Boot's own imports come first so the boot screen isn't queued behind the app.
+    boot = closure('js/boot.js') - {'js/boot.js'}
+    self.assertEqual(set(preloads[:len(boot)]), boot)
+
   def test_version_prefix_never_grants_api_or_filesystem_access(self):
     (self.root.parent / 'private').write_text('not public')
     for relative in ('api/auth/session', 'index.html', 'js/../../private', 'js/%2e%2e/%2e%2e/private'):
@@ -192,7 +329,7 @@ class TestWebAssets(unittest.TestCase):
 
 
 class GalaxyListenersTest(unittest.TestCase):
-  """The real listeners: only the Firestar and Cloudflare tunnels keep versioned files."""
+  """The real listeners: only the Firestar and Cloudflare tunnels keep versioned files; every page gets the preloads."""
 
   def setUp(self):
     from openpilot.starpilot.galaxy.access import GalaxyAccessOwner
@@ -226,7 +363,7 @@ class GalaxyListenersTest(unittest.TestCase):
       response = connection.getresponse()
       return response.status, dict(response.getheaders()), response.read()
 
-  def test_only_tunnels_keep_versioned_files(self):
+  def test_tunnels_keep_versioned_files_and_every_page_preloads_the_boot_graph(self):
     lan = {'Host': f'127.0.0.1:{self.local.server_port}'}
     public = {'Host': 'galaxy.example.com'}
     listeners = (
@@ -239,8 +376,13 @@ class GalaxyListenersTest(unittest.TestCase):
       with self.subTest(listener=name):
         status, response, body = self.get(server, prefix + '/', headers)
         self.assertEqual((status, response['Cache-Control']), (200, 'no-store'))
-        [version] = re.findall(r'<script type="module" src="(\./_assets/[0-9a-f]+/)js/boot\.js"', body.decode())
+        document = body.decode()
+        [version] = re.findall(r'<script type="module" src="(\./_assets/[0-9a-f]+/)js/boot\.js"', document)
+        preloads = PRELOAD.findall(document)
+        self.assertGreater(len(preloads), 60)
+        self.assertTrue(all(href.startswith(version) for href in preloads))
         app = version + 'js/app.js'
+        self.assertIn(app, preloads)
         status, response, _ = self.get(server, prefix + app.removeprefix('.'), headers)
         self.assertEqual((status, response['Cache-Control']), (200, cache_control))
         status, response, _ = self.get(server, prefix + '/js/app.js', headers)
