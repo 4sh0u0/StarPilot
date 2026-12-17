@@ -27,14 +27,15 @@ export class LocalAuth {
   async check() {
     const generation = ++this.generation
     // Over a remote link a lost reply is routine: ask again, with backoff, before reporting access as unavailable.
+    // A check that timed out has already waited its full allowance, so it is reported at once and the app reconnects.
     const retries = this.remote() ? REMOTE_RETRY_MS : []
     for (let attempt = 0; ; attempt++) {
       try {
         await this.checkOnce(generation)
         return
-      } catch {
+      } catch (error) {
         if (generation !== this.generation) return
-        if (attempt >= retries.length) break
+        if (attempt >= retries.length || error?.name === "TimeoutError") break
       }
       await pause(retries[attempt], { later: this.later })
       if (generation !== this.generation) return

@@ -123,7 +123,8 @@ async function readCatalog(options) {
     instance: typeof runtime.instance === "string" ? runtime.instance : null }
 }
 
-// Over a remote link a lost reply is routine: ask again, with backoff, before startup shows an error.
+// Over a remote link a lost reply is routine: ask again, with backoff, before startup shows an error. A read that timed
+// out has already waited its full allowance on a stuck link, so it is reported at once and the app's reconnect takes over.
 export async function loadCatalog(options = {}) {
   const { later, remote = remoteConnection() } = options
   const retries = remote ? REMOTE_RETRY_MS : []
@@ -131,7 +132,7 @@ export async function loadCatalog(options = {}) {
     try {
       return await readCatalog(options)
     } catch (error) {
-      if (attempt >= retries.length) throw error
+      if (attempt >= retries.length || error?.name === "TimeoutError") throw error
     }
     await pause(retries[attempt], { later })
   }

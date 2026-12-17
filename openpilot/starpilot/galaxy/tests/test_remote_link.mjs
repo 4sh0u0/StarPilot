@@ -199,6 +199,81 @@ const offline = () => { throw new TypeError("Failed to fetch") }
   setRemoteConnection(null)
 }
 
+// A stuck link is reported after one read timeout, as on the local link, instead of waiting out every quiet retry.
+{
+  const catalog = JSON.parse(readFileSync(new URL("../web/data/catalog.json", import.meta.url), "utf8"))
+  const clock = () => {
+    let now = 0, nextId = 0
+    const timers = new Map()
+    const later = (fn, ms) => { timers.set(++nextId, { fn, at: now + ms }); return nextId }
+    const cancel = id => { timers.delete(id) }
+    // Runs timers in due order until the promise settles; returns the outcome and the virtual time it took.
+    const settle = async promise => {
+      let done = false, outcome
+      promise.then(value => { done = true; outcome = { value } }, error => { done = true; outcome = { error } })
+      for (;;) {
+        await new Promise(resolve => setImmediate(resolve))
+        if (done) return { ...outcome, elapsed: now }
+        const [id, timer] = [...timers].sort((a, b) => a[1].at - b[1].at)[0] ?? []
+        assert.ok(timer, "nothing left to wait for")
+        timers.delete(id)
+        now = timer.at
+        timer.fn()
+      }
+    }
+    return { later, cancel, settle }
+  }
+  const hang = () => new Promise(() => {})
+
+  for (const remote of [false, true]) {
+    const { later, cancel, settle } = clock()
+    let reads = 0
+    const result = await settle(loadCatalog({ remote, later, cancel, fetcher: () => { reads++; return hang() } }))
+    assert.match(result.error?.message ?? "", /too long/)
+    assert.equal(result.elapsed, 8000, `remote=${remote}: the catalog read times out once`)
+    assert.equal(reads, 2, "catalog and runtime, each asked once")
+  }
+
+  // Proxy failures before the stall are still retried; the timeout then ends the retries.
+  {
+    const { later, cancel, settle } = clock()
+    let reads = 0
+    const result = await settle(loadCatalog({ remote: true, later, cancel,
+      fetcher: async () => ++reads <= 4 ? html(404) : hang() }))
+    assert.match(result.error?.message ?? "", /too long/)
+    assert.equal(result.elapsed, RETRY_READ_MS + REMOTE_RETRY_MS[0] + 8000)
+    assert.equal(reads, 6, "the second attempt's reads time out and no third attempt starts")
+  }
+  {
+    const { later, cancel, settle } = clock()
+    let reads = 0
+    const result = await settle(loadCatalog({ remote: true, later, cancel,
+      fetcher: async path => ++reads <= 2 ? hang() : json(path.includes("catalog") ? catalog : { schemaVersion: 1, monitor: "local" }) }))
+    assert.ok(result.error, "the stalled first attempt is reported, not hidden behind a retry")
+    assert.equal(reads, 2)
+  }
+
+  // The session check: the read's own timer runs on setTimeout, so the clock stands in for it here.
+  const { setTimeout: priorSetTimeout, clearTimeout: priorClearTimeout } = globalThis
+  try {
+    for (const remote of [false, true]) {
+      const { later, cancel, settle } = clock()
+      globalThis.setTimeout = later
+      globalThis.clearTimeout = cancel
+      const states = []
+      let calls = 0
+      const auth = new LocalAuth({ publish: state => states.push(state), remote: () => remote, fetcher: () => { calls++; return hang() } })
+      const result = await settle(auth.check())
+      assert.equal(result.elapsed, 8000, `remote=${remote}: a stalled session check reports after one timeout`)
+      assert.equal(calls, 1)
+      assert.deepEqual(states, [{ status: "unavailable", error: "Galaxy access could not be checked.", localAccess: false }])
+    }
+  } finally {
+    globalThis.setTimeout = priorSetTimeout
+    globalThis.clearTimeout = priorClearTimeout
+  }
+}
+
 // Lazy pages get longer to load their modules over a remote link.
 assert.match(readFileSync(new URL("../web/js/app.js", import.meta.url), "utf8"), /timeout: remoteConnection\(\) \? 30000 : 10000,/)
 console.log("Remote link detection, read retries and quiet startup retries passed")
