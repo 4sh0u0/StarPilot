@@ -5,18 +5,21 @@ import http.client
 import posixpath
 import re
 from pathlib import Path
+import socket
 import tempfile
 import threading
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 from urllib.parse import urljoin, urlsplit
 
 from openpilot.starpilot.galaxy.http_server import _LocalHTTPHandler, _LocalHTTPServer
-from openpilot.starpilot.galaxy.web_assets import IMMUTABLE, WebAssets, _module_imports
+from openpilot.starpilot.galaxy.web_assets import _FIRST_ROUND_SPARE, IMMUTABLE, WebAssets, _module_imports
 from openpilot.starpilot.galaxy.web_manifest import web_manifest
 
 REVALIDATE = 'private, max-age=0, must-revalidate'
 PRELOAD = re.compile(r'<link rel="modulepreload" href="([^"]+)">')
+FIRST_ROUND = re.compile(r'\s(?:src|href)="(\./[^"]+)"')  # everything the page fetches before any script runs
 # boot.js imports a stage list; app.js mixes real imports with look-alikes in comments, strings, templates and regexes.
 BOOT_GRAPH = {
   'index.html': '<!doctype html>\n<html>\n<head>\n  <link rel="stylesheet" href="./css/galaxy.css">\n</head>\n<body>\n' +
@@ -53,9 +56,11 @@ class Capture:
   """A handler stand-in that records what WebAssets.serve answered."""
   headers: dict = {}
 
-  def __init__(self, tunnel=None):
+  def __init__(self, tunnel=None, connections=None):
     if tunnel is not None:
       self.via_tunnel = lambda: tunnel
+    if connections is not None:
+      self.server = SimpleNamespace(MAX_CONNECTIONS=connections)
 
   def respond(self, status, body, *_args, cache_control=None, **_kwargs):
     self.status, self.body, self.cache_control = status, body, cache_control
@@ -234,9 +239,9 @@ class TestWebAssets(unittest.TestCase):
   def test_page_preloads_boot_and_app_graph_under_its_revision(self):
     self.write_web(BOOT_GRAPH)
     document = self.page()
-    expected = ['js/startup.js', 'js/shared.js', 'js/connection.js', 'js/app.js', 'js/named.js', 'vendor/lib.js']
+    expected = ['js/boot.js', 'js/startup.js', 'js/shared.js', 'js/connection.js', 'js/app.js', 'js/named.js', 'vendor/lib.js']
     preloads = PRELOAD.findall(document)
-    # Boot's own imports first, then the stages it imports, each with its static graph; lazy pages stay lazy.
+    # Boot itself and its own imports first, then the stages it imports, each with its static graph; lazy pages stay lazy.
     self.assertEqual(preloads, ['.' + self.assets.prefix + module for module in expected])
     self.assertLess(document.rindex('modulepreload'), document.index('</head>'))
     self.assertIn('<script type="module" src=".' + self.assets.prefix + 'js/boot.js"></script>', document)
@@ -246,7 +251,33 @@ class TestWebAssets(unittest.TestCase):
       self.assertTrue(headers['Content-Type'].endswith('/javascript'), href)
     # A new revision reparses: the added import is preloaded under the new prefix.
     self.write_web({'js/connection.js': 'import "./migration.js"\n', 'js/migration.js': 'export {}\n'})
-    self.assertEqual(PRELOAD.findall(self.page())[2:4], ['.' + self.assets.prefix + module for module in ('js/connection.js', 'js/migration.js')])
+    self.assertEqual(PRELOAD.findall(self.page())[3:5], ['.' + self.assets.prefix + module for module in ('js/connection.js', 'js/migration.js')])
+
+  def test_preloads_take_the_narrowest_whole_import_levels_the_listener_admits(self):
+    # app.js's first level (named.js, vendor/lib.js) is wider than the deep.js level below it.
+    self.write_web({**BOOT_GRAPH, 'js/named.js': 'import { shared } from "./shared.js"\nimport "./deep.js"\nexport const named = shared, other = 2\n',
+                    'js/deep.js': 'export {}\n'})
+    # The page fetches 2 files itself (galaxy.css, boot.js); preloads get what is left of a listener's connections.
+    cases = {
+      13: ['boot', 'startup', 'shared', 'connection', 'app', 'named', '../vendor/lib', 'deep'],
+      # Each level spares one round trip, so the one-module levels win over the wider one above deep.js.
+      12: ['boot', 'startup', 'shared', 'connection', 'app', 'deep'],
+      # Ties keep page order; only levels that fit whole are taken.
+      8: ['boot', 'startup', 'shared'],
+      # Without room for any level, boot.js still leads: listing it costs no request.
+      6: ['boot'],
+      2: ['boot'],
+    }
+    for connections, expected in cases.items():
+      with self.subTest(connections=connections):
+        handler = Capture(connections=connections)
+        self.assets.serve(handler, '/')
+        document = handler.body.decode()
+        self.assertEqual(PRELOAD.findall(document), ['.' + self.assets.prefix + posixpath.normpath('js/' + name + '.js') for name in expected])
+        if connections >= 2 + _FIRST_ROUND_SPARE:
+          self.assertLessEqual(len(set(FIRST_ROUND.findall(document))), connections - _FIRST_ROUND_SPARE)
+    # A real listener has room for this whole graph.
+    self.assertEqual(len(PRELOAD.findall(self.page())), 8)
 
   def test_unclear_module_graph_injects_no_preloads(self):
     (self.root.parent / 'outside.js').write_text('export {}\n')
@@ -284,12 +315,15 @@ class TestWebAssets(unittest.TestCase):
       with self.subTest(source=source):
         self.assertEqual(_module_imports(source), expected)
 
-  def test_shipped_page_preloads_exactly_the_modules_boot_needs_before_the_app_mounts(self):
+  def test_shipped_page_preloads_what_boot_needs_before_the_app_mounts_within_a_listener(self):
     web = Path(__file__).resolve().parents[1] / 'web'
     assets = WebAssets(web)
-    handler = Capture()
-    assets.serve(handler, '/')
-    preloads = [href.removeprefix('.' + assets.prefix) for href in PRELOAD.findall(handler.body.decode())]
+
+    def page(connections=None):
+      handler = Capture(connections=connections)
+      assets.serve(handler, '/')
+      document = handler.body.decode()
+      return [href.removeprefix('.' + assets.prefix) for href in PRELOAD.findall(document)], set(FIRST_ROUND.findall(document))
 
     # An independent, line-based reading of the same graph: boot.js, the stages it imports, and their static imports.
     static = re.compile(r'^(?:import|(?:import|export)\b[^"\'();=]*?\bfrom)\s*["\'](\.{1,2}/[^"\']+)["\']', re.M)
@@ -308,17 +342,46 @@ class TestWebAssets(unittest.TestCase):
           pending.extend(imports(module, static))
       return graph
 
-    graph = closure('js/boot.js', *imports('js/boot.js', dynamic))
-    self.assertEqual(len(preloads), len(set(preloads)))
-    self.assertEqual(set(preloads), graph - {'js/boot.js'})
-    self.assertTrue({'js/connection-migration.js', 'js/app.js', 'vendor/vue/vue.esm-browser.js'} <= set(preloads))
-    # Pages app.js opens on demand stay lazy unless the startup graph imports them anyway.
+    stages = imports('js/boot.js', dynamic)
+    graph = closure('js/boot.js', *stages)
     lazy = set(imports('js/app.js', dynamic)) - graph
     self.assertTrue({'js/logs.js', 'js/flm.js', 'js/cameras.js'} <= lazy)
-    self.assertFalse(lazy & set(preloads))
-    # Boot's own imports come first so the boot screen isn't queued behind the app.
     boot = closure('js/boot.js') - {'js/boot.js'}
-    self.assertEqual(set(preloads[:len(boot)]), boot)
+
+    def round_trips(preloaded):
+      """Module round trips before the app mounts: the first round fetches boot.js and the preloads; any other module
+      arrives one round after the module importing it, and each stage boot.js imports starts once the previous one ends."""
+      ready: dict[str, int] = {}
+      end = 1
+      for root in ('js/boot.js', *stages):
+        start = end if root in preloaded or root == 'js/boot.js' else end + 1
+        pending = [(start, root)]
+        while pending:
+          pending.sort()
+          when, module = pending.pop(0)
+          if module in ready:
+            continue
+          ready[module] = when
+          end = max(end, when)
+          pending.extend((when if target in preloaded else when + 1, target) for target in imports(module, static) if target not in ready)
+      return end
+
+    full, everything = page(10_000)
+    self.assertEqual(set(full), graph)
+    self.assertEqual(round_trips(set(full)), 1)
+    preloads, first_round = page()
+    self.assertEqual(len(preloads), len(set(preloads)))
+    self.assertTrue(set(preloads) <= graph)
+    # Pages app.js opens on demand stay lazy unless the startup graph imports them anyway.
+    self.assertFalse(lazy & (set(preloads) | set(full)))
+    # Boot itself and its own imports come first so the boot screen isn't queued behind the app.
+    self.assertEqual(preloads[0], 'js/boot.js')
+    self.assertEqual(set(preloads[1:len(boot) + 1]), boot)
+    self.assertTrue({'js/connection-migration.js', 'js/app.js'} <= set(preloads))
+    # Everything the page fetches up front fits in a listener's connections, and still saves round trips.
+    self.assertLess(len(first_round), len(everything))
+    self.assertLessEqual(len(first_round), _LocalHTTPServer.MAX_CONNECTIONS - _FIRST_ROUND_SPARE)
+    self.assertLess(round_trips(set(preloads)), round_trips({'js/boot.js'}))
 
   def test_version_prefix_never_grants_api_or_filesystem_access(self):
     (self.root.parent / 'private').write_text('not public')
@@ -330,6 +393,8 @@ class TestWebAssets(unittest.TestCase):
 
 class GalaxyListenersTest(unittest.TestCase):
   """The real listeners: only the Firestar and Cloudflare tunnels keep versioned files; every page gets the preloads."""
+
+  FIRESTAR = 'galaxy.firestar.link'
 
   def setUp(self):
     from openpilot.starpilot.galaxy.access import GalaxyAccessOwner
@@ -368,7 +433,7 @@ class GalaxyListenersTest(unittest.TestCase):
     public = {'Host': 'galaxy.example.com'}
     listeners = (
       ('LAN', self.local, '', lan, REVALIDATE),
-      ('Firestar', self.remote, f'/{self.slug}', {'Host': 'galaxy.firestar.link'}, IMMUTABLE),
+      ('Firestar', self.remote, f'/{self.slug}', {'Host': self.FIRESTAR}, IMMUTABLE),
       ('Cloudflare', self.tunnel, '', public, IMMUTABLE),
       ('Cloudflare on the main port', self.local, '', {**public, 'Cf-Connecting-Ip': '203.0.113.8'}, IMMUTABLE),
     )
@@ -379,14 +444,50 @@ class GalaxyListenersTest(unittest.TestCase):
         document = body.decode()
         [version] = re.findall(r'<script type="module" src="(\./_assets/[0-9a-f]+/)js/boot\.js"', document)
         preloads = PRELOAD.findall(document)
-        self.assertGreater(len(preloads), 60)
+        self.assertEqual(preloads[0], version + 'js/boot.js')
         self.assertTrue(all(href.startswith(version) for href in preloads))
+        self.assertLessEqual(len(set(FIRST_ROUND.findall(document))), server.MAX_CONNECTIONS - _FIRST_ROUND_SPARE)
         app = version + 'js/app.js'
         self.assertIn(app, preloads)
         status, response, _ = self.get(server, prefix + app.removeprefix('.'), headers)
         self.assertEqual((status, response['Cache-Control']), (200, cache_control))
         status, response, _ = self.get(server, prefix + '/js/app.js', headers)
         self.assertEqual((status, response['Cache-Control']), (200, REVALIDATE))
+
+  def first_round_at_once(self, server, prefix, host):
+    """Every file the page fetches up front, each on its own connection opened at once and kept idle afterwards."""
+    document = self.get(server, prefix + '/', {'Host': host})[2].decode()
+    paths = [prefix + href.removeprefix('.') for href in sorted(set(FIRST_ROUND.findall(document)))]
+    answers: dict[str, bytes] = {}
+    connected = threading.Barrier(len(paths) + 1, timeout=10)
+    answered = threading.Barrier(len(paths) + 1, timeout=10)
+
+    def fetch(path):
+      with socket.create_connection(('127.0.0.1', server.server_port), timeout=8) as connection:
+        connected.wait()
+        connection.sendall(f'GET {path} HTTP/1.1\r\nHost: {host}\r\nAccept-Encoding: gzip\r\n\r\n'.encode())
+        answer = b''
+        while len(answer) < 12 and (chunk := connection.recv(12 - len(answer))):
+          answer += chunk
+        answers[path] = answer
+        answered.wait()  # idle in the proxy's pool until every request has its answer
+
+    workers = [threading.Thread(target=fetch, args=(path,), daemon=True) for path in paths]
+    for worker in workers:
+      worker.start()
+    connected.wait()
+    answered.wait()
+    for worker in workers:
+      worker.join(5)
+    return paths, answers
+
+  def test_a_proxy_fetching_the_whole_first_round_at_once_is_never_dropped(self):
+    """Over HTTP/2 the browser asks for the page's whole first round at once, and cloudflared or frps opens a connection
+    to the listener for each request, then keeps it idle. A connection the listener can't admit in time is dropped."""
+    for name, server, prefix, host in (('Firestar', self.remote, f'/{self.slug}', self.FIRESTAR), ('Cloudflare', self.tunnel, '', 'galaxy.example.com')):
+      with self.subTest(listener=name):
+        paths, answers = self.first_round_at_once(server, prefix, host)
+        self.assertEqual(answers, dict.fromkeys(paths, b'HTTP/1.1 200'))
 
 
 if __name__ == '__main__':

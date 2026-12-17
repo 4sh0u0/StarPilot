@@ -8,7 +8,7 @@ import re
 import stat
 from urllib.parse import unquote
 
-from openpilot.starpilot.galaxy.http_server import static_asset
+from openpilot.starpilot.galaxy.http_server import _LocalHTTPServer, static_asset
 
 # A versioned URL names exact bytes, so a tunnel browser can reuse it without a round trip to the comma.
 IMMUTABLE = 'private, max-age=31536000, immutable'
@@ -40,6 +40,10 @@ _STATIC = re.compile(r'(?:import(?:\s*(?:[\w$]+\s*,\s*)?(?:\*\s*as\s+[\w$]+|\{[^
 _DYNAMIC = re.compile(r'import\s*\(' + _SPECIFIER + r'\s*\)')
 _MODULE_SCRIPT = re.compile(r'<script\b(?=[^>]*\stype="module")[^>]*\ssrc="\./([^"]+)"')
 _MODULE_PATH = re.compile(r'(?:js|css|vendor|assets)(?:/[\w.-]+)+\.m?js')
+_PAGE_FETCH = re.compile(r'\s(?:src|href)="\./([^"]+)"')  # files the page itself fetches in its first round
+# What else can hold a listener connection during the page's first round: files its stylesheets pull in (the icon
+# font, images) and a spare.
+_FIRST_ROUND_SPARE = 4
 
 
 def _regex_allowed(source, slash):
@@ -107,12 +111,20 @@ def _module_imports(source):
   return static, dynamic
 
 
-@lru_cache(maxsize=4)
-def _boot_preloads(root, _prefix):
-  """modulepreload tags for every module the page imports before the app mounts, or nothing if the graph is unclear.
+@lru_cache(maxsize=8)
+def _boot_preloads(root, _prefix, connections):
+  """modulepreload tags that spare the page import round trips, or nothing if the graph is unclear.
 
-  The browser otherwise discovers this graph one import level per round trip. The entry scripts' literal dynamic
-  imports are boot stages (app.js), so their static graphs count too; deeper dynamic imports are lazy pages and don't.
+  The browser otherwise discovers this graph one import level per round trip: boot.js's static imports, then each
+  stage it imports dynamically (app.js) with its static graph. Deeper dynamic imports are lazy pages and don't count.
+
+  Every preload joins the page's first round of requests. Behind an HTTP/2 front (Cloudflare, or a gateway in front of
+  frps) each of those is its own connection to the listener, which admits ``connections`` at once; the rest wait for a
+  slot up to REQUEST_TIMEOUT and are then dropped. A level spares its round trip only when all of it is preloaded, so
+  whole levels are chosen, narrowest first, while the first round fits.
+
+  The entry script leads the list. Its own tag at the end of the page would otherwise queue it behind every preload,
+  and listing it costs no extra request.
   """
   web = Path(root)
   modules: dict[str, tuple[list[str], list[str]]] = {}
@@ -130,30 +142,43 @@ def _boot_preloads(root, _prefix):
       resolved.append(target)
     return resolved
 
-  order: dict[str, None] = {}
+  seen: set[str] = set()
 
-  def walk(module):
-    pending = [module]
-    while pending:
-      current = pending.pop()
-      if current not in order:
-        order[current] = None
-        pending.extend(reversed(imports(current, 0)))
+  def levels(tops) -> list[list[str]]:
+    """The not yet seen graph below ``tops``, one list per round trip the browser would take to discover it."""
+    found, level = [], [module for module in dict.fromkeys(tops) if module not in seen]
+    seen.update(level)
+    while level:
+      found.append(level)
+      deeper = []
+      for module in level:
+        for target in imports(module, 0):
+          if target not in seen:
+            seen.add(target)
+            deeper.append(target)
+      level = deeper
+    return found
 
   try:
-    entries = _MODULE_SCRIPT.findall((web / 'index.html').read_text(encoding='utf-8'))
+    page = (web / 'index.html').read_text(encoding='utf-8')
+    entries = _MODULE_SCRIPT.findall(page)
     for entry in entries:
       if not _MODULE_PATH.fullmatch(entry):
         raise ValueError(f'Unexpected module script {entry!r}')
-      walk(entry)
+    graph = levels(entries)
     for entry in entries:
       for stage in imports(entry, 1):
-        walk(stage)
+        graph += levels([stage])
   except (OSError, ValueError):
     return b''
-  for entry in entries:
-    order.pop(entry, None)  # the page's own script tag already fetches it
-  return ''.join(f'  <link rel="modulepreload" href="./{module}">\n' for module in order).encode()
+  chosen = set(entries)
+  budget = connections - len(set(_PAGE_FETCH.findall(page))) - _FIRST_ROUND_SPARE
+  for level in sorted(graph[1:], key=len):
+    if len(level) > budget:
+      break
+    budget -= len(level)
+    chosen.update(level)
+  return ''.join(f'  <link rel="modulepreload" href="./{module}">\n' for level in graph for module in level if module in chosen).encode()
 
 
 class WebAssets:
@@ -196,7 +221,10 @@ class WebAssets:
         # Companion manifest downloads /index.html verbatim. Only browser navigation is rewritten.
         # Manifest and worker URLs stay stable so installed apps and push keep their identity.
         head = body.find(b'</head>')
-        preloads = _boot_preloads(str(self.root), prefix) if head >= 0 else b''
+        connections = getattr(getattr(handler, 'server', None), 'MAX_CONNECTIONS', None)
+        if not isinstance(connections, int):
+          connections = _LocalHTTPServer.MAX_CONNECTIONS
+        preloads = _boot_preloads(str(self.root), prefix, connections) if head >= 0 else b''
         if preloads:
           body = body[:head] + preloads + body[head:]
         body = re.sub(rb'((?:src|href)="\./)(?=(?:js|css|vendor|assets)/)',
