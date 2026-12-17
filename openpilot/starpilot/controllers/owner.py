@@ -365,11 +365,11 @@ class ControllerOwner:
       current, fresh = read_saved(self.params, CONTROLLER_BINDINGS_PARAM, MAX_BYTES)
       second = self.actions().get(key)
       if (not fresh or current != raw or not _can_invoke(second, speed) or
-          second.key != first.key or second.token != first.token):
+          second.key != first.key or second.token != first.token):  # ty: ignore[missing-union-attribute]  # _can_invoke rules out None
         self._press_status(device_id, code, slot, False, "Control changed", action=key)
         return
       try:
-        success = bool(second.invoke_value(speed) if key == SET_SPEED else second.invoke())
+        success = bool(second.invoke_value(speed) if key == SET_SPEED else second.invoke())  # ty: ignore[missing-union-attribute, not-callable]  # checked by _can_invoke
       except (OSError, RuntimeError, ValueError, TypeError):
         success = False
-    self._press_status(device_id, code, slot, success, second.label if success else "Control unavailable", action=key)
+    self._press_status(device_id, code, slot, success, second.label if success else "Control unavailable", action=key)  # ty: ignore[missing-union-attribute]

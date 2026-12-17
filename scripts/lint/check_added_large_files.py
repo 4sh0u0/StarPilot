@@ -20,6 +20,7 @@ LARGE_TEXT_FILES = frozenset((
   'openpilot/selfdrive/selfdrived/selfdrived.py',
   'openpilot/starpilot/galaxy/server.py',
   'openpilot/starpilot/galaxy/web/js/onroad-layout.js',
+  'openpilot/starpilot/system/starport/supervisor.py',
   'openpilot/cereal/gen/cpp/car.capnp.c++',
   'openpilot/cereal/gen/cpp/car.capnp.h',
   'openpilot/cereal/gen/cpp/custom.capnp.c++',

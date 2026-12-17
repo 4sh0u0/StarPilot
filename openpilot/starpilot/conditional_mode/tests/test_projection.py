@@ -35,6 +35,19 @@ class FakeSubMaster:
       self.recv_time[service] = stamp / 1e9
 
 
+class CallerFrame(FakeSubMaster):
+  """A FakeSubMaster whose every payload was received at one stamp, as a planner caller sees it."""
+  def __init__(self, payloads, stamp):
+    super().__init__(payloads, stamp)
+    for name in payloads:
+      self.logMonoTime[name] = stamp
+      self.recv_time[name] = stamp / 1e9
+      self.seen[name] = self.valid[name] = self.alive[name] = True
+
+  def all_checks(self, services):
+    return all(self.valid[name] and self.alive[name] for name in services)
+
+
 def serialized_scene(
   stamp=BOOT, *, origin=0.0, later_negative=False, speed=15.0, horizon=192.0, lead_present=True, lead_distance=30.0,
   lead_speed=12.0, lead_relative=None, lead_accel=-0.1, standstill=False, plan_should_stop=False, plan_allow_throttle=True,
