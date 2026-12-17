@@ -1,16 +1,20 @@
 import { normalizeSnapshot } from "./system-monitor-data.js"
 import { bluetoothConnection } from "./bluetooth-notice.js"
+import { remoteConnection } from "./startup.js"
 
 // One request at a time. The deadline starts before the request so slow replies
 // never obtain a fresh lease merely by arriving late.
 export class MonitorFeed {
   constructor({ mode, publish, fetcher = (...args) => fetch(...args), clock = () => performance.now(),
     schedule = (fn, delay) => setTimeout(fn, delay), cancel = (timer) => clearTimeout(timer), unauthorized = () => {},
-    bluetooth = bluetoothConnection() }) {
+    bluetooth = bluetoothConnection(), remote = remoteConnection() }) {
     if (!["sample", "local"].includes(mode)) throw new Error("Unsupported monitor source")
-    // Bluetooth replies take seconds, so each reading stays current longer.
+    // Bluetooth replies take seconds, so each reading stays current longer. A remote tunnel adds a second or more to each
+    // reply and now and then loses one: it gets the same lease, and a failed poll leaves a current reading until it expires.
+    const slow = bluetooth || remote
     Object.assign(this, { mode, publish, fetcher, clock, schedule, cancel, unauthorized,
-      lease: bluetooth ? 12000 : 4000, interval: bluetooth ? 3000 : 2000 })
+      lease: slow ? 12000 : 4000, interval: slow ? 3000 : 2000, keepThroughFailure: !bluetooth && remote })
+    this.currentUntil = 0
     this.generation = 0
     this.stopped = true
     this.timer = this.deadline = this.expiry = this.request = null
@@ -19,6 +23,7 @@ export class MonitorFeed {
   start() { this.stop(); this.stopped = false; this.refresh() }
   stop() {
     this.stopped = true
+    this.currentUntil = 0
     this.generation++
     this.cancel(this.timer)
     this.cancel(this.deadline)
@@ -72,12 +77,13 @@ export class MonitorFeed {
       this.cancel(this.deadline)
       this.cancel(this.expiry)
       if (this.mode === "local") {
+        this.currentUntil = started + this.lease
         this.expiry = this.schedule(() => {
           if (!this.stopped) this.publish({ snapshot: null, status: "unavailable", error: "System activity is out of date." })
         }, this.lease - elapsed)
       }
     } catch {
-      if (!this.stopped && this.generation === generation) {
+      if (!this.stopped && this.generation === generation && !(this.keepThroughFailure && this.clock() < this.currentUntil)) {
         this.cancel(this.expiry)
         this.publish({ snapshot: null, status: "unavailable", error: "System activity is unavailable." })
       }

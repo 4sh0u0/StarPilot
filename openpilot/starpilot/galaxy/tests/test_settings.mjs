@@ -5,25 +5,27 @@ const flush = async () => { for (let i = 0; i < 10; i++) await Promise.resolve()
 const response = (body, status = 200) => ({ ok: status === 200, status, json: async () => body,
   clone() { return response(body, status) } })
 
-function fixture() {
+function fixture(remote = false) {
   const requests = [], states = []
   const timers = new Map()
   let nextTimer = 0
   let unauthorized = 0
-  const feed = new SettingsFeed({ publish: (state) => states.push(state), unauthorized: () => { unauthorized++ },
-    later: (fn, ms) => { assert.ok([1500, 3000, 4000].includes(ms)); const id = ++nextTimer; timers.set(id, { fn, ms }); return id },
+  // Wi-Fi: 4 s per request, parked refresh every 1.5 s, 3 s after an error. A remote tunnel: 12 s, 4 s and 6 s.
+  const [timeout, refresh, retry] = remote ? [12000, 4000, 6000] : [4000, 1500, 3000]
+  const feed = new SettingsFeed({ remote, publish: (state) => states.push(state), unauthorized: () => { unauthorized++ },
+    later: (fn, ms) => { assert.ok([refresh, retry, timeout].includes(ms)); const id = ++nextTimer; timers.set(id, { fn, ms }); return id },
     cancelTimer: (id) => timers.delete(id),
     fetcher: (url, options) => new Promise((resolve) => requests.push({ url, options, resolve })) })
   async function reply(index, body, status = 200) { requests[index].resolve(response(body, status)); await flush() }
   function expire() {
     assert.equal(timers.size, 1)
     const [id, { fn, ms }] = timers.entries().next().value
-    assert.equal(ms, 4000)
+    assert.equal(ms, timeout)
     timers.delete(id)
     fn()
   }
   function firePoll() {
-    const entry = [...timers.entries()].find(([, timer]) => timer.ms === 1500)
+    const entry = [...timers.entries()].find(([, timer]) => timer.ms === refresh)
     assert.ok(entry)
     timers.delete(entry[0]); entry[1].fn()
   }
@@ -385,6 +387,21 @@ assert.equal(parkedTimeout.states.at(-1).data.view, lane.view)
 assert.match(parkedTimeout.states.at(-1).error, /Reconnecting/)
 assert.equal(parkedTimeout.timers.size, 1)
 parkedTimeout.feed.stop()
+
+// A remote tunnel waits 12 s for each settings request and refreshes a parked page every 4 s, 6 s after an error.
+for (const remote of [false, true]) {
+  const link = fixture(remote)
+  link.feed.start("lane")
+  assert.equal([...link.timers.values()][0].ms, remote ? 12000 : 4000)
+  await link.reply(0, lane)
+  assert.deepEqual([...link.timers.values()].map(timer => timer.ms), [remote ? 4000 : 1500])
+  link.firePoll()
+  link.expire()
+  assert.equal(link.states.at(-1).status, "ready")
+  assert.match(link.states.at(-1).error, /Reconnecting/)
+  assert.deepEqual([...link.timers.values()].map(timer => timer.ms), [remote ? 6000 : 3000])
+  link.feed.stop()
+}
 
 const wheelSection = SETTINGS_SECTIONS.find((section) => section.id === "wheel")
 assert.equal(wheelSection.label, "Wheel Controls")

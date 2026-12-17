@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
-import { translateText, localizeDocument, startLocalization, localize, LANGUAGE_RECHECK_MS, LANGUAGE_RETRY_MS } from "../web/js/localization.js"
+import { translateText, localizeDocument, startLocalization, localize, LANGUAGE_RECHECK_MS, LANGUAGE_RETRY_MS,
+  REMOTE_LANGUAGE_RETRY_MAX_MS, REMOTE_LANGUAGE_TIMEOUT_MS } from "../web/js/localization.js"
 
 assert.equal(translateText("  Home\n", { Home: "ホーム" }), "  ホーム\n")
 assert.equal(translateText("SpeedLimitController", {}), "SpeedLimitController")
@@ -126,6 +127,40 @@ assert.equal(translateText('Reset Language to default', {Language:'Sprache','Res
   assert.equal(listeners.visibilitychange, undefined)
   globalThis.setTimeout = realSetTimeout; globalThis.clearTimeout = realClearTimeout
   delete globalThis.document; delete globalThis.MutationObserver
+}
+
+{
+  // A remote tunnel allows the catalog 20 s and backs off 2 s → 30 s while it cannot be read; Wi-Fi keeps 4 s and 2 s.
+  assert.equal(REMOTE_LANGUAGE_TIMEOUT_MS, 20000)
+  assert.equal(REMOTE_LANGUAGE_RETRY_MAX_MS, 30000)
+  const realSetTimeout = globalThis.setTimeout, realClearTimeout = globalThis.clearTimeout
+  globalThis.MutationObserver = class { observe() {} disconnect() {} }
+  const settle = () => new Promise(resolve => realSetTimeout(resolve, 20))
+  for (const remote of [false, true]) {
+    const delays = [], deadlines = [], pending = []
+    globalThis.setTimeout = (fn, ms) => {
+      if (fn.name !== "refresh") { deadlines.push(ms); return 5000 + deadlines.length }
+      delays.push(ms); pending.push(fn); return pending.length
+    }
+    globalThis.clearTimeout = () => {}
+    const outcomes = [false, false, false, false, false, false, true, false]
+    let calls = 0
+    const fetcher = async () => {
+      calls++
+      if (!outcomes.shift()) throw new TypeError("Failed to fetch")
+      return new Response(JSON.stringify({ language: "en", messages: {} }), { status: 200, headers: { "Content-Type": "application/json" } })
+    }
+    const stop = startLocalization(new Element("main", {}, [text("Home")]), fetcher, { remote: () => remote })
+    await settle()
+    for (let retry = 0; retry < 7; retry++) { pending.at(-1)(); await settle() }
+    stop()
+    globalThis.setTimeout = realSetTimeout; globalThis.clearTimeout = realClearTimeout
+    assert.equal(calls, 8)
+    assert.deepEqual(deadlines, Array(8).fill(remote ? REMOTE_LANGUAGE_TIMEOUT_MS : 4000))
+    assert.deepEqual(delays, remote ? [2000, 4000, 8000, 16000, 30000, 30000, LANGUAGE_RECHECK_MS, 2000] :
+      [2000, 2000, 2000, 2000, 2000, 2000, LANGUAGE_RECHECK_MS, 2000], "a confirmed language resets the backoff")
+  }
+  delete globalThis.MutationObserver
 }
 
 {

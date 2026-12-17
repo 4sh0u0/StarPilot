@@ -181,3 +181,17 @@ harness.stop()
 visibility.hidden = false
 await harness.initialize()
 assert.equal([...timers.values()].filter(timer => timer.delay === 3000).length, 0)
+
+// Snapshot reads wait 10 s over a remote link before reporting a timeout; Wi-Fi keeps 4 s.
+for (const remote of [false, true]) {
+  class Feed extends SnapshotFeed { static interval = 0; static endpoint = "./api/example"; static subject = "example"; static valid = () => true }
+  const deadlines = [], states = []
+  let expire
+  const feed = new Feed({ remote, publish: state => states.push(state), fetcher: () => new Promise(() => {}),
+    later: (fn, ms) => { deadlines.push(ms); expire = fn; return 1 }, cancelTimer: () => {} })
+  feed.start()
+  assert.deepEqual(deadlines, [remote ? 10000 : 4000])
+  expire()
+  assert.equal(states.at(-1).error, "Reading example timed out. Reconnecting automatically…")
+  feed.stop()
+}

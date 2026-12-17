@@ -6,10 +6,10 @@ const sample = JSON.parse(await readFile(new URL("../web/data/system-monitor.sam
 const local = { ...sample, mode: "local-runtime" }
 const flush = async () => { for (let n = 0; n < 10; n++) await Promise.resolve() }
 
-function fixture(mode = "local", ignoresAbort = false, bluetooth = false) {
+function fixture(mode = "local", ignoresAbort = false, bluetooth = false, remote = false) {
   let now = 0, id = 0
   const timers = new Map(), requests = [], states = []
-  const feed = new MonitorFeed({ mode, bluetooth, publish: (state) => states.push(state), clock: () => now,
+  const feed = new MonitorFeed({ mode, bluetooth, remote, publish: (state) => states.push(state), clock: () => now,
     schedule: (fn, delay) => { const key = ++id; timers.set(key, { fn, time: now + delay }); return key },
     cancel: (key) => timers.delete(key),
     fetcher: (url, options) => new Promise((resolve, reject) => {
@@ -76,6 +76,41 @@ await ble.advance(1)
 assert.equal(ble.requests[0].signal.aborted, true)
 assert.equal(ble.states.at(-1).error, "System activity could not be refreshed.")
 ble.feed.stop()
+
+// A remote tunnel gets Bluetooth's lease and pace, so 1.5 s round trips stay current.
+const tunnel = fixture("local", false, false, true)
+tunnel.feed.start()
+await tunnel.replyAfter(1500)
+await tunnel.advance(2999)
+assert.equal(tunnel.requests.length, 1)
+await tunnel.advance(1)
+assert.equal(tunnel.requests.length, 2)
+await tunnel.replyAfter(1500)
+assert.ok(tunnel.states.every(state => state.status === "current"))
+// Lost replies keep the current reading; it still expires 12 s after the request that produced it (sent at 4.5 s).
+for (let lost = 0; lost < 3; lost++) {
+  await tunnel.advance(3000)
+  await tunnel.reply({}, false)
+  assert.equal(tunnel.states.at(-1).status, "current")
+  assert.notEqual(tunnel.states.at(-1).snapshot, null)
+}
+await tunnel.advance(1499)
+assert.equal(tunnel.states.at(-1).status, "current")
+await tunnel.advance(1)
+assert.equal(tunnel.states.at(-1).error, "System activity is out of date.")
+await tunnel.advance(1500)
+await tunnel.reply({}, false)
+assert.equal(tunnel.states.at(-1).error, "System activity is unavailable.", "with no current reading a failure shows at once")
+tunnel.feed.stop()
+assert.equal(tunnel.timers.size, 0)
+const tunnelStall = fixture("local", false, false, true)
+tunnelStall.feed.start()
+await tunnelStall.advance(11999)
+assert.equal(tunnelStall.requests[0].signal.aborted, false)
+await tunnelStall.advance(1)
+assert.equal(tunnelStall.requests[0].signal.aborted, true)
+assert.equal(tunnelStall.states.at(-1).error, "System activity could not be refreshed.")
+tunnelStall.feed.stop()
 
 // A local source must never turn a synthetic sample into live state.
 const wrong = fixture()

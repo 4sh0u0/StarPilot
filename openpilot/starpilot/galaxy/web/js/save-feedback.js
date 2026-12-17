@@ -1,4 +1,5 @@
 import { reactive } from "../vendor/vue/vue.esm-browser.js"
+import { remoteConnection } from "./startup.js"
 
 export const saveFeedback = reactive({ visible: false, message: "" })
 let generation = 0
@@ -9,7 +10,8 @@ export function beginSave() {
   saveFeedback.message = "Saving preferences…"
   saveFeedback.visible = true
   const token = ++generation
-  timer = setTimeout(() => finishSave(token, false), 12000)
+  // Settings allow a remote request 12 s and a save takes two of them, so the fallback must not report failure first.
+  timer = setTimeout(() => finishSave(token, false), remoteConnection() ? 30000 : 12000)
   return token
 }
 
