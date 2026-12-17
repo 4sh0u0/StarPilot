@@ -197,3 +197,30 @@ assert.equal(translateText('Reset Language to default', {Language:'Sprache','Res
   assert.equal(late.nodeValue, "保存")
   delete globalThis.MutationObserver
 }
+
+{
+  // Galaxy answers a recheck of an unchanged language without its catalog: that confirms the language, it is not a failure.
+  const delays = [], pending = []
+  const realSetTimeout = globalThis.setTimeout, realClearTimeout = globalThis.clearTimeout
+  globalThis.MutationObserver = class { observe() {} disconnect() {} }
+  globalThis.setTimeout = (fn, ms) => { if (fn.name === "refresh") { delays.push(ms); pending.push(fn); return pending.length } return 5000 }
+  globalThis.clearTimeout = () => {}
+  const replies = [{ language: "en" }, { language: "zh-CHS", messages: { Home: "首页" } }, { language: "zh-CHS" }, { language: "ja" }]
+  const asked = []
+  const fetcher = async url => {
+    asked.push(new URL(url, "http://comma.local").searchParams.get("language"))
+    return new Response(JSON.stringify(replies.shift()), { status: 200, headers: { "Content-Type": "application/json" } })
+  }
+  const home = text("Home")
+  const stop = startLocalization(new Element("main", {}, [home]), fetcher)
+  const settle = () => new Promise(resolve => realSetTimeout(resolve, 20))
+  await settle()
+  for (let recheck = 0; recheck < 3; recheck++) { pending.at(-1)(); await settle() }
+  stop()
+  globalThis.setTimeout = realSetTimeout; globalThis.clearTimeout = realClearTimeout
+  delete globalThis.MutationObserver
+  assert.deepEqual(asked, ["en", "en", "zh-CHS", "zh-CHS"])
+  assert.equal(home.nodeValue, "首页")
+  assert.deepEqual(delays, [LANGUAGE_RECHECK_MS, LANGUAGE_RECHECK_MS, LANGUAGE_RECHECK_MS, LANGUAGE_RETRY_MS],
+    "an unchanged language waits a minute; a new language without its catalog is retried")
+}

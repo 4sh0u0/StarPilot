@@ -223,11 +223,13 @@ export function startLocalization(root = document.body, fetcher = fetch, { remot
     try {
       const next = await requestJson(`./api/localization?language=${encodeURIComponent(state.language)}`,
         { fetcher, timeout: far ? REMOTE_LANGUAGE_TIMEOUT_MS : 4000, request: { signal: request.signal } })
-      if (!stopped && current === generation && typeof next.language === "string" && next.messages && typeof next.messages === "object") {
-        state = next
-        activeMessages = next.messages
-        apply()
-        delay = LANGUAGE_RECHECK_MS
+      if (!stopped && current === generation && typeof next.language === "string") {
+        if (next.messages && typeof next.messages === "object") {
+          state = next
+          activeMessages = next.messages
+          apply()
+          delay = LANGUAGE_RECHECK_MS
+        } else if (next.language === state.language) delay = LANGUAGE_RECHECK_MS // Galaxy sends no catalog for an unchanged language.
       }
     } catch { /* Keep the last confirmed language during connection loss. */ }
     if (!stopped && current === generation) {
