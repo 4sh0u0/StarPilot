@@ -26,7 +26,7 @@ on:
       - 'uv.lock'
   pull_request:
     branches: [stable]
-    types: [opened, synchronize, reopened, edited]
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
     inputs:
       source_sha:
