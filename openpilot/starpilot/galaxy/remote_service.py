@@ -25,6 +25,11 @@ backoff, or after a long stall while the device is online. Transient pairing
 read errors never restart it, an frpc left behind by an earlier Galaxy
 process is stopped first, and a supervisor error is logged instead of taking
 Galaxy down.
+
+Window scaling. Some carriers strip TCP window scaling from SYN-ACKs, which
+makes uploads crawl. A guard thread (window_scaling.py) probes for that and
+turns scaling off while it happens; frpc is then restarted at once, because
+its open server connection keeps the window it was opened with.
 """
 
 from collections import deque
@@ -49,6 +54,7 @@ from openpilot.starpilot.galaxy.capped_log import LOG_LINE_MAX, CappedLog, _time
 from openpilot.starpilot.galaxy.remote import RemotePairing
 from openpilot.starpilot.galaxy.request_log import RequestLog
 from openpilot.starpilot.galaxy.frpc_asset import FRPC_VERSION, bundled_frpc_path
+from openpilot.starpilot.galaxy.window_scaling import WindowScaling
 
 
 LOG_NAME = 'frpc.log'
@@ -383,10 +389,13 @@ class TunnelSupervisor:
                state: TunnelState = TUNNEL_STATE, tick: float = 1.0, clock: Callable[[], float] = time.monotonic,
                network: Callable[[], tuple[str, str | None, float, dict]] = network_snapshot, backoff_base: float = 1.0,
                paths: Callable[[int], list[str]] = tunnel_paths, request_log: RequestLog | None = None,
-               queues: Callable[[int, tuple[int, ...]], tuple[int, int, int] | None] = tunnel_queues):
+               queues: Callable[[int, tuple[int, ...]], tuple[int, int, int] | None] = tunnel_queues,
+               scaling: WindowScaling | None = None):
     self.pairing, self.remote_port, self.auth_port = pairing, remote_port, auth_port
     self.state, self.tick, self.clock, self.network, self.backoff_base = state, tick, clock, network, backoff_base
     self.paths, self.request_log, self.queues = paths, request_log, queues
+    self.scaling = scaling
+    self.reconnect = threading.Event()  # set by the window scaling guard
     self.log = CappedLog(pairing.root / LOG_NAME)
     self.run: _Run | None = None
     self.failures = 0
@@ -604,6 +613,13 @@ class TunnelSupervisor:
     self.redact = tuple({value for value in (slug, self.run.slug if self.run else None) if value})
     self._observe_requests()
     online = self._watch_network(now)
+    if self.reconnect.is_set():
+      self.reconnect.clear()
+      if self.run is not None and self.run.process.poll() is None:
+        # The server connection keeps the window it was opened with: only a new one gets the smaller window.
+        self._stop('TCP window scaling was turned off; reconnecting')
+        self.state.restarted()
+        self.next_start, self.failures = now, 0
     if self.run is not None:
       if self.run.process.poll() is not None:
         self._reap(now)
@@ -626,7 +642,22 @@ class TunnelSupervisor:
     elif self.run is None and now >= self.next_start:
       self._start(slug, now)
 
+  def _guard_scaling(self, stop: threading.Event) -> None:
+    """The probe can take seconds, so it runs beside the supervisor loop."""
+    assert self.scaling is not None
+    while not stop.wait(self.tick):
+      try:
+        if self.scaling.update():
+          self.event('TCP window scaling is being stripped on this network; turned it off')
+          self.reconnect.set()
+      except Exception as error:
+        self.event(f'window scaling guard error: {error!r}')
+
   def run_forever(self, stop: threading.Event) -> None:
+    guard = None
+    if self.scaling is not None:
+      guard = threading.Thread(target=self._guard_scaling, args=(stop,), name='galaxy-window-scaling', daemon=True)
+      guard.start()
     try:
       try:
         self._cleanup_stale()
@@ -642,10 +673,14 @@ class TunnelSupervisor:
       try:
         self._stop('Galaxy is stopping')
       finally:
+        if guard is not None:
+          guard.join(timeout=6)
         self.state.set('stopped')
         self.log.close()
 
 
 def supervise_tunnel(stop: threading.Event, pairing: RemotePairing, *, remote_port: int = 8084, auth_port: int = 8083,
-                     request_log: RequestLog | None = None) -> None:
-  TunnelSupervisor(pairing, remote_port=remote_port, auth_port=auth_port, request_log=request_log).run_forever(stop)
+                     request_log: RequestLog | None = None, scaling: WindowScaling | None = None, interval: float = 1) -> None:
+  scaling = scaling if scaling is not None else WindowScaling()
+  TunnelSupervisor(pairing, remote_port=remote_port, auth_port=auth_port, request_log=request_log, scaling=scaling,
+                   tick=interval).run_forever(stop)

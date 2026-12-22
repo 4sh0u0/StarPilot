@@ -5,14 +5,14 @@ import { remoteConnection } from "./startup.js"
 // One request at a time. The deadline starts before the request so slow replies
 // never obtain a fresh lease merely by arriving late.
 export class MonitorFeed {
-  constructor({ mode, publish, fetcher = (...args) => fetch(...args), clock = () => performance.now(),
+  constructor({ mode, publish, summary = false, fetcher = (...args) => fetch(...args), clock = () => performance.now(),
     schedule = (fn, delay) => setTimeout(fn, delay), cancel = (timer) => clearTimeout(timer), unauthorized = () => {},
     bluetooth = bluetoothConnection(), remote = remoteConnection() }) {
     if (!["sample", "local"].includes(mode)) throw new Error("Unsupported monitor source")
     // Bluetooth replies take seconds, so each reading stays current longer. A remote tunnel adds a second or more to each
     // reply and now and then loses one: it gets the same lease, and a failed poll leaves a current reading until it expires.
     const slow = bluetooth || remote
-    Object.assign(this, { mode, publish, fetcher, clock, schedule, cancel, unauthorized,
+    Object.assign(this, { mode, publish, summary, fetcher, clock, schedule, cancel, unauthorized,
       lease: slow ? 12000 : 4000, interval: slow ? 3000 : 2000, keepThroughFailure: !bluetooth && remote })
     this.currentUntil = 0
     this.generation = 0
@@ -49,7 +49,7 @@ export class MonitorFeed {
       if (this.mode === "local") this.timer = this.schedule(() => this.refresh(), this.interval)
     }, this.lease)
     try {
-      const url = this.mode === "local" ? "./api/system/monitor" : "./data/system-monitor.sample.json"
+      const url = this.mode === "local" ? (this.summary ? "./api/system/summary" : "./api/system/monitor") : "./data/system-monitor.sample.json"
       const response = await this.fetcher(url, { signal: request.signal, cache: "no-store" })
       if (this.stopped || this.generation !== generation || request.signal.aborted) return
       if (this.mode === "local" && response.status === 401) {

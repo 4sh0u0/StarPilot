@@ -181,7 +181,7 @@ for _profile, (_width, _height, _margin) in {"large": (600, 600, 24), "compact":
       **_widget((f"Adj Spot Camera {_side.title()}" if _profile == "large" else "Adj Spot Camera"), "pip_camera", _width, _height, _x, _y), "layer": "underlay"}
 
 MODE_WIDGET = "driving_mode_descriptions"
-for _profile, _geometry in {"large": (580, 68, 640, 344), "compact": (168, 44, 154, 0)}.items():
+for _profile, _geometry in {"large": (580, 68, 640, 74), "compact": (168, 44, 154, 6)}.items():
   _mode_widget = _widget("Driving Mode Descriptions", MODE_WIDGET, *_geometry)
   _mode_widget["default"]["enabled"] = False
   PROFILES[_profile]["widgets"][MODE_WIDGET] = _mode_widget
@@ -468,7 +468,7 @@ def customization_metadata():
 
 
 def default_document():
-  return {"version": 22, "clock24Hour": False, "reduceMotion": False, "palette": dict(PALETTE), "roadColors": {profile: {} for profile in PROFILES},
+  return {"version": 23, "clock24Hour": False, "reduceMotion": False, "palette": dict(PALETTE), "roadColors": {profile: {} for profile in PROFILES},
           "widgetColors": {profile: {} for profile in PROFILES}, "layouts": {
     profile: {key: {**widget["default"], **({"size": WIDGET_SIZES[key][profile][1]} if key in WIDGET_SIZES else {})}
               for key, widget in data["widgets"].items()}
@@ -575,7 +575,7 @@ def migrate_confirmation_layout(layout, profile, widgets, bounds, *, extra_heigh
 
 
 def validate_document(value):
-  if type(value) is not dict or type(value.get("version")) is not int or value["version"] not in range(1, 23):
+  if type(value) is not dict or type(value.get("version")) is not int or value["version"] not in range(1, 24):
     raise ValueError("Invalid customization version")
   if value["version"] < 16:
     # Version 16 folded the separate speed limit actions widget into the speed limit sign.
@@ -642,6 +642,11 @@ def validate_document(value):
     fields.add('reduceMotion')
     if type(value['reduceMotion']) is not bool:
       raise ValueError('Invalid motion preference')
+  for key in ('reduceBorderAnimations', 'disableBorderAnimations'):
+    if key in value:
+      fields.add(key)
+      if type(value[key]) is not bool:
+        raise ValueError('Invalid border animation preference')
   if 'autoHideWidgetBar' in value:
     fields.add('autoHideWidgetBar')
     if type(value['autoHideWidgetBar']) is not bool:
@@ -658,6 +663,10 @@ def validate_document(value):
     fields.add('blindSpotLaneShading')
     if type(value['blindSpotLaneShading']) is not bool:
       raise ValueError('Invalid blind-spot lane shading preference')
+  if 'pipHighlight' in value:
+    fields.add('pipHighlight')
+    if type(value['pipHighlight']) is not bool:
+      raise ValueError('Invalid camera highlight preference')
   if 'mapNorthUp' in value:
     fields.add('mapNorthUp')
     if type(value['mapNorthUp']) is not bool:
@@ -883,6 +892,11 @@ def validate_document(value):
       result["layouts"][profile][key] = {**placement, **({"size": size} if key in WIDGET_SIZES else {})}
       if old_gauge:
         result["layouts"][profile][key].update(x=placement["x"] + CEM_GAUGE_INSET[0], y=placement["y"] + CEM_GAUGE_INSET[1])
+    if value['version'] < 23:
+      description = result['layouts'][profile][MODE_WIDGET]
+      old_position = (640, 344) if profile == 'large' else (154, 0)
+      if (description['x'], description['y']) == old_position:
+        description['y'] = data['widgets'][MODE_WIDGET]['default']['y']
     if value['version'] < 11:
       for key, old in old_defaults[profile].items():
         saved = result['layouts'][profile][key]
@@ -918,8 +932,13 @@ def validate_document(value):
     result['blindSpotLaneShading'] = True
   if value.get('mapNorthUp') is True:
     result['mapNorthUp'] = True
+  for key in ('reduceBorderAnimations', 'disableBorderAnimations'):
+    if value.get(key) is True:
+      result[key] = True
   if value.get('autoHideWidgetBar') is False:
     result['autoHideWidgetBar'] = False
+  if value.get('pipHighlight') is True:
+    result['pipHighlight'] = True
   if value.get('navAutoHide') is True:
     result['navAutoHide'] = True
   if value.get('navPopout') == 'pill':

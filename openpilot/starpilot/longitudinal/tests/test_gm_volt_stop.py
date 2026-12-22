@@ -323,13 +323,11 @@ class TestVoltStop(unittest.TestCase):
       self.assertFalse(provider.update(boot))
       sm.valid['longitudinalPlan'] = True
       self.assertTrue(provider.update(boot))
-    # The resume clock follows the steering-monitor profile, not the AOL alternativeExperience bit:
-    # clearing AOL keeps this monitored ASCM profile on the controller clock.
-    from opendbc.car.gm.steering_authority import monitored_profile
+    # Card uses BOOTTIME for monitored steering even with independent axes off.
     cp.alternativeExperience = 0
     with patch('openpilot.starpilot.controller_extensions.messaging.SubMaster', return_value=sm):
       configure_controller(ci, None)
-    self.assertTrue(monitored_profile(cp))
+    self.assertTrue(ci.CS.steering_authority.enabled)
     self.assertTrue(ci.CC.volt_sng_plan_input.boottime)
 
   def test_frozen_card_opt_in_qualifies_plan_when_controls_snapshot_is_off(self):

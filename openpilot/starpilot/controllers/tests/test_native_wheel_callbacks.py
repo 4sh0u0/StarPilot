@@ -132,6 +132,31 @@ def test_actual_native_traffic_and_coast_callbacks_emit_owner_requests(native_se
   assert [str(messaging.log_from_bytes(raw).slcAction.kind) for _, raw in sender.events] == [
     'trafficModeToggle', 'forceCoastToggle']
 
+
+def test_generic_wheel_quick_select_starts_saved_navigation(native_session, tmp_path, monkeypatch):
+  from openpilot.starpilot.favorites.actions import NAVIGATE_TO
+  from openpilot.starpilot.navigation.owner import NavigationOwner
+
+  runtime, session, ui, _, _ = native_session
+  navigation = session._quick_select_navigation = NavigationOwner(tmp_path / 'nav', runtime_source=lambda: None,
+                                                                 transient_root=tmp_path / 'boot')
+  initial = navigation.configure({'enabled': True, 'token': 'pk.test'}, '0', True)
+  saved = navigation.favorite({'name': 'Library', 'latitude': 39, 'longitude': -90}, initial['revision'], True)
+  identity = saved['favorites'][0]['id']
+  key = NAVIGATE_TO + identity
+  def options():
+    return session._resolve_favorite_actions({key})
+  owner = session.favorites_owner = FavoritesOwner(ui.params, options, lambda: True)
+  assert owner.configure_index(0, key, owner.snapshot().revision)
+  ui.params.put('DistanceButtonControl', 11, block=True)
+  publisher = Publisher()
+  WheelPublisher(ui.params).publish((('DistanceButtonControl', 11),), ui.CP, publisher, now_ns=NOW, drive_id=DRIVE,
+                                   source_car_ns=NOW, source_control_ns=NOW)
+  queue = [messaging.log_from_bytes(publisher.events[-1][1])]
+  monkeypatch.setattr(runtime.messaging, 'recv_one_or_none', lambda _: queue.pop(0) if queue else None)
+  session._poll_wheel(NOW)
+  assert navigation.read()['destination']['id'] == identity
+
 @pytest.mark.parametrize('vehicle,filtered', [('TOYOTA_PRIUS', True), ('TOYOTA_SIENNA_4TH_GEN', False)])
 def test_toyota_default_gap_callback_saves_personality_once(native_session, monkeypatch, vehicle, filtered):
   from opendbc.car import structs
@@ -307,7 +332,6 @@ def test_rapid_personality_cycles_accept_own_notice_and_reject_safety_alert(pers
   actions = session._native_favorite_actions()
   assert actions[CYCLE_PERSONALITY].available and actions[CYCLE_PERSONALITY].invoke()
   assert ui.params.get('LongitudinalPersonality') == 2
-  # The End to End favorite was retired upstream, so the native table no longer offers it.
   assert actions[BOOKMARK].available and EXPERIMENTAL not in actions
   assert actions[BOOKMARK].invoke()
 

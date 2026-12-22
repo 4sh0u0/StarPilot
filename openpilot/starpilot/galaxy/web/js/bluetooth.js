@@ -4,8 +4,7 @@ import { UnidenPanel } from './uniden.js'
 import { GxState } from "./state.js"
 import { GxNotice } from "./notice.js"
 import { reportSave } from "./save-feedback.js"
-import { connectionError } from "./polling.js"
-import { BluetoothTabs } from "./bluetooth-tabs.js"
+import { abortable, connectionError } from "./polling.js"
 import { BluetoothDeviceList } from "./bluetooth-devices.js"
 import { GxDialog } from "./dialog.js"
 
@@ -129,10 +128,10 @@ export class BluetoothFeed {
       this.emit()
     }, timeout)
     try {
-      const response = await this.fetcher(url, { ...options, signal: request.signal, credentials: "same-origin", cache: "no-store" })
+      const response = await abortable(request.signal, () => this.fetcher(url, { ...options, signal: request.signal, credentials: "same-origin", cache: "no-store" }))
       if (!this.active || this.generation !== generation || this.request !== request || request.signal.aborted) return null
       if (response.status === 401) { this.stop(); this.unauthorized(); return null }
-      const data = await response.json().catch(() => { throw new Error("Galaxy could not reach Bluetooth. Refresh to reconnect.") })
+      const data = await abortable(request.signal, () => response.json()).catch(() => { throw new Error("Galaxy could not reach Bluetooth. Refresh to reconnect.") })
       if (!this.active || this.generation !== generation || this.request !== request || request.signal.aborted) return null
       if (response.status === 503 && ["setup_required", "access_unavailable"].includes(data?.code)) {
         this.stop(); this.unauthorized(); return null
@@ -170,7 +169,7 @@ export class BluetoothFeed {
 }
 
 export const BluetoothPage = {
-  components: { WikiHelp, UnidenPanel, GxState, GxNotice, BluetoothTabs, GxDialog, ConnectionLogs },
+  components: { WikiHelp, UnidenPanel, GxState, GxNotice, GxDialog, ConnectionLogs },
   props: { go: { type: Function, default: path => { location.hash = path } }, unidenSettings: Boolean, mode: { type: String, required: true }, unauthorized: { type: Function, required: true } },
   data: () => ({ status: null, busy: false, error: "", pairValue: "", now: Date.now(), claimAt: Date.now(), forgetting: null, adding: false, dismissedPairing: null }),
   mounted() {
@@ -241,7 +240,7 @@ export const BluetoothPage = {
     <section class="gx-driving gx-bluetooth" :aria-label="unidenSettings ? 'Uniden settings' : 'Bluetooth'" :inert="busy" :aria-busy="busy || undefined">
       <header class="gx-settings__header gx-page-header"><div><h2>{{ unidenSettings ? 'Uniden' : 'Bluetooth' }}</h2>
         <p>{{ unidenSettings ? 'Detector preferences and custom frequency rules.' : 'Pair and manage devices here.' }}</p></div><WikiHelp /></header>
-      <BluetoothTabs :active="unidenSettings ? 'uniden' : 'bluetooth'" :go="go" />
+
       <GxState v-if="mode !== 'local'">Bluetooth requires the device. No radio was checked in preview.</GxState>
       <template v-else>
         <GxNotice tone="danger" v-if="error">{{ error }}</GxNotice>

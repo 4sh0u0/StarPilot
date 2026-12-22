@@ -131,6 +131,7 @@ def test_visual_warning_close_failure_still_drops_source():
 
 
 def test_native_pip_passes_only_qualified_visual_sides_without_replacing_oem_bsm():
+  from opendbc.car.structs import car as car_schema
   from openpilot.starpilot.ui import runtime_app
   from openpilot.starpilot.ui.presentation import Profile
   shell = runtime_app.StarShellSession.__new__(runtime_app.StarShellSession)
@@ -148,7 +149,7 @@ def test_native_pip_passes_only_qualified_visual_sides_without_replacing_oem_bsm
   vasm = SimpleNamespace(readable=True, valid=True, preferences=SimpleNamespace(enabled=True),
                          fingerprint="b" * 64)
   car = SimpleNamespace(leftBlinker=False, rightBlinker=False, leftBlindspot=False, rightBlindspot=True,
-                        canValid=True, gearShifter=runtime_app.car_schema.CarState.GearShifter.drive)
+                        canValid=True, gearShifter=car_schema.CarState.GearShifter.manumatic)
   state = SimpleNamespace(customization=default_document(), alert=SimpleNamespace(size=None), viewport_width=2160)
   with patch.object(runtime_app, "ui_state", SimpleNamespace(params=object(), sm=object(), started_frame=0)), \
        patch.object(runtime_app, "read_pip", return_value=saved), \
@@ -191,8 +192,8 @@ def test_native_pip_passes_only_qualified_visual_sides_without_replacing_oem_bsm
     assert shell.pip_renderer.render.call_args.args[2].right_blindspot
     shell.pip_warning.close.assert_not_called()
     shell.pip_renderer.deactivate.assert_not_called()
-  for valid, gear in ((False, runtime_app.car_schema.CarState.GearShifter.drive),
-                      (True, runtime_app.car_schema.CarState.GearShifter.park)):
+  for valid, gear in ((False, car_schema.CarState.GearShifter.manumatic),
+                      (True, car_schema.CarState.GearShifter.park)):
     car.canValid, car.gearShifter = valid, gear
     with patch.object(runtime_app, "ui_state", SimpleNamespace(params=object(), sm=object(), started_frame=0)), \
          patch.object(runtime_app, "display_message", return_value=car), \
@@ -263,6 +264,31 @@ def test_shaders_apply_white_balance_gain_on_both_sampling_paths():
     for source in (shader, _external_shader(shader)):
       assert "uniform vec3 uGain;" in source
       assert source.index("vec3 rgb =") < source.index("rgb * uGain")
+
+
+def test_bubble_shader_scales_glass_highlight_by_uniform():
+  for source in (PIP_FRAGMENT_SHADER, _external_shader(PIP_FRAGMENT_SHADER)):
+    assert "uniform float uHighlight;" in source
+    assert "BUBBLE_HIGHLIGHT * uHighlight" in source
+  assert "uHighlight" not in PIP_CURVED_FRAGMENT_SHADER
+
+
+def test_software_pip_highlight_off_removes_only_bubble_glare():
+  import numpy as np
+  frame = _nv12(64, 64, 128, 128, 128)
+  for native in (True, False):
+    with patch.object(pip_render, "shade_pip", pip_render.shade_pip if native else None):
+      lit = pip_render._software_pip(frame, 40, 40, "bubble", 0, 0, 64, False, (1, 1, 1), 1.0, True)
+      plain = pip_render._software_pip(frame, 40, 40, "bubble", 0, 0, 64, False, (1, 1, 1), 1.0, False)
+      curved = [pip_render._software_pip(frame, 60, 40, "curved", 0, 0, 64, False, (1, 1, 1), 1.0, glare) for glare in (True, False)]
+      default = pip_render._software_pip(frame, 40, 40, "bubble", 0, 0, 64, False, (1, 1, 1), 1.0)
+    if native and pip_render.shade_pip is None:
+      continue
+    spot = (round(40 * .36), round(40 * .33))
+    assert int(lit[spot[1], spot[0], 0]) - int(plain[spot[1], spot[0], 0]) > 15
+    np.testing.assert_array_equal(lit[:, :, 3], plain[:, :, 3])
+    np.testing.assert_array_equal(curved[0], curved[1])
+    np.testing.assert_array_equal(default, plain)
 
 
 def _nv12(width, height, y_value, u_value, v_value):
@@ -853,8 +879,9 @@ def test_c4_shell_passes_full_panel_placements_and_saved_triggers():
 
 def test_software_pip_native_matches_reference():
   import numpy as np
+  from unittest import SkipTest
   if pip_render.shade_pip is None:
-    raise unittest.SkipTest("Native PiP shading unavailable on this host")
+    raise SkipTest("Native PiP shading unavailable on this host")
   frame = SimpleNamespace(width=128, height=96, stride=144, uv_offset=144*100,
                           data=np.random.default_rng(42).bytes(144*148))
   for shape, width, invert in (("curved", 119, True), ("bubble", 60, False)):

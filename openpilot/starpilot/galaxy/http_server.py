@@ -70,7 +70,8 @@ class _LocalHTTPServer(ThreadingHTTPServer):
   # comma's own services call back over loopback while a browser request waits on them.
   LOOPBACK_CONNECTIONS = 4
   REQUEST_TIMEOUT = 4.0  # each read or write within a request
-  # frpc and cloudflared open many loopback connections at once; the default backlog of 5 drops SYNs (+1-3 s).
+  # Bursts of page assets, and frpc/cloudflared opening many loopback connections at once: the default backlog of 5
+  # drops SYNs (+1-3 s).
   request_queue_size = 128
   # How long a keep-alive connection waits for its next request; None keeps REQUEST_TIMEOUT (local listener).
   # A longer wait holds a connection slot and thread, so it shrinks back to REQUEST_TIMEOUT while a new connection
@@ -324,7 +325,7 @@ class _LocalHTTPServer(ThreadingHTTPServer):
                    'bluetooth_authority', 'bluetooth_source', 'model_manager_source', 'model_authority', 'layout_authority', 'favorites_source',
                    'sound_authority', 'sound_source', 'software_operations_source', 'drive_stats_authority', 'drive_stats_source',
                    'pairing_authority', 'evidence_source', 'device_state_source', 'navigation_source', 'drive_physical_source', 'notification_source',
-                   'starport_setup_source', 'replay_channel_source'):
+                   'starport_setup_source', 'replay_channel_source', 'live_camera_source'):
         close = getattr(getattr(self, name, None), 'close', None)
         if callable(close):
           cleanup.callback(close)
@@ -388,6 +389,9 @@ def allowed_authority(host: str, local_address: str, port: int, *, local_hostnam
   return isinstance(address, IPv4Address) and not address.is_unspecified
 
 
+JSON_GZIP_MIN = 1024
+
+
 @lru_cache(maxsize=128)
 def static_asset(path: str, identity: tuple[int, int, int]):
   body = Path(path).read_bytes()
@@ -403,6 +407,8 @@ def static_asset(path: str, identity: tuple[int, int, int]):
 
 class _LocalHTTPHandler(BaseHTTPRequestHandler):
   protocol_version = 'HTTP/1.1'
+  disable_nagle_algorithm = True
+
   # Set on remote listeners with a request log only; the local listener never builds a record.
   request_log: RequestLog | None = None
   request_record: Record | None = None
@@ -546,7 +552,23 @@ class _LocalHTTPHandler(BaseHTTPRequestHandler):
       self.wfile.write(body)
 
   def json(self, status, value):
-    self.respond(status, json.dumps(value, allow_nan=False).encode())
+    body = json.dumps(value, allow_nan=False).encode()
+    headers = None
+    if len(body) > JSON_GZIP_MIN:
+      encodings = [entry.strip() for entry in self.headers.get('Accept-Encoding', '').lower().split(',')]
+      def accepts_gzip(entry):
+        parts = [part.strip() for part in entry.split(';')]
+        if parts[0] != 'gzip':
+          return False
+        try:
+          quality = next((float(part[2:]) for part in parts[1:] if part.startswith('q=')), 1.0)
+          return 0 < quality <= 1
+        except ValueError:
+          return False
+      if any(accepts_gzip(entry) for entry in encodings):
+        body = gzip.compress(body, compresslevel=1, mtime=0)
+        headers = {'Content-Encoding': 'gzip', 'Vary': 'Accept-Encoding'}
+    self.respond(status, body, asset_headers=headers, cache_control='no-store')
 
   def attachment(self, filename, body, content_type):
     """A download the browser saves as ``filename`` rather than displays."""

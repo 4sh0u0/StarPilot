@@ -7,7 +7,7 @@ from collections.abc import Callable, Mapping
 from threading import RLock
 
 from openpilot.common.swaglog import cloudlog
-from openpilot.starpilot.favorites.actions import SET_SPEED, TOGGLE_AOL
+from openpilot.starpilot.favorites.actions import NAVIGATE_TO, SET_SPEED, TOGGLE_AOL
 from openpilot.starpilot.favorites.state import FavoriteAction, FavoriteRequest, FavoriteResult, FavoriteSnapshot
 from openpilot.starpilot.saved_document import commit_exact
 from openpilot.starpilot.saved_source import read_saved
@@ -160,7 +160,8 @@ class ControllerOwner:
         key = document["slots"][index - 3]
         action = catalog.get(key) if key else None
         speed = document.get("speedValues", {}).get(str(index - 3))
-        slots.append({"index": index, "label": action.label if action else key or f"Button {index - 2}",
+        label = action.label if action else "Saved destination unavailable" if key and key.startswith(NAVIGATE_TO) else key
+        slots.append({"index": index, "label": label or f"Button {index - 2}",
                       "key": key, "available": _can_invoke(action, speed), **({"value": speed} if speed is not None else {})})
     options = [{"key": action.key, "label": action.label, "section": action.section} for action in
                sorted(catalog.values(), key=lambda item: (item.section.casefold(), item.label.casefold(), item.key))]
@@ -356,7 +357,7 @@ class ControllerOwner:
     key = document["slots"][slot - 3]
     speed = document.get("speedValues", {}).get(str(slot - 3))
     first = self.actions().get(key) if key else None
-    if not _can_invoke(first, speed):
+    if first is None or not _can_invoke(first, speed):
       self._press_status(device_id, code, slot, False, "Control unavailable", action=key)
       return
     with self._lock:
@@ -364,12 +365,15 @@ class ControllerOwner:
         return
       current, fresh = read_saved(self.params, CONTROLLER_BINDINGS_PARAM, MAX_BYTES)
       second = self.actions().get(key)
-      if (not fresh or current != raw or not _can_invoke(second, speed) or
-          second.key != first.key or second.token != first.token):  # ty: ignore[missing-union-attribute]  # _can_invoke rules out None
+      if (not fresh or current != raw or second is None or not _can_invoke(second, speed) or
+          second.key != first.key or second.token != first.token):
         self._press_status(device_id, code, slot, False, "Control changed", action=key)
         return
       try:
-        success = bool(second.invoke_value(speed) if key == SET_SPEED else second.invoke())  # ty: ignore[missing-union-attribute, not-callable]  # checked by _can_invoke
+        if key == SET_SPEED:
+          success = second.invoke_value is not None and speed is not None and bool(second.invoke_value(speed))
+        else:
+          success = second.invoke is not None and bool(second.invoke())
       except (OSError, RuntimeError, ValueError, TypeError):
         success = False
-    self._press_status(device_id, code, slot, success, second.label if success else "Control unavailable", action=key)  # ty: ignore[missing-union-attribute]
+    self._press_status(device_id, code, slot, success, second.label if success else "Control unavailable", action=key)

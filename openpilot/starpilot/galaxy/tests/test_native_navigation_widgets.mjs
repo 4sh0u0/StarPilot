@@ -27,7 +27,7 @@ print(json.dumps(documents))
 `], { encoding: "utf8" }))
 for (const document of signalEdges) assert.equal(validDocument(document, data.metadata), true)
 assert.equal(validSnapshot(data), true)
-assert.equal(data.document.version, 22)
+assert.equal(data.document.version, 23)
 for (const version of [9, 10, 15, 16, 17, 18, 19, 20]) {
   assert.equal(validSnapshot({ ...data, document: { ...data.document, version } }), false)
   assert.equal(validSnapshot({ ...data, defaults: { ...data.defaults, version } }), false)
@@ -63,6 +63,8 @@ vm.state.draft = structuredClone(data.document)
 assert.equal(vm.state.draft.centerSpeedDisplay ?? false, false)
 assert.equal(vm.state.draft.hideCurrentSpeed ?? false, false)
 assert.doesNotMatch(OnroadLayoutPage.template, /Hide Current speed/)
+assert.match(OnroadLayoutPage.template, /Reduce border animations/)
+assert.match(OnroadLayoutPage.template, /Turn off border animations/)
 assert.match(OnroadLayoutPage.template, /v-if="selectedWidget\.kind === 'current_speed'" class="gx-layout__favorite-display"/)
 const layoutsBeforeHide = JSON.parse(JSON.stringify(vm.layout))
 vm.state.selected = 'current_speed'
@@ -112,6 +114,17 @@ vm.setSpeedDisplay('max')
 assert.equal(vm.state.draft.hideCurrentSpeed ?? false, false)
 vm.state.profile = 'large'
 const savedLayouts = JSON.parse(JSON.stringify(vm.state.draft.layouts))
+for (const [profile, key] of [['large', 'reduceBorderAnimations'], ['compact', 'disableBorderAnimations']]) {
+  vm.state.profile = profile
+  assert.equal(vm.state.draft[key] ?? false, false)
+  vm.setBorderMotion(key, true)
+  assert.equal(vm.state.draft[key], true)
+  assert.equal(validDocument(vm.state.draft, data.metadata), true)
+  assert.equal(validDocument({ ...vm.state.draft, [key]: 1 }, data.metadata), false)
+  vm.undo()
+  assert.equal(vm.state.draft[key] ?? false, false)
+}
+vm.state.profile = 'large'
 vm.setBigDisplayPreference('reduceMotion', true)
 vm.setBigDisplayPreference('centerSpeedDisplay', true)
 assert.equal(vm.state.draft.centerSpeedDisplay, true)

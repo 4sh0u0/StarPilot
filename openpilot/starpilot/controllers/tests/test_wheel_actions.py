@@ -9,8 +9,7 @@ from openpilot.selfdrive.car.card import Car
 from openpilot.selfdrive.car.tests.publication_fixture import initialize_publication_sources
 from openpilot.selfdrive.car.cruise import CRUISE_LONG_PRESS, VCruiseHelper
 from openpilot.selfdrive.car.tests.test_hyundai_aol import candidate
-from openpilot.starpilot.controllers.wheel_actions import (ACTIONS, KEYS, RETIRED_MODE_ACTION, SCREEN_OFF_ACTION, WheelConsumer,
-                                                          WheelPublisher, capture)
+from openpilot.starpilot.controllers.wheel_actions import ACTIONS, KEYS, SCREEN_OFF_ACTION, WheelConsumer, WheelPublisher, capture
 
 
 TYPE = car.CarState.ButtonEvent.Type
@@ -54,18 +53,16 @@ def context(tmp_path):
 
 def test_exact_catalog_and_missing_vs_saved_off(context):
   params, _ = context
-  # Action 5 (the old Experimental override) is retired: it is no longer offered and has no default.
-  assert sorted(ACTIONS.values()) == [code for code in range(16) if code != RETIRED_MODE_ACTION]
+  assert sorted(ACTIONS.values()) == [*range(5), *range(6, 16)]
   assert ACTIONS["Toggle Screen Off"] == SCREEN_OFF_ACTION
   assert len(KEYS) == 15
   assert capture(params)['DistanceButtonControl'] == 1
   assert capture(params)['LongDistanceButtonControl'] == 0
+  params.put('LongDistanceButtonControl', 5, block=True)
+  assert capture(params)['LongDistanceButtonControl'] == 0
   assert capture(params)['VeryLongDistanceButtonControl'] == 6
   params.put('DistanceButtonControl', 0, block=True)
   assert capture(params)['DistanceButtonControl'] == 0
-  # A saved retired action stays readable and reads as Off.
-  params.put('LongDistanceButtonControl', RETIRED_MODE_ACTION, block=True)
-  assert capture(params)['LongDistanceButtonControl'] == 0
 
 
 def test_screen_off_is_directly_assignable_without_longitudinal_control(context):
@@ -84,7 +81,7 @@ def test_screen_off_is_directly_assignable_without_longitudinal_control(context)
   assert capture(params)[key] == SCREEN_OFF_ACTION
 
 
-@pytest.mark.parametrize('key,code', [('DistanceButtonControl', code) for code in (1, 2, 6, 7, 8, 11, 12, 13, 14, SCREEN_OFF_ACTION)])
+@pytest.mark.parametrize('key,code', [('DistanceButtonControl', code) for code in (1, 2, 5, 6, 7, 8, 11, 12, 13, 14, SCREEN_OFF_ACTION)])
 def test_real_distance_short_delivers_once_and_claims_serialized_release(context, key, code):
   params, cp = context
   params.put(key, code, block=True)
@@ -92,24 +89,18 @@ def test_real_distance_short_delivers_once_and_claims_serialized_release(context
   owner.observe(params, cp, state(), now_ns=NOW, drive_id=DRIVE)
   assert not any(action for _, action in owner.observe(params, cp, state(True), now_ns=NOW + 10_000_000, drive_id=DRIVE))
   commands = owner.observe(params, cp, state(False), now_ns=NOW + 20_000_000, drive_id=DRIVE)
+  if code == 5:
+    assert commands == ()
+    assert owner.suppress_distance_release
+    return
   assert commands == ((key, code),)
   assert owner.suppress_distance_release
   assert not any(action for _, action in owner.observe(params, cp, state(), now_ns=NOW + 30_000_000, drive_id=DRIVE))
 
 
-def test_real_distance_short_with_saved_retired_mode_action_delivers_nothing(context):
-  params, cp = context
-  params.put('DistanceButtonControl', RETIRED_MODE_ACTION, block=True)
-  owner = WheelPublisher()
-  owner.observe(params, cp, state(), now_ns=NOW, drive_id=DRIVE)
-  assert not any(action for _, action in owner.observe(params, cp, state(True), now_ns=NOW + 10_000_000, drive_id=DRIVE))
-  assert not any(action for _, action in owner.observe(params, cp, state(False), now_ns=NOW + 20_000_000, drive_id=DRIVE))
-
-
 def test_held_long_then_very_long_exactly_once_no_short_release(context):
   params, cp = context
-  # The long-press default was the retired action 5, so pick a live long-press action explicitly.
-  params.put('LongDistanceButtonControl', 2, block=True)
+  params.put("LongDistanceButtonControl", 2, block=True)
   owner = WheelPublisher()
   owner.observe(params, cp, state(), now_ns=NOW, drive_id=DRIVE)
   observed = []

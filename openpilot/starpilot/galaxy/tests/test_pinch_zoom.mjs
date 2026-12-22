@@ -43,7 +43,7 @@ assert.match(rules.find(rule => rule.selector === ".gx-vasm__canvas").body, /tou
 assert.match(read("js/app.js"), /installPageZoomState\(\)/)
 
 // Every focusable text field carries a class with a 16px floor.
-const floors = { "gx-field": "galaxy.css", "gx-search": "galaxy.css", "gx-model-search": "settings.css" }
+const floors = { "gx-field": "galaxy.css", "gx-search": "galaxy.css", "gx-model-search": "galaxy.css" }
 for (const [name, file] of Object.entries(floors)) {
   const rule = rules.find(rule => rule.file === file && rule.selector === `.${name}`)
   assert.match(rule?.body || "", /font-size\s*:\s*max\(16px/, `.${name} keeps a 16px floor`)
@@ -53,14 +53,14 @@ let fields = 0
 for (const name of readdirSync(new URL("js/", web)).filter(name => name.endsWith(".js"))) {
   for (const [tag] of read(`js/${name}`).matchAll(/<(input|select|textarea)\b(?:[^>"']|"[^"]*"|'[^']*')*>/g)) {
     if (nonText.test(tag) || /\bhidden\b/.test(tag) && /tabindex="-1"/.test(tag)) continue
-    if (tag.includes('id="navigation-search"')) continue // inside .gx-navigation__field, floored in navigation.css
+    if (tag.includes('id="navigation-search"')) continue // inside .gx-navigation__field, floored in galaxy.css
     fields++
     const classes = tag.match(/(?<![:\w-])class="([^"]*)"/)?.[1].split(/\s+/) || []
     assert.ok(classes.some(name => name in floors), `${name}: ${tag.slice(0, 120)} needs a 16px field class`)
   }
 }
 assert.ok(fields > 40, `scanned ${fields} text fields`)
-assert.match(css["navigation.css"], /\.gx-navigation__field input\s*\{[^}]*font-size:\s*max\(16px/)
+assert.match(css["galaxy.css"], /\.gx-navigation__field input\s*\{[^}]*font-size:\s*max\(16px/)
 
 // html.gx-page-zoomed follows the visual viewport scale.
 const listeners = new Map(), classes = new Set()

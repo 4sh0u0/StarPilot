@@ -284,6 +284,28 @@ class TestProjectionOnroad(unittest.TestCase):
     self.assertEqual(events[-3:], ['view_closed', 'camera_closed', 'fonts_closed'])
     self.assertEqual(native.ui_state._offroad_transition_callbacks, [])
 
+  def test_weather_location_is_requested_for_the_car_screen_layout(self):
+    native, _ = self.dependencies()
+    requested = []
+
+    class Adapter(native.adapter):
+      def build(self, *args, **kwargs):
+        requested.append(kwargs['weather_enabled'])
+        return super().build(*args, **kwargs)
+
+    native.adapter = Adapter
+    native.ui_state.started = True
+    from openpilot.starpilot.system.starport.projection_layout import default_layout_for_viewport
+    view = projection.ProjectionOnroad(dependencies=native)
+    view.render()
+    for enabled in (True, False):
+      document = default_layout_for_viewport((1860, 1240))
+      document['widgets']['weather']['enabled'] = enabled
+      view.apply_layout(document)
+      view.render()
+    self.assertEqual(requested, [None, True, False])
+    view.close()
+
   def test_standby_logo_loads_once_and_is_freed_on_close(self):
     native, _ = self.dependencies()
     logo = SimpleNamespace(width=300, height=250)
@@ -378,17 +400,17 @@ class TestProjectionOnroad(unittest.TestCase):
         return True, False
       def close(self): pass
 
-    drive = object()
+    from opendbc.car.structs import car as car_schema
+
     saved = SimpleNamespace(enabled=True, mask='mask', invert=False, on_blinker=False, on_bsm=True)
     vasm = SimpleNamespace(readable=True, valid=True, fingerprint='fp', preferences=SimpleNamespace(enabled=True))
     car = SimpleNamespace(leftBlinker=False, rightBlinker=False, leftBlindspot=False, rightBlindspot=False,
-                          canValid=True, gearShifter=drive)
+                          canValid=True, gearShifter=car_schema.CarState.GearShifter.manumatic)
     native.ui_state.params = object()
     native.display_message = lambda _sm, name, *_a, **_k: car if name == 'carState' else None
     native.pip_renderer, native.pip_warning = Renderer, FakeWarning
     native.read_pip, native.read_vasm = (lambda _p: saved), (lambda _p: vasm)
     native.clock_pair_ns = lambda: (1, 2)
-    native.car_schema = SimpleNamespace(CarState=SimpleNamespace(GearShifter=SimpleNamespace(drive=drive)))
     native.pip_signals = lambda *values: values
     native.pip_rect = lambda *values: values
     native.pip_widgets = ('pip_left', 'pip_right')

@@ -73,7 +73,6 @@ def exercise_bolt_cancel_recovery(self, identity, removed, *, critical=None, com
     if inventory_publish:
       self.assertEqual(sd.CP.to_dict(), cp.to_dict(), msg=ctx)
     sd.CP, sd.initialized, sd.aol_replay = cp, True, True
-    # Mirrors the __init__ default (the __new__ path skips __init__); step() copies it into experimental_mode.
     sd.requested_experimental_mode = False
     sd.enabled = sd.active = False
     sd.aol_session_id, sd.aol_axis_decision = 'bolt-cancel', AxisDecision()

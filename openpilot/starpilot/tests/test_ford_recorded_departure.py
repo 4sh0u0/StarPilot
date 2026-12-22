@@ -5,8 +5,11 @@ from pathlib import Path
 import pytest
 from types import SimpleNamespace
 from openpilot.cereal import messaging
+from opendbc.car.ford import fordcan
+from opendbc.safety.tests.libsafety import libsafety_py
 from openpilot.starpilot.car.ford.stop_release import StoppedLeadRelease
-from openpilot.starpilot.conditional_mode.tests.test_projection import BOOT, MONO, CallerFrame, serialized_scene
+from openpilot.starpilot.longitudinal.tests import stop_caller as green
+from opendbc.car import structs
 from openpilot.selfdrive.controls.lib.drive_helpers import get_accel_from_plan
 from openpilot.selfdrive.controls.lib.longcontrol import LongControl
 from openpilot.selfdrive.controls.lib.longitudinal_planner import LongitudinalPlanner, CONTROL_N_T_IDX
@@ -99,6 +102,51 @@ def _motion_payloads(payloads, sample):
   return payloads
 
 
+@pytest.mark.parametrize('identity', [FORD_FACTORIES[11]])
+@pytest.mark.parametrize('alpha', [True])
+@pytest.mark.parametrize('hands_free', [False, True])
+@pytest.mark.parametrize('topology', ['automatic', 'manual-multi'])
+def test_recorded_departure_with_enhanced_stop_hold(ford_joined, monkeypatch, topology):
+  # Stop acquisition and clocks use the existing caller fixture. Departure
+  # geometry, filtered speed and radar values are recorded; MCU timing is synthetic.
+  samples = [sample for sample in _samples() if 334.29 <= sample['routeSeconds'] <= 334.95]
+  case = green.StopCaller(methodName='runTest')
+  case.setUp()
+  case.cp = ford_joined.host.CP
+  case.planner = LongitudinalPlanner(case.cp, init_v=4.27)
+  endpoint, safety = ford_joined.native, ford_joined.safety
+  endpoint.arm()
+  endpoint.pump(10, main=5, mask=3)
+  controller = LongControl(case.cp)
+  try:
+    case.prime()
+    original = green.serialized_scene
+    current = [None]
+    monkeypatch.setattr(green, 'serialized_scene', lambda **kwargs: _motion_payloads(original(**kwargs), current[0]))
+    releases = case.releases
+    report, accepted = [], 0
+    for sample in samples:
+      current[0] = sample
+      held, plan = case.cycle(stopped=True, position=sample['model']['position']['x'],
+        velocity=sample['model']['velocity']['x'], should_stop=sample['model']['action']['shouldStop'],
+        desired_accel=sample['model']['action']['desiredAcceleration'], lead=True)
+      report.append((bool(held), bool(plan.shouldStop), float(plan.aTarget)))
+      state = structs.CarState(canValid=True, standstill=True, vEgo=sample['car']['vEgo'], gearShifter='drive')
+      for _ in range(5):
+        output = controller.update(True, state, float(plan.aTarget), bool(plan.shouldStop), (-3.5, 2.))
+        endpoint.pump(1, main=5, mask=3, speed=0.)
+        stopping = controller.long_control_state == structs.CarControl.Actuators.LongControlState.stopping
+        address, data, bus = fordcan.create_acc_msg(endpoint.packer, ford_joined.host.CI.CC.CAN, True,
+          -5. if output < 0. else float(output), float(output), stopping, bool(output < 0.), v_ego_kph=80.)
+        assert safety.safety_tx_hook(libsafety_py.make_CANPacket(address, bus - ford_joined.offset, data))
+        accepted += 1
+    assert any(not held and not stopping and target > 0 for held, stopping, target in report[-3:]), report
+    assert case.releases > releases, report
+    assert accepted == len(samples) * 5
+  finally:
+    case.doCleanups()
+
+
 DEFECTS = ('none', 'door', 'belt', 'regen', 'acc-fault', 'brake', 'gas', 'moving-wheel', 'reverse', 'can', 'sensor', 'off', 'force-decel', 'model-stop',
            'model-velocity', 'model-path', 'near-lead', 'stationary-lead', 'second-stopped', 'vision-only',
            'uncertain-lead', 'sign', 'unknown-hold', 'native-braking', 'native-stop', 'solver', 'stale', 'invalid',
@@ -117,16 +165,16 @@ def test_stationary_release_requires_corroborated_continuous_evidence(ford_joine
                             force_stop_plan=SimpleNamespace(forcing=False, should_stop=False))
   results = []
   for tick in range(13):
-    now = MONO + 1_000_000_000 + tick * 50_000_000
-    payloads = _motion_payloads(serialized_scene(stamp=BOOT + now - MONO - 2_000_000,
+    now = green.MONO + 1_000_000_000 + tick * 50_000_000
+    payloads = _motion_payloads(green.serialized_scene(stamp=green.BOOT + now - green.MONO - 2_000_000,
       speed=0., standstill=True), motion)
     for service in ('carControl', 'controlsState'):
       event = messaging.new_message(service)
       setattr(event, service, payloads[service])
       payloads[service] = getattr(event, service)
-    sm = CallerFrame(payloads, now - 2_000_000)
+    sm = green.CallerFrame(payloads, now - 2_000_000)
     car, lead = sm['carState'], sm['radarState'].leadOne
-    drive = MONO - 1_000_000_000
+    drive = green.MONO - 1_000_000_000
     if defect in ('door', 'belt', 'regen', 'acc-fault', 'brake', 'gas', 'moving-wheel', 'reverse', 'can', 'sensor'):
       field, value = {'door': ('doorOpen', True), 'belt': ('seatbeltUnlatched', True),
         'regen': ('regenBraking', True), 'acc-fault': ('accFaulted', True), 'brake': ('brakePressed', True),

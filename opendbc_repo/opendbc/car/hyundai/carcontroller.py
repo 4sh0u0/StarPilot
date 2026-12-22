@@ -30,6 +30,7 @@ from opendbc.car.hyundai.ioniq6_bsm import BlindspotStatus
 from opendbc.car.hyundai.canfd_dash_icons import CanFDDashIcons
 from opendbc.car.hyundai.canfd_lfa_status import preserves_stock_lfa
 from opendbc.car.hyundai.blended_stock_aol import qualified as qualified_blended_stock_aol
+from opendbc.car.hyundai.blended_stock_aol import qualified_alpha as qualified_blended_alpha
 from opendbc.car.hyundai.classic_scc_aol import qualified as qualified_classic_stock_aol
 from opendbc.car.hyundai.classic_long_aol import AOL_EXPERIENCE, qualified as qualified_classic_long_aol
 from opendbc.car.hyundai.canfd_stock_aol import qualified as qualified_canfd_stock_aol, qualified_long as qualified_canfd_long_aol
@@ -121,8 +122,11 @@ class CarController(CarControllerBase):
     self.CAN = CanBus(CP)
     self.params = CarControllerParams(CP)
     self.packer = CANPacker(dbc_names[Bus.pt])
+    self.cluster_loss_ticks = 0
     self.legacy_fca11 = hyundaican.uses_legacy_fca11(CP)
     self.angle_limit_counter = 0
+    self.ioniq6_neutral_pause = False
+    self.ioniq6_stop_sent = False
     self.angle_vm = VehicleModel(CP) if CP.flags & HyundaiFlags.CANFD_ANGLE_STEERING else None
     self.apply_angle_last = 0.0
     self.angle_gain_last = 0.0
@@ -143,9 +147,12 @@ class CarController(CarControllerBase):
     self.software_cruise_command_ns = 0
     self.cancel_counter = 0
     self.blended_hdai_stock = qualified_blended_stock_aol(CP) and not CP.flags & HyundaiFlags.CANFD_LKA_STEER_MSG
+    self.blended_hdai_alpha_fca = (bool(CP.flags & HyundaiFlags.USE_FCA) and
+                                  not CP.flags & HyundaiFlags.CANFD_LKA_STEER_MSG and qualified_blended_alpha(CP))
     self.blended_stock_cancel_pending = False
     self.blended_longitudinal = None
     self.blended_previous_lateral = False
+    self.blended_lkas_counter = None
     self.blended_disengage_frame = None
     self.blended_camera_sent_frame = -5
     self.blended_camera_sent_counter = None
@@ -202,6 +209,8 @@ class CarController(CarControllerBase):
     self._ray_disengage_frame = None
 
   def update(self, CC, CS, now_nanos):
+    if getattr(CS, 'long_buttons', None) is not None:
+      CS.long_buttons.engaged = CC.enabled
     pending_startup_required = self.pe_longitudinal is not None or self.ev9_longitudinal is not None
     if pending_startup_required and (self.pe_startup is None or not self.pe_startup.can_emit(self)):
       return structs.CarControl.Actuators.new_message(), []
@@ -241,20 +250,42 @@ class CarController(CarControllerBase):
       lat_active = CC.latActive and not self.blended_stock_cancel_pending
 
     # steering torque
-    if self.CP.flags & HyundaiFlags.CANFD and self.angle_vm is None:
+    if self.CP.flags & HyundaiFlags.CANFD.value and self.angle_vm is None:
       self.params = CarControllerParams(self.CP, CS.out.vEgoRaw)
+    high_angle = abs(CS.out.steeringAngleDeg) >= MAX_ANGLE
+    previous_count = self.angle_limit_counter
+    self.angle_limit_counter, apply_steer_req = common_fault_avoidance(high_angle, lat_active, previous_count,
+                                                                     MAX_ANGLE_FRAMES, MAX_ANGLE_CONSECUTIVE_FRAMES)
+
     new_torque = int(round(actuators.torque * self.params.STEER_MAX))
+    # A driver-held high-angle turn can miss the two-frame release. Only
+    # taper small requests that can reach zero by the end of that release.
+    if self.ioniq6_longitudinal is not None and self.angle_vm is None:
+      extend = self.ioniq6_neutral_pause and self.apply_torque_last == 0
+      self.ioniq6_neutral_pause = False
+      if lat_active and high_angle and CS.out.steeringPressed:
+        if extend:
+          # One extra neutral sample, never a third torque/request mismatch.
+          new_torque = 0
+          apply_steer_req = False
+        else:
+          remaining = MAX_ANGLE_FRAMES + MAX_ANGLE_CONSECUTIVE_FRAMES - previous_count
+          if remaining <= 8 and abs(self.apply_torque_last) <= remaining * self.params.STEER_DELTA_DOWN:
+            new_torque = 0
+            self.ioniq6_neutral_pause = remaining == 1
     if _projection is not None:
       _projection.input(new_torque, self.params.STEER_MAX, self.apply_torque_last, CS.out.steeringTorque, self.params, limiter='driver')
     apply_torque = (0 if self.angle_vm is not None else
                     apply_driver_steer_torque_limits(new_torque, self.apply_torque_last, CS.out.steeringTorque, self.params))
 
-    # >90 degree steering fault prevention
-    self.angle_limit_counter, apply_steer_req = common_fault_avoidance(abs(CS.out.steeringAngleDeg) >= MAX_ANGLE, lat_active,
-                                                                       self.angle_limit_counter, MAX_ANGLE_FRAMES,
-                                                                       MAX_ANGLE_CONSECUTIVE_FRAMES)
-
-    if not lat_active:
+    # Preserve the classic high-angle cut indicator independently of rack faults.
+    torque_fault = lat_active and not apply_steer_req
+    # The latest EPS sample can precede the controls loop's disengagement.
+    if self.angle_vm is None and (CS.out.steerFaultTemporary or CS.out.steerFaultPermanent):
+      self.angle_limit_counter = 0
+      apply_steer_req = False
+      apply_torque = 0
+    elif not lat_active:
       apply_torque = 0
 
     self.apply_torque_last = apply_torque
@@ -318,14 +349,10 @@ class CarController(CarControllerBase):
     self.cancel_counter = self.cancel_counter + 1 if CC.cruiseControl.cancel else 0
 
     # *** CAN/CAN FD specific ***
-    if self.CP.flags & HyundaiFlags.CANFD:
+    if self.CP.flags & HyundaiFlags.CANFD.value:
       can_sends.extend(self.create_canfd_msgs(apply_steer_req, apply_torque, set_speed_in_units, accel,
                                               stopping, hud_control, CS, CC, now_nanos))
     else:
-      # Hold torque with induced temporary fault when cutting the actuation bit
-      # FIXME: we don't use this with CAN FD?
-      torque_fault = lat_active and not apply_steer_req
-
       can_sends.extend(self.create_can_msgs(apply_steer_req, apply_torque, torque_fault, set_speed_in_units, accel,
                                             stopping, hud_control, actuators, CS, CC, lead_data=lead_data))
 
@@ -385,8 +412,12 @@ class CarController(CarControllerBase):
     sys_warning, sys_state, left_lane_warning, right_lane_warning = process_hud_alert(hud_enabled, self.car_fingerprint,
                                                                                       hud_control)
 
-    factory_blended_standby = (self.blended_hdai_stock and bool(self.CP.flags & HyundaiFlags.USE_FCA) and
-                               not CC.enabled and not CC.latActive)
+    hdai_fca = (self.blended_hdai_stock and bool(self.CP.flags & HyundaiFlags.USE_FCA)) or self.blended_hdai_alpha_fca
+    # With independent steering, Panda forwards the camera again on neutral LKAS even while ACC holds a stop.
+    independent_alpha = self.blended_hdai_alpha_fca and self.CP.alternativeExperience == 32
+    factory_blended_standby = hdai_fca and not CC.latActive and (not CC.enabled or independent_alpha)
+    # Release Panda's active LKAS forwarding lease before leaving standby to the camera.
+    release_lkas = factory_blended_standby and self.CP.alternativeExperience == 32 and self.blended_previous_lateral
     if is_blended(self.CP):
       if CC.latActive:
         self.blended_disengage_frame = None
@@ -415,16 +446,25 @@ class CarController(CarControllerBase):
             self.blended_camera_sent_counter = camera_counter
         else:
           self.blended_camera_sent_counter = None
-      elif not factory_blended_standby:
+      elif not factory_blended_standby or release_lkas:
         _projection_packet_index = len(can_sends) if _projection is not None else 0
+        # Panda counts host LKAS frames only, even while the camera handles standby.
+        counter = self.frame if self.blended_lkas_counter is None else self.blended_lkas_counter
+        if hdai_fca and self.CP.alternativeExperience == 32:
+          self.blended_lkas_counter = (counter + 1) % 16
+        # A zero-torque angle pause has no request mismatch. Preserve an actual camera or EPS fault.
+        if (torque_fault and not apply_torque and self.blended_hdai_stock and hdai_fca and self.CP.alternativeExperience == 32
+            and CS.out.canValid and not CS.out.canTimeout and not CS.out.steerFaultTemporary and not CS.out.steerFaultPermanent
+            and CS.lkas11.get("CF_Lkas_ToiFlt") == 0):
+          torque_fault = False
         can_sends.extend(hyundaican.create_lkas11_can_canfd_blended(
-          self.packer, self.frame, self.CP, apply_torque, apply_steer_req, torque_fault, CS.lkas11,
+          self.packer, counter, self.CP, apply_torque, apply_steer_req, torque_fault, CS.lkas11,
           sys_warning, sys_state, CC.enabled, hud_control.leftLaneVisible, hud_control.rightLaneVisible,
-          left_lane_warning, right_lane_warning, CS.msg_364))
+          left_lane_warning, right_lane_warning, CS.msg_364, include_alerts=not release_lkas))
         if _projection is not None:
           _projection.emit('hyundai.BLENDED_LKAS11', apply_torque, apply_steer_req, can_sends[_projection_packet_index])
     elif self.CP.carFingerprint != CAR.KIA_RAY_EV or self._ray_lkas11_active:
-      can_sends.append(hyundaican.create_lkas11(self.packer, self.frame, self.CP, apply_torque, apply_steer_req,
+      can_sends.append(hyundaican.create_lkas11(self.packer, self.frame + self.cluster_loss_ticks, self.CP, apply_torque, apply_steer_req,
                                               torque_fault, CS.lkas11, sys_warning, sys_state, hud_enabled,
                                               hud_control.leftLaneVisible, hud_control.rightLaneVisible,
                                               left_lane_warning, right_lane_warning,
@@ -465,11 +505,13 @@ class CarController(CarControllerBase):
     if self.blended_longitudinal is not None:
       can_sends.extend(self.blended_longitudinal.commands(self.frame, CC, CS, accel, stopping, set_speed_in_units))
 
-    if self.frame % 2 == 0 and self.CP.openpilotLongitudinalControl and not self._ray_pedal and self.blended_longitudinal is None:
+    # Only replacement counters advance during a cluster outage. Keep diagnostics on the normal clock.
+    acc_frame = self.frame + self.cluster_loss_ticks
+    if acc_frame % 2 == 0 and self.CP.openpilotLongitudinalControl and not self._ray_pedal and self.blended_longitudinal is None:
       # TODO: unclear if this is needed
       jerk = 3.0 if actuators.longControlState == LongCtrlState.pid else 1.0
       use_fca = self.CP.flags & HyundaiFlags.USE_FCA.value
-      can_sends.extend(hyundaican.create_acc_commands(self.packer, CC.enabled, accel, jerk, int(self.frame / 2),
+      can_sends.extend(hyundaican.create_acc_commands(self.packer, CC.enabled, accel, jerk, acc_frame // 2,
                                                       hud_control, set_speed_in_units, stopping,
                                                       CC.cruiseControl.override, use_fca, self.CP, lead_data=lead_data, legacy_fca11=self.legacy_fca11,
                                                       legacy_scc14=self.legacy_fca11 and self.CP.carFingerprint == CAR.HYUNDAI_KONA_EV))
@@ -612,9 +654,9 @@ class CarController(CarControllerBase):
     canfd_lfa_icon = (self.canfd_dash_icons.update(self.frame, CC.enabled, CC.latActive)
                        if self.canfd_dash_icons is not None else None)
 
-    lka_steering = self.CP.flags & HyundaiFlags.CANFD_LKA_STEER_MSG
+    lka_steering = self.CP.flags & HyundaiFlags.CANFD_LKA_STEER_MSG.value
     lka_steering_long = lka_steering and self.CP.openpilotLongitudinalControl
-    ccnc_non_lka = bool(self.CP.flags & HyundaiFlags.CCNC and not lka_steering)
+    ccnc_non_lka = bool(self.CP.flags & HyundaiFlags.CCNC.value and not lka_steering)
     if ccnc_non_lka:
       # A new controller instance or reversed clock must wait for a fresh pair.
       if not self.ccnc_baselined or now_nanos < self.last_ccnc_now_ns:
@@ -657,7 +699,8 @@ class CarController(CarControllerBase):
         bound = min(bound, target_max)
       ev9_lateral_allowed = lateral_request_allowed(CC, CS.out, CS.angle_steering_fault,
                                                    independent=(ev9_long_aol_qualified(self.CP, marked_only=True) or
-                                                                pe_long_aol_qualified(self.CP, marked_only=True)))
+                                                                pe_long_aol_qualified(self.CP, marked_only=True)),
+                                                   gas_ok=self.CP.carFingerprint == CAR.KIA_EV6_2025)
       active = bool(ev9_lateral_allowed and CC.latActive and not self.angle_fault_driver_override and
                     abs(measured) <= bound and abs(self.apply_angle_last) <= bound)
       self.ev9_angle_filter.update_alpha(float(np.interp(CS.out.vEgo, [5.0, 10.0, 20.0], [0.2, 0.1, 0.0])))
@@ -868,7 +911,7 @@ class CarController(CarControllerBase):
             can_sends.extend(hyundaicanfd.create_ioniq6_blindspot_status(self.ioniq6_bsm_counter, status, bus=self.CAN.ECAN))
             self.ioniq6_bsm_counter = (self.ioniq6_bsm_counter + 1) & 0xff
             self.ioniq6_bsm_last_can_ns = can_now_ns
-      elif not ccnc_non_lka and not ev9_long:
+      elif not (ccnc_non_lka or ev9_long or self.CP.flags & HyundaiFlags.CANFD_CAMERA_SCC.value):
         can_sends.extend(hyundaicanfd.create_fca_warning_light(self.packer, self.CAN, self.frame))
       if self.frame % 2 == 0:
         acc_enabled = CC.enabled
@@ -896,6 +939,15 @@ class CarController(CarControllerBase):
           lead = (self.ioniq6_lead_inputs.update(CS.ioniq6_camera_lead, hud_control.leadVisible, now_nanos)
                   if self.ioniq6_lead_inputs is not None else
                   select_lead(None, None, hud_visible=hud_control.leadVisible, observed_ns=now_nanos, epoch_floor_ns=0))
+          # A rolling lead can briefly trip the low-speed forecast. Keep the
+          # full deceleration command and defer only the initial hold bit.
+          if (stopping and not self.ioniq6_stop_sent and CC.longActive and not CC.cruiseControl.override and
+              CS.out.canValid and not CS.out.canTimeout and not (CS.out.standstill or CS.out.brakePressed or CS.out.gasPressed) and
+              0.3 <= CS.out.vEgo < 1.0 and -1. <= accel < 0. and self.CP.stopAccel < CC.actuators.accel < 0. and
+              hud_control.leadVisible and lead.visible and 6. <= lead.distance <= 10. and
+              abs(lead.relative_speed) <= .4 and CS.out.vEgo + lead.relative_speed >= .2):
+            stop_request = False
+          self.ioniq6_stop_sent = stop_request
           acc_enabled = CC.enabled
           acc_options = {"direct_accel": True, "main_mode_acc": int(CS.out.cruiseState.available),
                          "jerk_upper": self.ioniq6_accel_request.jerk_upper, "jerk_lower": self.ioniq6_accel_request.jerk_lower,
@@ -910,7 +962,11 @@ class CarController(CarControllerBase):
           jerk_lower = tuning.jerk_lower if dynamic else (5.0 if CC.enabled else 1.0)
           jerk_upper = tuning.jerk_upper if dynamic else (3.0 if CC.actuators.longControlState == LongCtrlState.pid else 1.0)
           zero = ccnc_longitudinal.update_stop(CC.enabled, CC.cruiseControl.override, stopping, CS.out.vEgo)
-          if zero is not None:
+          wind_stop_hold = (self.CP.carFingerprint == CAR.KIA_EV6_2025 and CC.enabled and not CC.cruiseControl.override and
+                            ccnc_longitudinal.stop.stop_request)
+          if wind_stop_hold:
+            accel = min(accel, CC.actuators.accel, 0.0)
+          elif zero is not None:
             accel = zero
           lead = (self.ev9_lead_inputs.update(CS.ev9_camera_lead, hud_control.leadVisible, now_nanos)
                   if self.ev9_lead_inputs is not None else ABSENT)
@@ -919,24 +975,26 @@ class CarController(CarControllerBase):
           lead_visible, lead_distance, lead_rel_speed = lead.visible, lead.distance, lead.relative_speed
           accel = float(np.clip(accel, -3.5, ACCEL_MAX_TAKEOFF))
           enabled = CC.enabled
+          gas_override = CC.cruiseControl.override
           if self.CP.carFingerprint == CAR.KIA_EV6_2025:
-            enabled = (CC.enabled and CC.longActive and not CC.cruiseControl.cancel and
-                       CS.out.canValid and not CS.out.canTimeout and not CS.out.accFaulted and
-                       not CS.out.brakePressed and not CS.out.gasPressed and drive)
+            gas_override = CC.enabled and CS.out.gasPressed
+            enabled = (CC.enabled and (CC.longActive or gas_override) and CS.out.canValid and not CS.out.canTimeout and
+                       not CS.out.accFaulted and not CS.out.brakePressed and drive)
             if not enabled:
               accel = 0.0
           can_sends.append(long_sender.create_ccnc_acc_control(
             self.packer, self.CAN, enabled, accel, enabled and ccnc_longitudinal.stop.stop_request,
-            ccnc_longitudinal.stop.cruise_standstill, CC.cruiseControl.override, set_speed_in_units,
+            ccnc_longitudinal.stop.cruise_standstill, gas_override, set_speed_in_units,
             int(CS.out.cruiseState.available), lead_distance, lead_rel_speed, lead_visible, CS.out.vEgo,
-            jerk_lower=jerk_lower, jerk_upper=jerk_upper))
+            jerk_lower=jerk_lower, jerk_upper=jerk_upper, **({"stop_hold": True} if wind_stop_hold else {})))
         elif (self.CP.carFingerprint == CAR.KIA_NIRO_EV_2ND_GEN and self.CP.safetyConfigs[-1].safetyParam == 0x1895 and
               not acc_enabled and not CC.longActive and CS.out.standstill and CS.out.canValid and not CS.out.canTimeout and
               CS.out.gearShifter == structs.CarState.GearShifter.park):
           can_sends.append(hyundaicanfd.create_niro_parked_acc_control(self.packer, self.CAN))
         else:
           can_sends.append(hyundaicanfd.create_acc_control(self.packer, self.CAN, acc_enabled, self.accel_last, accel, stop_request,
-                                                           CC.cruiseControl.override, set_speed_in_units, hud_control, **acc_options))
+                                                           CC.cruiseControl.override, set_speed_in_units, hud_control,
+                                                           camera_scc=bool(self.CP.flags & HyundaiFlags.CANFD_CAMERA_SCC.value), **acc_options))
         self.accel_last = accel
     else:
       # button presses
