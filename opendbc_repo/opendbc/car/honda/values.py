@@ -571,7 +571,7 @@ class CAR(Platforms):
 
 
 MODIFIED_EPS_FW = {
-  CAR.HONDA_CLARITY: (b'39990-TRW,A020\x00\x00',),
+  CAR.HONDA_CLARITY: (b'39990-TRW,A020\x00\x00', b'39990,TRW,A020\x00\x00'),
   CAR.HONDA_CIVIC: (b'39990-TBA,A030\x00\x00',),
   CAR.HONDA_ACCORD: (b'39990-TVA,A150\x00\x00',),
   CAR.HONDA_CIVIC_BOSCH: (b'39990-TGG,A020\x00\x00', b'39990-TGG,A120\x00\x00'),
@@ -579,7 +579,7 @@ MODIFIED_EPS_FW = {
   CAR.HONDA_ODYSSEY: (b'39990-THR,A020\x00\x00',),
 }
 
-MANUAL_TRANS_CARS = frozenset((CAR.HONDA_ACCORD, CAR.HONDA_CIVIC_2022))
+MANUAL_TRANS_CARS = frozenset((CAR.HONDA_ACCORD, CAR.HONDA_CIVIC_2022, CAR.ACURA_INTEGRA))
 
 DBC = CAR.create_dbc_map()
 
@@ -611,7 +611,8 @@ HONDA_ALT_VERSION_RESPONSE = bytes([uds.SERVICE_TYPE.READ_DATA_BY_IDENTIFIER + 0
 
 FW_QUERY_CONFIG = FwQueryConfig(
   validate_fw_match=validate_fw_match,
-  fw_version_regex=br"[A-Z0-9]{5}-[A-Z0-9]{3}(-|,)[A-Z0-9]{4}(\x00){2}$",
+  # Modified EPS firmware may replace either dash with a comma (MODIFIED_EPS_FW).
+  fw_version_regex=br"[A-Z0-9]{5}(-|,)[A-Z0-9]{3}(-|,)[A-Z0-9]{4}(\x00){2}$",
   requests=[
     # Currently used to fingerprint
     Request(
