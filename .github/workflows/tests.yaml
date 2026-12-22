@@ -11,7 +11,7 @@ on:
       - testingupstreamsync
       - dev
   pull_request:
-    types: [opened, synchronize, reopened, edited]
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -124,6 +124,7 @@ jobs:
       run: python3 tools/vendor/check.py --revision HEAD
 
   developer_commands:
+    if: github.repository == 'StarPilotHQ/StarPilot'  # not needed on this fork
     name: developer commands (${{ matrix.os }})
     strategy:
       fail-fast: false
@@ -156,6 +157,7 @@ jobs:
         SP_C4_COMPILE_ONLY=1 ./c4
 
   build_mac:
+    if: github.repository == 'StarPilotHQ/StarPilot'  # not needed on this fork
     name: build macOS
     runs-on: ${{ ((github.repository == 'commaai/openpilot') && ((github.event_name != 'pull_request') || (github.event.pull_request.head.repo.full_name == 'commaai/openpilot'))) && 'namespace-profile-macos-8x14' || 'macos-latest' }}
     steps:
@@ -739,6 +741,7 @@ jobs:
         command: cd ${{ github.workspace }}/ci-artifacts && git push origin process-replay --force
 
   create_ui_report:
+    if: github.repository == 'StarPilotHQ/StarPilot'  # not needed on this fork
     name: Create UI Report
     needs: build_host
     runs-on: ${{
