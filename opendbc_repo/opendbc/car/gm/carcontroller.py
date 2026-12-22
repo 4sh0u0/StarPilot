@@ -341,6 +341,8 @@ class CarController(CarControllerBase):
     self.volt_cc_pedal_cancel_used = 0
     self.camera_pedal_profile = camera_acc_pedal_profile(self.CP)
     self.camera_pedal_launch = False
+    self.volt_ascm_resume_started = False
+    self.volt_ascm_next_launch_ns = 0
     self.camera_pedal_input = None
     self.longitudinal_maneuver_input = None
     self.longitudinal_maneuver_mode = False
@@ -508,6 +510,8 @@ class CarController(CarControllerBase):
     return self.volt_ascm_long and self.CP.safetyConfigs[0].safetyParam in VOLT_ASCM_CAMERA_BRAKE_BASE
 
   def update(self, CC, CS, now_nanos, *, startup_keepalive=False):
+    if self.volt_ascm_resume_started and (not CC.enabled or not CS.out.cruiseState.standstill):
+      self.volt_ascm_resume_started = False
     if self.bolt_acc_brake_clock is not None and getattr(CS, "bolt_acc_pedal_friction_unavailable", False):
       # Do not keep requesting a rejected secondary brake or retry after a flag flap.
       # Only a new onroad controller can restore friction; pedal/regen keep their gates.
@@ -1131,7 +1135,8 @@ class CarController(CarControllerBase):
                           CS.out.canValid and not CS.out.canTimeout and CS.camera_pedal_forward and
                           CS.out.cruiseState.available and not CS.out.brakePressed and not CS.out.accFaulted and
                           (not self.camera_pedal_profile.volt or not CS.out.regenBraking))
-          ready = status_ready and not CS.out.gasPressed
+          # Keep the actuator inhibit even when the ECM is echoing our pulse.
+          ready = status_ready and not CS.out.gasPressed and not (interceptor_resume and CS.volt_ascm_echo)
           if not interceptor_resume:
             status_ready = ready
           launch_requested = (ready and CC.enabled and CC.longActive and CC.cruiseControl.resume and
@@ -1145,6 +1150,8 @@ class CarController(CarControllerBase):
                       (231 if self.camera_pedal_profile.volt and self.longitudinal_maneuver_mode else 34) * .0311
                       for speed in CS.camera_pedal_rear))
           volt_launch = (launch_requested and interceptor_resume and CS.volt_ascm_pedal_reversed and
+                         now_nanos >= self.volt_ascm_next_launch_ns and
+                         (not CS.volt_ascm_launch_ns or now_nanos - CS.volt_ascm_launch_ns >= 120_000_000) and
                          CS.volt_ascm_rest_samples == 3 and CS.out.standstill and hold_brake is None and
                          not one_pedal_active and self.apply_brake == 0 and
                          volt_sng_release(self.CP, self.volt_sng, CC, CS, now_nanos, plan_current=plan_current))
@@ -1163,11 +1170,14 @@ class CarController(CarControllerBase):
           at_full_stop = at_full_stop or CS.out.cruiseState.standstill
           near_stop = near_stop or CS.out.vEgo < self.params.NEAR_STOP_BRAKE_PHASE
 
-        # The F1 ASCM interceptor supplies the launch pulse. Also dropping ACC here
-        # takes the ECU out of standstill before Panda can accept the pulse.
-        # Driver override keeps the ACC state only; all actuator demands stay neutral.
+        # Wheel speed can leave standstill before ACC does. Once the pedal starts
+        # a launch, don't cycle ACC via the no-pedal fallback during that stop.
+        if volt_launch:
+          self.volt_ascm_resume_started = True
+          # Send neutral between attempts, even if the ECM feedback arrives late.
+          self.volt_ascm_next_launch_ns = now_nanos + 120_000_000
         acc_engaged = CC.enabled
-        if check_sng and not volt_launch and (not interceptor_resume or launch_requested):
+        if check_sng and not self.volt_ascm_resume_started and (not interceptor_resume or launch_requested):
           acc_engaged = not volt_sng_release(self.CP, self.volt_sng, CC, CS, now_nanos, plan_current=plan_current)
         if self.camera_pedal_profile is not None and not status_ready:
           acc_engaged = False
@@ -1186,9 +1196,14 @@ class CarController(CarControllerBase):
         can_sends.append(gmcan.create_friction_brake_command(self.packer_ch, friction_brake_bus, self.apply_brake,
                                                              idx, CC.enabled, near_stop, at_full_stop, self.CP,
                                                              auto_hold=hold_brake is not None or one_pedal_braking))
-        if self.camera_pedal_profile is not None and self.camera_pedal_launch:
-          can_sends.append(gmcan.create_volt_ascm_launch(idx) if volt_launch else
-                           gmcan.create_pedal_command(self.packer_pt, camera_pedal, idx))
+        if volt_launch:
+          pedal_command = gmcan.create_volt_ascm_launch(idx)
+          can_sends.append(pedal_command)
+          self.bolt_pedal_last_command = (bytes(pedal_command.dat), now_nanos)
+        elif interceptor_resume:
+          self.bolt_pedal_last_command = None
+        if self.camera_pedal_profile is not None and self.camera_pedal_launch and not volt_launch:
+          can_sends.append(gmcan.create_pedal_command(self.packer_pt, camera_pedal, idx))
         CS.gm_auto_hold_engaged = hold_brake is not None
 
         if self.bolt_euv_long:
