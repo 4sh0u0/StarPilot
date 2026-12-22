@@ -312,13 +312,11 @@ class VisionModelCore:
     self.is_metric = is_metric
     self.last_classifier_reject_dominant = False
     self.net = self._load_detector_net()
-    self.classifier_net = (self._load_net("speed_limit_us_value_classifier.onnx", self.CLASSIFIER_SHA256)
-                           if load_classifier else None)
+    self.classifier_net = self._load_classifier_net() if load_classifier else None
     if not load_classifier:
       self._verified_model_path("speed_limit_us_value_classifier.onnx", self.CLASSIFIER_SHA256)
     self._validate_model_abi()
-    self.classifier_logits_layer = ("onnx_node!/model.10/linear/Gemm"
-                                    if self.classifier_net is not None and self.classifier_net.getLayerId("onnx_node!advisory/AddReject") > 0 else None)
+    self.classifier_logits_layer = self._classifier_logits_layer()
     self.detector_input_size = self.DETECTOR_SIZE
     self.classifier_input_size = self.CLASSIFIER_SIZE
     self.last_detector_forward_count = 0
@@ -359,6 +357,14 @@ class VisionModelCore:
 
   def _load_detector_net(self):
     return self._load_net("speed_limit_us_detector.onnx", self.DETECTOR_SHA256)
+
+  def _load_classifier_net(self):
+    return self._load_net("speed_limit_us_value_classifier.onnx", self.CLASSIFIER_SHA256)
+
+  def _classifier_logits_layer(self) -> str | None:
+    if self.classifier_net is not None and self.classifier_net.getLayerId("onnx_node!advisory/AddReject") > 0:
+      return "onnx_node!/model.10/linear/Gemm"
+    return None
 
   @classmethod
   def _verified_model_path(cls, name: str, expected_sha256: str) -> Path:
@@ -610,10 +616,10 @@ class VisionModelCore:
 
   @staticmethod
   def _softmax(scores):
-    scores = scores.astype(np.float32)
-    scores = scores - np.max(scores)
+    scores = scores.astype(np.float32, copy=False)
+    scores = scores - scores.max()
     exp_scores = np.exp(scores)
-    denominator = np.sum(exp_scores)
+    denominator = exp_scores.sum()
     if denominator <= 0:
       return exp_scores
     return exp_scores / denominator
@@ -626,8 +632,8 @@ class VisionModelCore:
       return scores
 
     # Ultralytics classifier ONNX exports may already emit normalized probabilities.
-    if np.all(scores >= 0.0) and np.all(scores <= 1.0):
-      total = float(np.sum(scores))
+    if (scores >= 0.0).all() and (scores <= 1.0).all():
+      total = float(scores.sum())
       if 0.99 <= total <= 1.01:
         return scores
 
@@ -644,6 +650,9 @@ class VisionModelCore:
     resized_height = max(int(round(image_height * ratio)), 1)
     image = cv2.resize(image, (resized_width, resized_height), interpolation=cv2.INTER_LINEAR)
 
+    # A scalar fill avoids broadcasting a three-element array over every pixel.
+    if image.shape[2] == 3 and isinstance(color, tuple) and color == (114, 114, 114):
+      color = 114
     canvas = np.full((size, size, image.shape[2]), color, dtype=image.dtype)
     offset_x = (size - resized_width) // 2
     offset_y = (size - resized_height) // 2

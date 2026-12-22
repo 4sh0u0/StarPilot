@@ -5,7 +5,6 @@ from __future__ import annotations
 import dataclasses
 import errno
 import ipaddress
-import math
 import socket
 import ssl
 import threading
@@ -13,7 +12,6 @@ import time
 from collections import deque
 from collections.abc import Callable
 from datetime import UTC, datetime
-from pathlib import Path
 from typing import Any
 
 from openpilot.common.hardware import COMMA_HARDWARE
@@ -57,8 +55,6 @@ TCP_ATTEMPTS = 6
 PATIENT_TCP_SECONDS = 60.0  # owner toggle: keep retrying a refused projection connection this long
 STANDARD_AA_PORT = 5288
 VERSION_WAIT_SECONDS = 90.0
-ENCODER_RECOVERIES = 3       # hardware encoder reopens allowed per window before the session is torn down
-ENCODER_RECOVERY_WINDOW = 10.0
 CAR_LINK_HOLD = 10.0         # a hands-free connection from the car counts as "car present" this long
 HANGUP_PROMPT = 6            # early hang-ups in a row before an unofficial dongle is asked to restart
 DONGLE_RESTART_WAIT = 300.0  # longest wait for that restart
@@ -81,6 +77,7 @@ REPORTED_SETTINGS = ("connection", "usb_mode", "view", "encoder", "fps", "bitrat
 
 
 HANDSFREE_UUID = "0000111e-0000-1000-8000-00805f9b34fb"
+ADAPTER_CAR_LEARN_S = 10.0  # the car kept its own screen this long before its hands-free is tried
 REFUSED_CAR_HINT_S = 120.0
 
 
@@ -178,6 +175,7 @@ class Supervisor:
     self._bluez: Any = None
     self._pairing_until = 0.0
     self._pairing_known: set[str] | None = None  # Android Auto cars already paired when the pairing window opened
+    self._pairing_target = "receiver"  # what the open window pairs: the receiver, or the car behind an adapter
     self._pairing_attempt: PairingAttempt | None = None
     self._pairing_seen: tuple = ()
     self._car_seen_at = -CAR_LINK_HOLD
@@ -233,6 +231,7 @@ class Supervisor:
     status["receiver_name"] = self.config["receiver_name"]
     status["companion_address"] = self.config.get("companion_address", "")
     status["companion_name"] = self.config.get("companion_name", "")
+    status["pairing_target"] = self._pairing_target if self._pairing_active() else ""
     status["pairing_note"] = self._pairing_note
     status["car_type"] = self.car_type()
     status["unofficial_dongle"] = self._unofficial_dongle()
@@ -428,7 +427,7 @@ class Supervisor:
       if self._bluez is not None and self.config['receiver_address'] and self.config['receiver_address'] != address:
         self._bluez.release()
       if self.config["receiver_address"] != address:
-        self.config.update(companion_address="", companion_name="", car_fingerprint={})
+        self.config.update(companion_address="", companion_name="", companion_learned=False, car_fingerprint={})
       self.config.update(receiver_address=address, receiver_name=name or address)
       identity_store.save_config(self.config)
     self._unselect_car_audio(address)
@@ -466,10 +465,10 @@ class Supervisor:
       if chosen:
         if self._bluez is not None:
           self._bluez.release()
-        self.config.update(receiver_address="", receiver_name="", companion_address="", companion_name="", car_fingerprint={},
+        self.config.update(receiver_address="", receiver_name="", companion_address="", companion_name="", companion_learned=False, car_fingerprint={},
                            touch_units_cache={})
       elif companion:
-        self.config.update(companion_address="", companion_name="")
+        self.config.update(companion_address="", companion_name="", companion_learned=False)
       identity_store.save_config(self.config)
     self.log("car_forgotten", address=address, receiver=chosen, companion=companion)
     return chosen
@@ -604,7 +603,7 @@ class Supervisor:
         if previous_wireless_type != car_type:
           if self._bluez is not None and self.config["receiver_address"]:
             self._bluez.release()
-          self.config.update(receiver_address="", receiver_name="", companion_address="", companion_name="", car_fingerprint={})
+          self.config.update(receiver_address="", receiver_name="", companion_address="", companion_name="", companion_learned=False, car_fingerprint={})
         if car_type != "adapter":
           self.config["car_profile_override"] = ""  # the adapter model only applies to a wireless adapter
         identity_store.save_config(self.config)
@@ -635,8 +634,12 @@ class Supervisor:
         self.config["car_fingerprint"] = fingerprint
         identity_store.save_config(self.config)
 
-  def prepare_pairing(self, seconds: float = 180.0) -> None:
+  def prepare_pairing(self, seconds: float = 180.0, target: str = "receiver") -> None:
     """Present as a phone (HFP gateway, smartphone class) while the car pairs."""
+    if target not in ("receiver", "car"):
+      raise ValueError("Invalid pairing target")
+    if target == "car" and (self.car_type() != "adapter" or not self.config["receiver_address"]):
+      raise RuntimeError("Pair your adapter first")
     if self._adapter_choice_needed():
       raise RuntimeError("Choose your adapter model (AAWireless or Other) in Galaxy first")
     if self._bluez_factory is None and (self._source_session is None or self._shared_bluetooth_owner is None or
@@ -648,16 +651,16 @@ class Supervisor:
     known = {device["address"] for device in bluez.devices() if device["paired"] and device.get("starport")}
     if self._bluez_factory is None:
       bluez.release()
-      bluez.acquire_pairing()
+      bluez.acquire_pairing(phone_class=self.config.get('phone_class', True))
     elif self.config.get('phone_class', True):
       bluez.acquire()
     self._end_pairing("reopened")
     with self._lock:
-      self._pairing_known = known
+      self._pairing_known, self._pairing_target = known, target
       self._pairing_until = time.monotonic() + seconds
       self._pairing_attempt, self._pairing_seen = PairingAttempt(seconds), ()
       self._pairing_note, self._no_starport_since = "", 0.0
-    self.log("pairing_window", seconds=seconds)
+    self.log("pairing_window", seconds=seconds, target=target)
 
   def pair_device(self, address: str) -> None:
     if self._source_session is None or self._shared_bluetooth_owner is None or not self._pairing_active():
@@ -683,6 +686,7 @@ class Supervisor:
   def _end_pairing(self, result: str, **values) -> None:
     with self._lock:
       attempt, self._pairing_attempt = getattr(self, '_pairing_attempt', None), None
+      self._pairing_target = "receiver"
     if attempt is not None:
       if result in ("interrupted", "cancelled", "expired") and attempt.reached_connection():
         values["ended"], result = result, "paired_not_selected"
@@ -883,12 +887,14 @@ class Supervisor:
             companion, lambda: self.config.get('companion_address', ''), connect=True)
       except Exception as error:
         car_device = None
-        self._set(error=f'Waiting for selected car: {error}'[:300])
+        if not config.get('companion_learned'):
+          self._set(error=f'Waiting for selected car: {error}'[:300])
     car_link = bool(car_device and car_device["connected"]) or now - self._car_seen_at < CAR_LINK_HOLD
     onroad = self._onroad()
     linked = car_profiles.tuning(self.config)["stay_while_projecting"] and self._status.get("state") in ("streaming", "suspended")
     action = self.auto.decide(now, enabled=True, onroad=onroad, car_link=car_link, linked=linked,
-                              ready=adapter_ready and bool(device and device["paired"]) and (not companion or car_link), running=running)
+                              ready=adapter_ready and bool(device and device["paired"]) and
+                              (not companion or config.get('companion_learned') or car_link), running=running)
     self._apply_auto_action(now, action, onroad)
 
   def _apply_auto_action(self, now: float, action: str | None, onroad: bool) -> None:
@@ -914,6 +920,9 @@ class Supervisor:
       return
     approved = self.pairing_status()
     receiver = approved['receiver'] if approved['active'] and approved['approved'] else None
+    if getattr(self, '_pairing_target', "receiver") == "car":
+      self._select_adapter_car(devices, receiver)
+      return
     with self._lock:
       known = self._pairing_known
       if known is None:
@@ -938,6 +947,64 @@ class Supervisor:
       if attempt is not None:
         attempt.finish("select_failed", error=str(error))
 
+  def _select_adapter_car(self, devices: list, receiver: dict | None) -> None:
+    """The car paired in an adapter's Pair car window becomes the car StarPort links hands-free to before each session."""
+    adapter = self.config["receiver_address"].upper()
+    device = next((item for item in devices if receiver is not None and item["address"] == receiver["address"] and
+                   item["paired"] and item["address"] != adapter and HANDSFREE_UUID in item.get("uuids", [])), None)
+    if device is None:
+      return
+    with self._lock:
+      if self.config["receiver_address"].upper() != adapter or self._pairing_known is None or self._pairing_target != "car":
+        return
+      self._save_companion(device)
+      attempt, self._pairing_attempt = getattr(self, '_pairing_attempt', None), None
+    self.cancel_pairing()
+    self.log("adapter_car_paired", tail=device["address"][-2:])
+    if attempt is not None:
+      attempt.finish("paired")
+    try:
+      self._phone().acquire()
+      self._phone().set_trusted(device["address"])
+    except Exception as error:
+      self.log("trust_failed", error=str(error))
+
+  def _save_companion(self, device: dict, learned: bool = False) -> bool:
+    """The car behind the adapter; False for a device without hands-free, which must never replace it."""
+    if HANDSFREE_UUID not in device.get('uuids', []):
+      return False
+    self.config.update(companion_address=device['address'], companion_name=device['name'], companion_learned=learned)
+    identity_store.save_config(self.config)
+    self._refused_car = ("", "", 0.0)
+    return True
+
+  def _learn_adapter_car(self, session: ProjectionSession, receiver: str) -> None:
+    """The car kept its own screen behind an adapter: if the comma is paired with that car, try hands-free to it next time."""
+    requested = session.focus_requested_at
+    if self.car_type() != "adapter" or self.config.get("companion_address") or session.focus_granted_at is not None \
+       or session.focus_changed_at is None or requested is None or time.monotonic() - requested < ADAPTER_CAR_LEARN_S:
+      return
+    from openpilot.starpilot.system.starport.bt_sockets import normalize_address
+    try:
+      address = normalize_address(session.car_bluetooth_address())
+    except ValueError:
+      return
+    if address == receiver.upper():
+      return
+    try:
+      device = self._phone().device(address)
+    except Exception as error:
+      self.log("adapter_car_unknown", kind=type(error).__name__)
+      return
+    if device is None or not device["paired"] or HANDSFREE_UUID not in device.get("uuids", []):
+      self.log("adapter_car_not_paired", tail=address[-2:])
+      return
+    with self._lock:
+      if self.config["receiver_address"] != receiver or self.car_type() != "adapter" or self.config.get("companion_address"):
+        return
+      self._save_companion(device, learned=True)
+    self.log("adapter_car_learned", tail=address[-2:])
+
   def _note_missing_starport(self, devices: list, receiver: dict | None) -> None:
     """An approved, paired device that still does not offer wireless Android Auto after a short wait is not a car we can use."""
     device = next((item for item in devices if receiver is not None and item["address"] == receiver["address"] and
@@ -950,7 +1017,7 @@ class Supervisor:
       self._no_starport_since = now
     elif now - self._no_starport_since >= NO_STARPORT_WAIT and not self._pairing_note:
       name = device["name"] or "This device"
-      hint = "Using a wireless adapter? Choose Wireless adapter, pair the adapter here, then connect your car on the Bluetooth page."
+      hint = "Using a wireless adapter? Choose Wireless adapter and pair the adapter first, then tap Pair car to pair this car."
       self._pairing_note = f"{name} paired, but it doesn't offer wireless Android Auto. {hint}"
       self._pairing_step("no_starport")
       self.log("pairing_no_starport", address=device["address"])
@@ -1072,18 +1139,15 @@ class Supervisor:
             owner.phone_lease is not lease or lease.released or
             not owner.session_valid(session) or not lease.enabled()):
           raise RuntimeError('Selected car connection was not confirmed')
-        if HANDSFREE_UUID not in device.get('uuids', []):
+        if not self._save_companion(device):
           self.log("adapter_car_connect", tail=address[-2:], outcome="not_handsfree", services=short_uuids(device))
-          return result  # An accessory must never replace the dongle's selected car.
-        self.config.update(companion_address=device['address'], companion_name=device['name'])
-        identity_store.save_config(self.config)
-        self._refused_car = ("", "", 0.0)
+          return result
         self.log("adapter_car_connect", tail=address[-2:], outcome="saved")
         for previous in list(owner.companion_devices):
           if previous != device['address']:
             owner.companion_devices.pop(previous, None)
       elif self.config.get('companion_address', '').upper() == address.upper():
-        self.config.update(companion_address='', companion_name='')
+        self.config.update(companion_address='', companion_name='', companion_learned=False)
         identity_store.save_config(self.config)
       return result
 
@@ -1498,8 +1562,8 @@ class Supervisor:
       self.log("adapter_car_missing", **note)
     car = next((item for item in paired if item["address"] == refused), None)
     if car is not None:
-      return f"Connect your paired car in Galaxy Bluetooth first: {car['name']} tried to connect, so tap Connect on it there"
-    return 'Connect your paired car in Galaxy Bluetooth first to select it for this Android Auto adapter'
+      return f"Pair your car too: {car['name']} tried to connect, so tap Pair car in StarPort setup and choose it"
+    return 'Pair your car too: this adapter needs the car paired with the comma. Tap Pair car in StarPort setup'
 
   def _attempt(self, lease) -> None:
     if self.config["connection"] == "wired":
@@ -1516,17 +1580,27 @@ class Supervisor:
     self._stage("connecting_bluetooth", config["receiver_name"])
     bluez = self._phone()
     bluez.acquire()
+    if config.get("phone_class", True):
+      bluez.set_phone_class()  # a lease held since standby may have restored it after the last handshake
     device = bluez.device(address)
     if device is None or not device["paired"]:
       raise RuntimeError("The car is not paired with this comma; pair it in Bluetooth settings")
     companion = config.get('companion_address', '')
+    car_linked = False
     if companion:
       if self._shared_bluetooth_owner is None:
         raise RuntimeError('Shared Bluetooth owner required for the selected car')
-      self._shared_bluetooth_owner.prepare_companion(companion, lambda: self.config.get('companion_address', ''), connect=True)
+      try:
+        self._shared_bluetooth_owner.prepare_companion(companion, lambda: self.config.get('companion_address', ''), connect=True)
+        car_linked = True
+      except Exception as error:
+        if not config.get('companion_learned'):
+          raise
+        self.log('learned_car_unavailable', error=str(error)[:120])  # learned, never chosen: the adapter still goes ahead
       self._check_cancel()
-      self.log('companion_car_connected', address=companion)
-    elif device.get('starport') and HANDSFREE_UUID not in device.get('uuids', []):
+      if car_linked:
+        self.log('companion_car_connected', address=companion)
+    if not car_linked and device.get('starport') and HANDSFREE_UUID not in device.get('uuids', []):
       if car_profiles.tuning(config)["own_handsfree"]:
         raise RuntimeError('Waiting for the adapter to finish starting up')
       raise RuntimeError(self._missing_adapter_car(bluez, address))
@@ -1722,6 +1796,8 @@ class Supervisor:
       self._wired_car = address
       self._hfp_link.clear()
       bluez.acquire()
+      if self.config.get("phone_class", True):
+        bluez.set_phone_class()
       try:
         bluez.connect_handsfree(address)
       except RuntimeError as error:
@@ -2010,6 +2086,7 @@ class Supervisor:
     self._remember_tls_style(tls_key, session.tls_style, tls_epoch)
     self._stage("negotiating")
     self._fix_context = None
+    receiver = config["receiver_address"]
     session.on_discovered = self._choose_fixes
     session.own_address = self._adapter_address
     if config["connection"] == "wired" and config["wired_handsfree"]:
@@ -2082,6 +2159,10 @@ class Supervisor:
     finally:
       syslog_done.set()
       self._note_streamed(session)
+      try:
+        self._learn_adapter_car(session, receiver)
+      except Exception as error:
+        self.log("adapter_car_learn_failed", kind=type(error).__name__)
       self._record_fix_outcome(session, car_ended)
       if session.audio is not None:
         session.audio.close()
@@ -2316,101 +2397,4 @@ class Supervisor:
         # Nothing was read from the car meanwhile: pings, focus and ACKs all waited on this pass.
         self.log("stream_stall", ms=round(spent * 1000), focused=session.focused, pending=session.unacked)
 
-  def _encode(self, encoder, encode, data: bytes, keyframe: bool, recoveries: list[float]) -> tuple[bytes, bool] | None:
-    """Encode one frame. When the hardware encoder fails (the shared VPU stalled past the
-    deadline), reopen it and drop this frame instead of tearing down the whole session:
-    the next frame is an IDR, and the car waits 3 s for video before taking its screen back.
-    Repeated failures still end the attempt, which reconnects from scratch."""
-    started = time.monotonic()
-    try:
-      return encode(data, keyframe=keyframe)
-    except Exception as error:
-      failed = time.monotonic()
-      recent = sum(1 for at in recoveries if failed - at <= ENCODER_RECOVERY_WINDOW)
-      reopen = getattr(encoder, "reopen", None)  # libx264 has nothing to reopen
-      if reopen is None or recent >= ENCODER_RECOVERIES:
-        self.log("encoder_failed", error=str(error), encode_ms=round((failed - started) * 1000), recent_recoveries=recent)
-        raise
-      try:
-        reopen()
-      except Exception as reopen_error:
-        self.log("encoder_reopen_failed", error=str(error), reopen_error=str(reopen_error))
-        raise error from reopen_error
-      recoveries.append(failed)
-      self.log("encoder_recovered", error=str(error), encode_ms=round((failed - started) * 1000),
-               reopen_ms=round((time.monotonic() - failed) * 1000), recent_recoveries=recent + 1, total=len(recoveries))
-      return None
-
-  @staticmethod
-  def _unavailable_frame(request: FrameRequest | None, text: str) -> bytes:
-    assert request is not None
-    try:
-      from PIL import Image, ImageDraw, ImageFont
-      from openpilot.common.basedir import BASEDIR
-
-      base = Path(BASEDIR) / "openpilot"
-      logo_path = base / "selfdrive" / "assets" / "images" / "starpilot_logo.png"
-      brand_font_path = base / "starpilot" / "ui" / "assets" / "fonts" / "Sora[wght].ttf"  # the logo wordmark's font
-      fallback_font_path = base / "selfdrive" / "assets" / "fonts" / "Inter-Black.ttf"  # if Sora cannot be set to weight 800
-
-      bg_color = (10, 10, 22, 255)  # Cosmic void #0a0a16
-      canvas = Image.new("RGBA", (request.width, request.height), bg_color)
-
-      # Text is drawn at 4x and shrunk: at car-screen sizes Sora's round letters (S, a, o) dip about half a
-      # pixel below the baseline, which renders as a 1 px step and makes the bottoms look crooked.
-      supersample = 4
-      font_size = max(18, min(64, int(request.height * 0.06)))
-      try:
-        font = ImageFont.truetype(str(brand_font_path), font_size * supersample)
-        font.set_variation_by_axes([800])
-      except Exception:
-        font = None
-      try:
-        font = font or ImageFont.truetype(str(fallback_font_path), font_size * supersample)
-      except Exception:
-        font, supersample = ImageFont.load_default(), 1
-
-      bbox = font.getbbox(text)
-      text_w = math.ceil((bbox[2] - bbox[0]) / supersample)
-      text_h = math.ceil((bbox[3] - bbox[1]) / supersample)
-
-      gap = max(12, int(request.height * 0.04))
-      target_logo_h = int(min(request.height * 0.42, request.width * 0.35))
-      visible_top, visible_h = 0, request.height
-      if request.content_top not in (None, request.margin_h // 2, request.margin_h - request.margin_h // 2):
-        visible_top, visible_h = request.content_top, request.height - request.margin_h  # uneven margins: center in what the car shows
-
-      if logo_path.exists() and target_logo_h > 20:
-        logo = Image.open(logo_path).convert("RGBA")
-        logo_w = int(logo.width * (target_logo_h / logo.height))
-        logo_resized = logo.resize((logo_w, target_logo_h), Image.Resampling.LANCZOS)
-        total_h = target_logo_h + gap + text_h
-        start_y = visible_top + max(8, (visible_h - total_h) // 2)
-        logo_x = (request.width - logo_w) // 2
-        canvas.paste(logo_resized, (logo_x, int(start_y)), logo_resized)
-        text_y = start_y + target_logo_h + gap
-      else:
-        text_y = visible_top + (visible_h - text_h) // 2
-
-      text_x = (request.width - text_w) // 2
-      layer = Image.new("RGBA", ((text_w + 1) * supersample, (text_h + 1) * supersample), (0, 0, 0, 0))
-      draw = ImageDraw.Draw(layer)
-      origin = (-bbox[0], -bbox[1])
-      draw.text((origin[0] + supersample, origin[1] + supersample), text, font=font, fill=(30, 20, 50, 180))  # 1 px shadow
-      draw.text(origin, text, font=font, fill=(250, 248, 255, 255))
-      layer = layer.resize((text_w + 1, text_h + 1), Image.Resampling.LANCZOS)
-      canvas.alpha_composite(layer, (int(text_x), int(text_y)))
-      return canvas.tobytes()
-    except Exception:
-      try:
-        import cv2
-        import numpy as np
-        image = np.zeros((request.height, request.width, 4), np.uint8)
-        image[..., 3] = 255
-        scale = request.height / 480
-        size = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, scale, max(1, int(2 * scale)))[0]
-        cv2.putText(image, text, ((request.width - size[0]) // 2, (request.height + size[1]) // 2), cv2.FONT_HERSHEY_SIMPLEX,
-                    scale, (255, 255, 255, 255), max(1, int(2 * scale)), cv2.LINE_AA)
-        return image.tobytes()
-      except Exception:
-        return bytes(request.width * request.height * 4)
+  from openpilot.starpilot.system.starport.video_output import _encode as _encode, _unavailable_frame as _unavailable_frame
