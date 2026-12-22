@@ -171,7 +171,7 @@ def test_raw_projection_owner_keeps_exact_nonpedal_scope(c9, radar, hold, altern
 @pytest.mark.parametrize('alpha', [False, True])
 @pytest.mark.parametrize('be', [False, True])
 @pytest.mark.parametrize('release', [False, True])
-def test_raw_projection_owner_excludes_separate_pedal_profiles(topology, alpha, be, release):
+def test_raw_projection_owner_only_monitors_exact_ascm_pedal_profile(topology, alpha, be, release):
   from opendbc.car.gm.tests import test_volt_transitions as factory
   from openpilot.starpilot.car.gm.aol import steering_raw_projection_owner
   options = {'alpha': alpha, 'be': be, 'release': release}
@@ -179,12 +179,19 @@ def test_raw_projection_owner_excludes_separate_pedal_profiles(topology, alpha, 
     options['sascm'] = True
   cp = getattr(factory, 'volt_' + topology + '_pedal_params')(**options)
   cp.alternativeExperience = 32
-  # The ASCM radar pedal profile (0xE403) is a monitored steering profile and owns its raw receipt;
-  # every other separate pedal profile stays excluded.
-  radar_pedal_monitor = topology == 'ascm' and not be and not release
-  if radar_pedal_monitor:
-    assert cp.safetyConfigs[0].safetyParam == 0xE403
-  assert steering_raw_projection_owner(cp) == radar_pedal_monitor
+  expected = topology == 'ascm' and not be and not release
+  assert steering_raw_projection_owner(cp) == expected
+  if expected:
+    from opendbc.car.gm.aol import lateral_request
+    command = car.CarControl.new_message(latActive=True)
+    assert lateral_request(cp, command)
+    cp.alternativeExperience = 0
+    # The monitor still detects steering refusal with independent lateral disabled.
+    assert steering_raw_projection_owner(cp)
+    assert not lateral_request(cp, command)
+    cp.alternativeExperience = 0xFF
+    assert not steering_raw_projection_owner(cp)
+    assert not lateral_request(cp, command)
 
 
 @pytest.mark.parametrize('sdgm', [False, True])

@@ -184,6 +184,7 @@ def test_actual_card_stale_settings_do_not_clear_ordinary_or_aol_authority(full_
     with OpenpilotPrefix():
       sd, _, drive, card, receive = fixture._ioniq_availability_callers(full_op=full_op)
       card.conditional_replay = True
+      card.manual_button_tracker = ButtonTracker()
       card.traffic_button_tracker = ButtonTracker()
       card.ioniq_media_map = IoniqMediaMapCache()
       card.manual_settings_owner = ConditionalSettingsOwner(card.params)
@@ -219,7 +220,6 @@ def test_actual_card_stale_settings_do_not_clear_ordinary_or_aol_authority(full_
              patch('openpilot.starpilot.conditional_mode.runtime_settings.read_mode_sources',
                    side_effect=AssertionError('main settings I/O')):
           assert receive(now, axis=sd.pm.messages['aolAxisState'], event=sd.pm.messages['onroadEvents'])
-        # The per-frame manual (CEM/CCM) candidate was retired upstream; traffic and switchback still share one adoption.
         assert adoption.call_count == 1 and len(adopted) == 2
         assert all(snapshot is adopted[0] for snapshot in adopted)
         assert card.traffic_receipt is None and card.switchback_receipt is None

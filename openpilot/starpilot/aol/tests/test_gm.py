@@ -911,7 +911,6 @@ class TestGmAol(unittest.TestCase):
         selected = self.card(factory_params(alpha=False), settings)
         controls = Controls()
         sd = SelfdriveD.__new__(SelfdriveD)
-        # Mirrors the __init__ default (__new__ skips __init__); step() copies it into experimental_mode.
         sd.requested_experimental_mode = False
         sd.CP, sd.initialized, sd.aol_replay = selected.CP, True, True
         sd.aol_session_id, sd.aol_axis_decision = 'calibration-test', AxisDecision()
@@ -1016,7 +1015,6 @@ class TestGmAol(unittest.TestCase):
       cs = structs.CarState(canValid=True, vEgo=20., gearShifter='drive', gasPressed=True)
       cs.cruiseState.available = cs.cruiseState.enabled = True
       sd = SelfdriveD.__new__(SelfdriveD)
-      # Mirrors the __init__ default (__new__ skips __init__); step() copies it into experimental_mode.
       sd.requested_experimental_mode = False
       sd.CP, sd.initialized, sd.aol_replay = cp, True, True
       sd.enabled = sd.active = True
@@ -1206,7 +1204,6 @@ class TestGmAol(unittest.TestCase):
       controls = Controls()
       self.assertEqual(controls.CP.to_dict(), cp.to_dict())
       sd = SelfdriveD.__new__(SelfdriveD)
-      # Mirrors the __init__ default (__new__ skips __init__); step() copies it into experimental_mode.
       sd.requested_experimental_mode = False
       sd.CP, sd.initialized, sd.aol_replay = cp, True, True
       sd.enabled = sd.active = False
@@ -1429,7 +1426,6 @@ class TestGmAol(unittest.TestCase):
       controls = Controls()
       self.assertEqual(controls.CP.to_dict(), cp.to_dict())
       sd = SelfdriveD.__new__(SelfdriveD)
-      # Mirrors the __init__ default (__new__ skips __init__); step() copies it into experimental_mode.
       sd.requested_experimental_mode = False
       sd.CP, sd.initialized, sd.aol_replay = cp, True, True
       sd.enabled = sd.active = False

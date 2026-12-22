@@ -1,4 +1,5 @@
 import json
+import pytest
 import tempfile
 from pathlib import Path
 
@@ -47,31 +48,42 @@ def test_experimental_request_round_trips_and_rejects_malformed_values():
       receiver.close()
 
 
-def _native_session():
+def _native_session(experimental_enabled, binding):
+  from types import SimpleNamespace as NS
   from unittest.mock import Mock
+  from openpilot.starpilot.favorites.actions import EXPERIMENTAL
   from openpilot.starpilot.ui import runtime_app
   session = runtime_app.StarShellSession.__new__(runtime_app.StarShellSession)
+  session.snapshot = Mock(return_value=NS(onroad=NS(experimental_enabled=experimental_enabled)))
+  session._native_favorite_actions = lambda: {EXPERIMENTAL: binding} if binding is not None else {}
   session._unavailable = Mock()
   session.slc_actions = Mock()
   return session
 
 
-def test_native_poll_routes_speed_limit_requests_and_drops_retired_experimental_taps(monkeypatch):
+def _binding(available=True, result=True):
   from types import SimpleNamespace as NS
+  from unittest.mock import Mock
+  return NS(available=available, invoke=Mock(return_value=result), token='native')
+
+
+@pytest.mark.parametrize('started,replay', [(True, None), (False, None), (True, 1)])
+def test_native_poll_rejects_retired_mode_and_only_routes_live_speed_limits(monkeypatch, started, replay):
+  from types import SimpleNamespace as NS
+  from unittest.mock import Mock
   from openpilot.starpilot.ui import runtime_app
   from openpilot.starpilot.ui.onroad_state import OnroadRequest
   slc = SlcUiRequest(SlcActionKind.ACCEPT, 'drive-1', 7, 9, 22.0)
-  session = _native_session()
+  session = _native_session(False, _binding())
   session._projection_slc = NS(drain=lambda _now: [OnroadRequest('set_experimental', True), slc])
-  monkeypatch.setattr(runtime_app, 'ui_state', NS(started=True, replay_clock=None))
+  session._projection_experimental = Mock()
+  monkeypatch.setattr(runtime_app, 'ui_state', NS(started=started, replay_clock=replay))
   session._poll_projection_slc(0)
-  # The native End to End binding was retired upstream: only the speed-limit request is dispatched.
-  session.slc_actions.dispatch.assert_called_once_with(slc)
-
-  session.slc_actions.dispatch.reset_mock()
-  monkeypatch.setattr(runtime_app, 'ui_state', NS(started=False, replay_clock=None))
-  session._poll_projection_slc(0)
-  session.slc_actions.dispatch.assert_not_called()
+  session._projection_experimental.assert_not_called()
+  if started and replay is None:
+    session.slc_actions.dispatch.assert_called_once_with(slc)
+  else:
+    session.slc_actions.dispatch.assert_not_called()
 
 
 def test_projected_wheel_tap_hits_the_drawn_wheel_on_a_1280x720_head_unit():

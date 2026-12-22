@@ -1,4 +1,4 @@
-import { PollTimer, connectionError } from "./polling.js"
+import { abortable, PollTimer, connectionError } from "./polling.js"
 import { remoteConnection } from "./startup.js"
 
 export class SnapshotFeed {
@@ -52,17 +52,17 @@ export class SnapshotFeed {
       this.emit()
     }, this.timeout)
     try {
-      const response = await this.fetcher(this.constructor.endpoint, { credentials: "same-origin", cache: "no-store", signal: request.signal })
+      const response = await abortable(request.signal, () => this.fetcher(this.constructor.endpoint, { credentials: "same-origin", cache: "no-store", signal: request.signal }))
       if (!this.active || generation !== this.generation || request.signal.aborted) return
       if (response.status === 401) { this.stop(); this.unauthorized(); return }
       if (response.status === 503) {
-        const body = await response.json().catch(() => null)
+        const body = await abortable(request.signal, () => response.json().catch(() => null))
         if (!this.active || generation !== this.generation || request.signal.aborted) return
         if (["setup_required", "access_unavailable"].includes(body?.code)) { this.stop(); this.unauthorized(); return }
         throw new Error(this.constructor.unavailable)
       }
       if (!response.ok) throw new Error(this.constructor.unavailable)
-      const data = await response.json()
+      const data = await abortable(request.signal, () => response.json())
       if (!this.active || generation !== this.generation || request.signal.aborted) return
       if (!this.constructor.valid(data)) throw new Error(this.constructor.invalid)
       this.data = data

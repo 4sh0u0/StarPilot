@@ -20,7 +20,6 @@ from collections.abc import Callable
 from openpilot.starpilot.ui.path_markers import path_markers
 from openpilot.starpilot.ui.raylib import rl
 import openpilot.cereal.messaging as messaging
-from opendbc.car.structs import car as car_schema
 
 from openpilot.selfdrive.ui.layouts.home import HomeLayoutState
 from openpilot.selfdrive.ui.layouts.main import MainLayout, MainState
@@ -53,6 +52,7 @@ from openpilot.starpilot.ui.layout_preview_sidebar import SIDEBAR_WIDTH
 from openpilot.starpilot.ui.pip_warning import PiPWarningSource
 from openpilot.starpilot.spot_monitor.preferences import read_preferences as read_vasm_preferences
 from openpilot.starpilot.speed_limits.vision.observation import clock_pair_ns
+from openpilot.starpilot.drive_state.forward import FORWARD_GEARS
 from openpilot.starpilot.ui.sounds_owner import AUTO_PREFIX as SOUND_AUTO_PREFIX, SoundsOwner
 from openpilot.starpilot.ui.feature_settings_state import (
   FeatureInput, FeaturePage, FeatureRow, FeatureSettingsRequest, FeatureUiAction, row_change,
@@ -88,7 +88,7 @@ from openpilot.starpilot.system.starport.projection_slc_action import SlcActionR
 from openpilot.starpilot.controllers.mode_actions import ModeActionPublisher, producer_available, authority as mode_action_authority
 from openpilot.starpilot.favorites.actions import (BOOKMARK, CYCLE_PERSONALITY, INCREASE_SPEED, DECREASE_SPEED, SET_SPEED,
                                                   FORCE_COAST, PULSE_GLIDE, DISENGAGE, TOGGLE_AOL, TRAFFIC, SWITCHBACK, SCREEN_OFF,
-                                                  END_NAVIGATION, end_navigation_action, mapped_actions)
+                                                  END_NAVIGATION, NAVIGATE_TO, end_navigation_action, mapped_actions, saved_navigation_actions)
 from openpilot.starpilot.favorites.state import FavoriteAction
 from openpilot.starpilot.ui.tesla_speed_actions import TeslaSpeedActions
 from openpilot.starpilot.favorites.layout_actions import layout_actions
@@ -229,7 +229,8 @@ class StarShellSession(TeslaSpeedActions, ModelSettingsRuntime):
                                                vision_development=lambda: diagnostic_choice_enabled(os.environ, ui_state.CP))
     self.feature_owner.preap_radar.started = lambda: bool(ui_state.started)
     self.sounds_owner = SoundsOwner(ui_state.params, self._settings_preference_authority)
-    self.appearance_owner = AppearanceOwner(ui_state.params, lambda: self._settings_preference_authority() or self._favorite_authority())
+    self.appearance_owner = AppearanceOwner(ui_state.params, lambda: self._settings_preference_authority() or self._favorite_authority(),
+                                            vehicle_params=lambda: ui_state.CP)
     self.pip_owner = PiPOwner(ui_state.params, self._settings_preference_authority,
                              self.pip_renderer.frame_availability.available)
     self.appearance_page = "appearance"
@@ -399,16 +400,36 @@ class StarShellSession(TeslaSpeedActions, ModelSettingsRuntime):
   def _favorite_actions(self):
     return self._resolve_favorite_actions()
 
+  def _navigation_owner(self):
+    if not hasattr(self, "_quick_select_navigation"):
+      from openpilot.starpilot.navigation.owner import NavigationOwner
+      self._quick_select_navigation = NavigationOwner()
+    return self._quick_select_navigation
+
+  def controller_button_actions(self):
+    def authorized():
+      return (getattr(ui_state, "replay_clock", None) is None and not getattr(ui_state, "projection_read_only", False) and
+              (self._favorite_authority() or self._mode == ShellMode.HOME and not ui_state.started and self.confirmed_offroad()))
+
+    return self._favorite_actions() | saved_navigation_actions(self._navigation_owner(), authorized)
+
   def _favorite_render_actions(self, keys):
     return self._resolve_favorite_actions(keys)
 
   def _resolve_favorite_actions(self, keys=None):
+    navigation = {}
+    if keys is None or any(key.startswith(NAVIGATE_TO) for key in keys):
+      navigation = saved_navigation_actions(self._navigation_owner(),
+        lambda: self._favorite_authority() and not getattr(ui_state, "projection_read_only", False))
+      if keys is not None and all(key.startswith(NAVIGATE_TO) for key in keys):
+        return {key: action for key, action in navigation.items() if key in keys}
     actions = mapped_actions(lambda page: self.feature_snapshot(page, favorite=True), self.feature_request,
                              lambda: self.appearance_owner.snapshot(self.profile), self.appearance_owner.apply, requested_keys=keys)
     actions.update(layout_actions(ui_state.params, str(self.profile),
                                   lambda: self._settings_preference_authority() or self._favorite_authority(),
                                   lambda: self.adapter.invalidate_appearance(), requested_keys=keys))
     actions.update(self._native_favorite_actions())
+    actions.update(navigation)
     return actions if keys is None else {key: action for key, action in actions.items() if key in keys}
 
   def native_favorite_actions(self, bookmark, personality):
@@ -453,10 +474,7 @@ class StarShellSession(TeslaSpeedActions, ModelSettingsRuntime):
       return self._favorite_authority() and not getattr(ui_state, "projection_read_only", False)
 
     if available and not getattr(ui_state, "projection_read_only", False):
-      if not hasattr(self, "_quick_select_navigation"):
-        from openpilot.starpilot.navigation.owner import NavigationOwner
-        self._quick_select_navigation = NavigationOwner()
-      actions[END_NAVIGATION] = end_navigation_action(self._quick_select_navigation, navigation_authorized)
+      actions[END_NAVIGATION] = end_navigation_action(self._navigation_owner(), navigation_authorized)
 
     from openpilot.starpilot.controllers.selfie import SelfieCapture, authority as selfie_authority
     from openpilot.starpilot.controllers.wheel_actions import cp_fingerprint, eligible
@@ -850,7 +868,8 @@ class StarShellSession(TeslaSpeedActions, ModelSettingsRuntime):
     car = display_message(ui_state.sm, "carState", now_ns, after_frame=ui_state.started_frame)
     vasm = self._vasm_saved
     pair = clock_pair_ns() if car is not None else None
-    vasm_enabled = (car is not None and car.canValid and car.gearShifter == car_schema.CarState.GearShifter.drive and
+    vasm_enabled = (car is not None and car.canValid and
+                    car.gearShifter in FORWARD_GEARS and
                     pair is not None and vasm is not None and vasm.readable and
                     vasm.valid and vasm.preferences.enabled)
     left_warning, right_warning = self.pip_warning.sample(
@@ -883,6 +902,7 @@ class StarShellSession(TeslaSpeedActions, ModelSettingsRuntime):
         return submit("pip_left", draw)
     status = self.pip_renderer.render(rect, saved.mask, signals, enabled=True,
                                       on_blinker=saved.on_blinker, on_bsm=saved.on_bsm, invert=saved.invert,
+                                      highlight=state.customization.get("pipHighlight") is True,
                                       placements=camera_positions, submit=draw_submit)
     if status not in ("rendered", "inactive") and state.alert.size == AlertSize.NONE:
       self.fonts.draw("ADJ SPOT CAMERA UNAVAILABLE", FontRole.MEDIUM,

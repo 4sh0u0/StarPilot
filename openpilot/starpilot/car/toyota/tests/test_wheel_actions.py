@@ -16,7 +16,7 @@ from openpilot.starpilot.car.toyota.aol import ToyotaCardIntent
 from openpilot.starpilot.controllers.coast import CoastRuntime
 from openpilot.starpilot.controllers.tests import test_native_wheel_callbacks as native_callbacks
 from openpilot.starpilot.controllers.tests.test_wheel_actions import Publisher, services, state, candidate, DRIVE, NOW
-from openpilot.starpilot.controllers.wheel_actions import RETIRED_MODE_ACTION, WheelConsumer, WheelPublisher, capture
+from openpilot.starpilot.controllers.wheel_actions import WheelConsumer, WheelPublisher
 from openpilot.starpilot.ui.feature_settings_state import FeatureSettingsRequest
 from openpilot.starpilot.ui.wheel_feature import WheelFeature
 
@@ -76,7 +76,7 @@ def test_factory_settings_allow_auxiliary_lkas_hide_unreported_cancel_and_keep_c
   rows = {row.key: row for row in wheel.rows()}
   row = rows['wheel:' + KEY]
   assert {'Off', 'Bookmark', 'Traffic mode', 'Cycle personality'} <= set(row.choices)
-  assert 'Experimental override' not in row.choices  # Action 5 is retired.
+  assert 'Experimental override' not in row.choices
   assert not {'Pause steering', 'Pause longitudinal', 'Toggle AOL'} & set(row.choices)
   assert not any('Cancel' in key for key in rows)
   main = rows['wheel:MainCruiseButtonControl']
@@ -98,23 +98,7 @@ def test_factory_can_parser_to_publisher_to_consumer(tmp_path, code):
   assert consumer.accept(event, params, cp, services(cp), now_ns=NOW) is None
 
 
-def test_factory_lkas_saved_retired_mode_action_is_off(tmp_path):
-  # A saved 5 (the retired Experimental override) reads as Off: no command, and a forged one is refused.
-  params, cp = Params(str(tmp_path)), factory()
-  params.put(KEY, RETIRED_MODE_ACTION, block=True)
-  assert capture(params)[KEY] == 0
-  assert 'Experimental override' not in feature(params, cp).choices(KEY)
-  source, parser = WheelPublisher(params), ToyotaButtons(cp)
-  source.observe(params, cp, parser.sample(), now_ns=NOW - 10_000_000, drive_id=DRIVE)
-  physical = parser.sample(1)
-  assert [(e.type, e.pressed) for e in physical.buttonEvents] == [(TYPE.lkas, True), (TYPE.lkas, False)]
-  assert not any(action for _, action in source.observe(params, cp, physical, now_ns=NOW, drive_id=DRIVE))
-  sender = Publisher()
-  source.publish(((KEY, RETIRED_MODE_ACTION),), cp, sender, now_ns=NOW, drive_id=DRIVE, source_car_ns=NOW, source_control_ns=NOW)
-  assert WheelConsumer().accept(messaging.log_from_bytes(sender.events[-1][1]), params, cp, services(cp), now_ns=NOW) is None
-
-
-@pytest.mark.parametrize('code', (3, 4, 9))
+@pytest.mark.parametrize('code', (3, 4, 5, 9))
 def test_axis_assignments_cannot_take_native_lkas_or_ccmain_ownership(tmp_path, code):
   params, cp = Params(str(tmp_path)), factory()
   params.put(KEY, code, block=True)
@@ -152,14 +136,14 @@ def test_non_toyota_cancel_contract_preserved(tmp_path):
   assert source.observe(params, cp, state(False, button=TYPE.cancel), now_ns=NOW, drive_id=DRIVE) == (('CancelButtonControl', 8),)
 
 
-@pytest.mark.parametrize('code', (8,))
-def test_factory_lkas_reaches_actual_native_action_callback(native_session, monkeypatch, code):
+def test_factory_lkas_reaches_actual_native_action_callback(native_session, monkeypatch):
+  code = 8
   runtime, session, ui, _, _ = native_session
   ui.CP = factory()
   ui.has_longitudinal_control = ui.CP.openpilotLongitudinalControl
   calls = []
   session._native_favorite_actions = lambda: session.native_favorite_actions(
-    lambda: calls.append('bookmark') or True, lambda _: calls.append('personality') or True)
+    lambda: calls.append('bookmark') or True, lambda _: True)
   queue = [emit(ui.params, ui.CP, code)]
   monkeypatch.setattr(runtime.messaging, 'recv_one_or_none', lambda _: queue.pop(0) if queue else None)
   session._poll_wheel(NOW)

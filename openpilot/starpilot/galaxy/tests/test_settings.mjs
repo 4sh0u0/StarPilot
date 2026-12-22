@@ -10,10 +10,11 @@ function fixture(remote = false) {
   const timers = new Map()
   let nextTimer = 0
   let unauthorized = 0
-  // Wi-Fi: 4 s per request, parked refresh every 1.5 s, 3 s after an error. A remote tunnel: 12 s, 4 s and 6 s.
-  const [timeout, refresh, retry] = remote ? [12000, 4000, 6000] : [4000, 1500, 3000]
+  // Wi-Fi: 4 s per request, 3 s after an error. A remote tunnel: 12 s and 6 s, and it refreshes no faster than every 4 s.
+  const [timeout, retry] = remote ? [12000, 6000] : [4000, 3000]
+  const refreshes = remote ? [4000, 5000, 10000, 15000] : [1500, 5000, 10000, 15000]
   const feed = new SettingsFeed({ remote, publish: (state) => states.push(state), unauthorized: () => { unauthorized++ },
-    later: (fn, ms) => { assert.ok([refresh, retry, timeout].includes(ms)); const id = ++nextTimer; timers.set(id, { fn, ms }); return id },
+    later: (fn, ms) => { assert.ok([...refreshes, retry, timeout].includes(ms)); const id = ++nextTimer; timers.set(id, { fn, ms }); return id },
     cancelTimer: (id) => timers.delete(id),
     fetcher: (url, options) => new Promise((resolve) => requests.push({ url, options, resolve })) })
   async function reply(index, body, status = 200) { requests[index].resolve(response(body, status)); await flush() }
@@ -25,7 +26,7 @@ function fixture(remote = false) {
     fn()
   }
   function firePoll() {
-    const entry = [...timers.entries()].find(([, timer]) => timer.ms === refresh)
+    const entry = [...timers.entries()].find(([, timer]) => refreshes.includes(timer.ms))
     assert.ok(entry)
     timers.delete(entry[0]); entry[1].fn()
   }
@@ -35,6 +36,31 @@ function fixture(remote = false) {
 const lane = { page: "lane", title: "Lane Centering", subtitle: "Saved preference", parked: true, view: "opaque-view",
   rows: [{ revision: "row-1", label: "Enable Lane Centering", value: "Off", available: true, action: true, page: "", confirm: false,
     choices: ["Off", "On"], step: 0, repairValue: "" }] }
+
+// Returning to a visited page renders it immediately, but its old view cannot be edited
+// until the server has supplied a fresh snapshot.
+{
+  const cache = new Map(), requests = [], states = []
+  const feed = new SettingsFeed({ cache, publish: state => states.push(state), later: () => 1, cancelTimer: () => {},
+    fetcher: (url, options) => new Promise(resolve => requests.push({ url, options, resolve })) })
+  feed.start('hub')
+  requests[0].resolve(response({ ...lane, page: 'hub' })); await flush()
+  feed.load('lane')
+  requests[1].resolve(response(lane)); await flush()
+  feed.load('hub')
+  assert.equal(states.at(-1).status, 'refreshing')
+  assert.equal(states.at(-1).data.page, 'hub')
+  await feed.preview(0, 1)
+  assert.equal(requests.length, 3)
+  requests[2].resolve(response({ ...lane, page: 'hub', view: 'fresh' })); await flush()
+  assert.equal(states.at(-1).data.view, 'fresh')
+  feed.stop()
+  feed.start('lane')
+  assert.equal(states.at(-1).data.page, 'lane')
+  assert.equal(states.at(-1).status, 'refreshing')
+  requests[3].resolve(response(lane)); await flush()
+  feed.stop()
+}
 
 const normal = fixture()
 normal.feed.start()
@@ -56,7 +82,7 @@ assert.equal(normal.requests.length, 4)
 assert.equal(normal.feed.page, "lane")
 assert.deepEqual(JSON.parse(normal.requests[3].options.body), { intent: "opaque-intent", confirmed: true, page: "lane" })
 await normal.reply(3, { saved: true })
-assert.equal(normal.requests[4].url, "./api/settings/pages/lane")
+assert.equal(normal.requests[4].url, "./api/settings/pages/lane?view=opaque-view")
 await normal.reply(4, { ...lane, view: "refreshed-view", rows: [{ ...lane.rows[0], value: "On" }] })
 assert.equal(normal.states.at(-1).data.rows[0].value, "On")
 
@@ -156,7 +182,7 @@ assert.match(SettingsPage.template, /Configure lane-change assistance, signal ti
 assert.match(SettingsPage.template, /Adjust acceleration, braking and following for each driving personality\./)
 assert.match(SettingsPage.template, /Tune low-speed following and jerk, blending toward Aggressive at higher speeds\./)
 const app = (await import('node:fs')).readFileSync(new URL('../web/js/app.js', import.meta.url), 'utf8')
-assert.match(app, /:initial-panel="route\.path === '\/appearance' \? 'display' : 'widgets'"/)
+assert.match(app, /route\.path === '\/appearance'"[^\n]*initial-page="display"/)
 const pageRows = SettingsPage.computed.visibleRows.call({ state: { data: { rows: [
   { label: "SLC", value: "Off", reason: "" }, { label: "Lane Centering", value: "On", reason: "" },
 ] } } })
@@ -224,7 +250,7 @@ await manual.reply(2, { intent: "persist-once", question: "Clear old choice and 
 assert.equal(manual.states.at(-1).pending.proposed, "On")
 manual.feed.confirm()
 await manual.reply(3, { saved: true })
-assert.equal(manual.requests[4].url, "./api/settings/pages/conditional%2Fcem")
+assert.equal(manual.requests[4].url, "./api/settings/pages/conditional%2Fcem?view=opaque-view")
 await manual.reply(4, { ...lane, page: "conditional/cem", rows: [{ ...lane.rows[0],
   label: "Remember manual choice", value: "On" }] })
 assert.equal(manual.states.at(-1).data.rows[0].value, "On")
@@ -351,7 +377,7 @@ parkedRecovery.feed.start("lane")
 await parkedRecovery.reply(0, { ...lane, parked: false })
 assert.equal(parkedRecovery.timers.size, 1)
 parkedRecovery.firePoll()
-assert.equal(parkedRecovery.requests[1].url, "./api/settings/pages/lane")
+assert.equal(parkedRecovery.requests[1].url, "./api/settings/pages/lane?view=opaque-view")
 assert.equal(parkedRecovery.states.at(-1).status, "ready")
 assert.equal(parkedRecovery.states.at(-1).data.view, lane.view)
 await parkedRecovery.reply(1, { ...lane, view: "fresh-parked" })
@@ -388,19 +414,27 @@ assert.match(parkedTimeout.states.at(-1).error, /Reconnecting/)
 assert.equal(parkedTimeout.timers.size, 1)
 parkedTimeout.feed.stop()
 
-// A remote tunnel waits 12 s for each settings request and refreshes a parked page every 4 s, 6 s after an error.
+// A remote tunnel waits 12 s for each settings request, tries again 6 s after an error, and never refreshes a parked
+// page faster than every 4 s.
 for (const remote of [false, true]) {
   const link = fixture(remote)
   link.feed.start("lane")
   assert.equal([...link.timers.values()][0].ms, remote ? 12000 : 4000)
   await link.reply(0, lane)
-  assert.deepEqual([...link.timers.values()].map(timer => timer.ms), [remote ? 4000 : 1500])
+  assert.deepEqual([...link.timers.values()].map(timer => timer.ms), [5000])
   link.firePoll()
   link.expire()
   assert.equal(link.states.at(-1).status, "ready")
   assert.match(link.states.at(-1).error, /Reconnecting/)
   assert.deepEqual([...link.timers.values()].map(timer => timer.ms), [remote ? 6000 : 3000])
   link.feed.stop()
+}
+for (const remote of [false, true]) {
+  const live = fixture(remote)
+  live.feed.start("sentry")
+  await live.reply(0, { ...lane, page: "sentry" })
+  assert.deepEqual([...live.timers.values()].map(timer => timer.ms), [remote ? 4000 : 1500])
+  live.feed.stop()
 }
 
 const wheelSection = SETTINGS_SECTIONS.find((section) => section.id === "wheel")
@@ -447,11 +481,11 @@ htmlFeed.stop()
 
 const sections = (await import('../web/js/settings.js')).SETTINGS_SECTIONS
 assert(!sections.some(section => section.id === 'developer'))
-assert.equal(sections.at(-1).id, 'device')
-assert.equal(sections.at(-1).label, 'Device & System')
+assert.equal(sections.at(-1).id, 'connections')
+assert.equal(sections.at(-1).label, 'Connections')
 assert(!sections.some(section => section.id === 'localization'))
 assert(sections.find(section => section.id === 'device').pages.includes('localization'))
-assert(sections.find(section => section.id === 'device').pages.includes('starport_options'))
+assert(sections.find(section => section.id === 'connections').pages.includes('starport_options'))
 assert(!sections.find(section => section.id === 'longitudinal').pages.includes('driving_options'))
 assert.match(SettingsPage.template, /state.data\?\.page === 'data'/)
 
@@ -519,7 +553,7 @@ assert.equal(brakeRows[0].row.label, "Disengage AOL on Brake")
   assert.equal(timers.size, 0)
   const device = SETTINGS_SECTIONS.find(section => section.id === "device")
   const rows = SettingsPage.computed.visibleRows.call({initialPage:'hub', activeSection:device, state:{query:'', data:{page:'hub',rows:[]}}})
-  assert.deepEqual(rows.map(({row})=>row.page), ['power','data','starport_options','browser_preferences','localization','developer'])
+  assert.deepEqual(rows.map(({row})=>row.page), ['power','browser_preferences','localization','developer'])
   feed.stop()
 }
 
@@ -544,4 +578,80 @@ for (const page of ["aggressive", "standard", "relaxed"]) {
     assert.equal(SettingsPage.methods.navigateBack.call(view), true)
     assert.equal(view.state.jerkOpen, false)
   }
+}
+
+// Returning to the settings tab refreshes immediately and removes the listener on stop.
+{
+  const listeners = new Map()
+  globalThis.document = { hidden: false, addEventListener: (name, fn) => listeners.set(name, fn),
+    removeEventListener: name => listeners.delete(name) }
+  const { feed, requests, reply } = fixture()
+  const loading = feed.start('lane')
+  await reply(0, { page: 'lane', rows: [], view: 'a' })
+  await loading
+  document.hidden = true
+  listeners.get('visibilitychange')()
+  assert.equal(requests.length, 1)
+  document.hidden = false
+  listeners.get('visibilitychange')()
+  assert.equal(requests.length, 2)
+  feed.stop()
+  assert.equal(listeners.has('visibilitychange'), false)
+  delete globalThis.document
+}
+
+// A settings page other than the hub refreshes every 5 s, the motion monitor every 1.5 s, and a hidden page waits.
+{
+  const { feed, requests, timers, reply, firePoll } = fixture()
+  const delays = () => [...timers.values()].map(timer => timer.ms)
+  const loading = feed.start('lane')
+  await reply(0, { page: 'lane', title: 'Lane', rows: [], view: 'a' })
+  await loading
+  assert.deepEqual(delays(), [5000])
+  globalThis.document = { hidden: true }
+  firePoll()
+  assert.equal(requests.length, 1)
+  assert.deepEqual(delays(), [5000])
+  globalThis.document = { hidden: false }
+  firePoll()
+  assert.equal(requests.length, 2)
+  delete globalThis.document
+  feed.stop()
+  globalThis.__galaxyBluetooth = true
+  const second = fixture()
+  const slow = second.feed.start('lane')
+  await second.reply(0, { page: 'lane', title: 'Lane', rows: [], view: 'b' })
+  await slow
+  assert.deepEqual([...second.timers.values()].map(timer => timer.ms), [15000])
+  second.feed.stop()
+  delete globalThis.__galaxyBluetooth
+  const third = fixture()
+  const sentry = third.feed.start('sentry')
+  await third.reply(0, { page: 'sentry', title: 'Sentry', subtitle: 'Monitoring motion', rows: [], view: 'c' })
+  await sentry
+  assert.deepEqual([...third.timers.values()].map(timer => timer.ms), [1500])
+  third.feed.stop()
+}
+
+// A refresh names the held view, and an unchanged reply keeps the page already shown.
+{
+  const { feed, requests, states, reply, firePoll } = fixture()
+  const loading = feed.start('lane')
+  assert.equal(requests[0].url, './api/settings/pages/lane')
+  await reply(0, { page: 'lane', title: 'Lane', rows: [], view: 'a' })
+  await loading
+  const shown = feed.data
+  firePoll()
+  assert.equal(requests[1].url, './api/settings/pages/lane?view=a')
+  await reply(1, { page: 'lane', unchanged: true, view: 'a' })
+  assert.equal(feed.data, shown)
+  assert.equal(states.at(-1).status, 'ready')
+  assert.equal(states.at(-1).data, shown)
+  firePoll()
+  await reply(2, { page: 'lane', unchanged: true, view: 'other' })
+  assert.equal(feed.data, shown)
+  firePoll()
+  await reply(3, { page: 'lane', title: 'Lane', rows: [], view: 'b' })
+  assert.equal(feed.data.view, 'b')
+  feed.stop()
 }

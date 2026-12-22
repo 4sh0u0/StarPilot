@@ -306,7 +306,7 @@ class SupervisorTests(unittest.TestCase):
       return ''
 
   def test_frpc_dies_with_a_killed_galaxy(self):
-    environment = dict(os.environ, PYTHONPATH=str(REPO))
+    environment = dict(os.environ, PYTHONPATH=os.pathsep.join(filter(None, (str(REPO), os.environ.get('PYTHONPATH')))))
     child = subprocess.Popen([sys.executable, '-c', CHILD, str(self.root)], env=environment, cwd=REPO,
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     self.addCleanup(lambda: child.poll() is None and child.kill())

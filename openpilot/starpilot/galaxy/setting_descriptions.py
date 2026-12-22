@@ -80,9 +80,7 @@ DESCRIPTIONS = {
   'RelaxedPersonalityBoostStrength': ('Sets how strongly End to End accelerates on clear roads. 0% leaves normal boost off. ' +
                                      'Add Extra Boost can still help return to set speed.'),
   'TrafficPersonalityBoost': 'Scales clear-road End to End assistance in Traffic Mode. 200% is the default and 0% is off.',
-  'ConvergeToSetSpeed': ('Helps End to End reach set speed when the road is clear, even when normal boost would do little or nothing. ' +
-                         'Adjust the amount with your driving personality’s Boost Strength. ' +
-                         'Lead spacing, stops, speed limits, curves and driver overrides still take priority.'),
+  'ConvergeToSetSpeed': 'Encourages End to End to always reach the set speed.',
   'FasterLeadTakeoff': ('Improves launches from a stop and responds sooner when a lead starts moving. ' +
                         'Selected acceleration profiles, stop detection and vehicle limits still apply.'),
   'CustomPersonalities': 'Uses your following-time and jerk settings for the selected driving personality.',
@@ -96,6 +94,7 @@ DESCRIPTIONS = {
   'ShowCSCStatus': 'Shows when Curve Speed Controller is adjusting speed on the driving screen.',
   'curve_reset': 'Deletes saved cornering learning so Curve Speed Controller can learn your preferences again.',
   'SpeedLimitController': 'Follows accepted limits plus offsets up to SET speed. Missing data uses the previous accepted limit.',
+  'SLCVisionMinimumMPH': 'Ignores speed limits below this speed when detected by the camera. Off accepts all detected speeds.',
   'SLCOnEngage': ('Starts software cruise SET at the SLC limit plus offset. ' +
                   'A limit accepted this session remains available during data gaps. Previous-drive history does not initialize SET. ' +
                   'RES restores the previous SET. Redneck Cruise lowers the new SET only when a current limit is available.'),
@@ -145,11 +144,14 @@ DESCRIPTIONS = {
   'StarPortDedicatedWifi': "Joins the car's Wi-Fi on a second interface so the comma stays on its home Wi-Fi or phone hotspot.",
   'TeslaWakeOnCAN': WAKE_DESCRIPTION,
   'RadarRecoveryAlert': 'Play a chime and show a brief message when a radar fault clears. You must re-engage manually.',
+  'ReduceBorderAnimations': 'Plays one sweep per change and keeps the border glow.',
+  'DisableBorderAnimations': 'Keeps the gradient without sweeps or glow. Overrides Reduce.',
   'CameraView': 'Chooses the camera view shown on the driving screen.',
   'DeveloperSidebar': 'Shows live developer metrics on the right of the Big driving screen. Off gives that space back to the road view.',
   'DriverCamera': 'Shows the driver camera while reversing.',
   'StockConfidenceBallWidget': 'Uses StarPilot driving widgets in place of the stock confidence ball.',
   'HidePersonalityAlerts': 'Hides the alert shown when the driving personality changes on the comma and Android Auto.',
+  'WheelBrakeLights': 'Turns the wheel red when the car reports its brake lights are on. Replaces acceleration colors.',
   'ShowBrakeStatus': 'Colors the steering wheel to show braking and acceleration.',
   'HideLeadMarker': 'Shows lines on the driving path for the lead vehicle and for planned stops.',
   'LeadInfo': 'Shows the lead vehicle distance or speed below its line.',
@@ -166,11 +168,11 @@ DESCRIPTIONS = {
   'TurnOffCommaScreen': 'Pauses comma UI rendering to reduce CPU and GPU use. Tap once to wake the screen.',
   'LoudBlindspotAlert': 'Chimes once for a vehicle in the blind spot on the side you’re signaling toward.',
   'LoudBlindspotAlertMuteAtStandstill': 'Mutes Blindspot Alert While Lateral Is Off when stopped or moving below 1 mph.',
-  'LoudBlindspotAlertWhenDisengaged':
-    'Chimes once when signaling toward an occupied blind spot with steering assistance off or paused. Works independently of Loud Blindspot Alert.',
+  'LoudBlindspotAlertWhenDisengaged': ('Chimes once when signaling toward an occupied blind spot with steering assistance off or paused. ' +
+                                      'Works independently of Loud Blindspot Alert.'),
   'SoundPack': 'Chooses the sounds used for driving alerts and chimes.',
-  'WarningImmediateVolume': 'Sets the starting volume of immediate warnings. These warnings still ramp to full volume.',
-  'WarningSoftVolume': 'Sets the starting volume of soft warnings. Warning volume keeps its required minimum.',
+  'WarningImmediateVolume': 'Sets the starting volume of immediate warnings. 0% mutes soft-disable sounds. Emergency warnings remain audible.',
+  'WarningSoftVolume': 'Sets the starting volume of soft warnings. 0% mutes soft-disable sounds. Emergency warnings remain audible.',
   'RefuseVolume': 'Sets the volume of the engagement-refused sound.',
   'PromptDistractedVolume': 'Sets the volume of distracted-driver prompts.',
   'AolEngageVolume': 'Sets the chime volume when Always On Lateral turns on or off.',

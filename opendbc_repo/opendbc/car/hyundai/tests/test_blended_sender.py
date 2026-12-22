@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from opendbc.car import Bus, gen_empty_fingerprint, structs
 from opendbc.car.hyundai.blended_disable_ecu import confirm_disable_ecu
-from opendbc.car.hyundai.blended_longitudinal import BlendedLongitudinalOwner, BlendedLongitudinalController, candidate_from_stock, mixed_startup_qualified
+from opendbc.car.hyundai.blended_longitudinal import BlendedLongitudinalOwner, BlendedLongitudinalController, candidate_from_stock
 from opendbc.car.hyundai.hyundaican import hyundai_checksum
 from opendbc.car.hyundai.hyundaicanfd import CanBus
 from opendbc.car.hyundai.interface import CarInterface
@@ -22,7 +22,7 @@ class PositiveQuery:
     return {self.address: b''}
 
 
-def selected_interface(hdaii, fca=False):
+def selected_interface(hdaii, fca=False, *, aol=False):
   fingerprint = gen_empty_fingerprint()
   if hdaii:
     fingerprint[2][0x50] = 16
@@ -31,6 +31,8 @@ def selected_interface(hdaii, fca=False):
   stock = CarInterface.get_params(CAR.HYUNDAI_PALISADE_2023, fingerprint, [], False, False, False)
   cp = candidate_from_stock(stock, alpha_requested=True, native_qualified=True)
   assert bool(cp.flags & HyundaiFlags.USE_FCA) == fca
+  if aol:
+    cp.alternativeExperience = 32
   ci = CarInterface(cp)
   for tick in range(16):
     feed(ci, tick)
@@ -54,6 +56,26 @@ def decode(ci, address, data, name):
 
 
 class TestBlendedSender(unittest.TestCase):
+  def test_hdai_alpha_stop_releases_only_steering_with_aol(self):
+    for aol in (False, True):
+      ci = selected_interface(False, fca=True, aol=aol)
+      command = structs.CarControl()
+      command.enabled = command.longActive = True
+      for frame in range(24):
+        feed(ci, 16 + frame)
+        command.latActive = frame < 2 or frame >= 22
+        _, messages = ci.apply(command.as_reader(), 1_160_000_000 + frame * 10_000_000)
+        packets = {addr: data for addr, data, _ in messages}
+        if frame % 2 == 0:
+          self.assertTrue({0x420, 0x421, 0x389, 0x38D} <= packets.keys())
+        if command.latActive:
+          self.assertTrue(packets[0x340][3] & 8)
+        elif not aol or frame == 2:
+          self.assertEqual(int.from_bytes(packets[0x340][2:4], 'little') & 0x1fff, 1024)
+        else:
+          self.assertFalse({0x340, 0x364, 0x485} & packets.keys())
+
+
   def test_whole_controller_order_cadence_crc_and_hda2_mirror(self):
     for hdaii, fca in ((False, False), (True, False), (True, True)):
       with self.subTest(hdaii=hdaii, fca=fca):
@@ -147,52 +169,13 @@ class TestBlendedSender(unittest.TestCase):
           expected_fca = observation_bus in (int(hdaii), 2)
           self.assertEqual(bool(stock.flags & HyundaiFlags.USE_FCA), expected_fca)
           self.assertEqual(stock.deprecated.enableBsm, observation_bus == int(hdaii))
-          # HDA I FCA is no longer refused by alpha eligibility; get_params withholds alpha
-          # availability until the complete radar FCA layout is observed, which FCA metadata alone is not.
-          hdai_fca = not hdaii and expected_fca
-          self.assertTrue(mixed_startup_qualified(stock))
-          self.assertEqual(stock.alphaLongitudinalAvailable, not hdai_fca)
-          candidate = candidate_from_stock(stock, alpha_requested=True,
-                                           native_qualified=stock.alphaLongitudinalAvailable and mixed_startup_qualified(stock))
-          if hdai_fca:
-            self.assertIsNone(candidate)
-            self.assertIsNone(CarInterface.startup_owner(stock, (list, lambda frames: None), requested=True))
-          else:
-            self.assertIsNotNone(candidate)
-            self.assertEqual(bool(candidate.flags & HyundaiFlags.USE_FCA), expected_fca)
-            self.assertEqual(candidate.deprecated.enableBsm, stock.deprecated.enableBsm)
-
-  def test_hdai_fca_admission_requires_complete_radar_fca_layout(self):
-    # Radar FCA/SCC on bus 0 and camera LKAS on bus 2. 0x38D on bus 0 or bus 2 selects USE_FCA, but only the
-    # complete 8-byte radar layout admits alpha long: an element that is absent (None), on a wrong bus or of
-    # another length withholds admission. 0x38D only moves to bus 2, since elsewhere it drops USE_FCA itself.
-    layout = ((0, 0x38D), (0, 0x420), (0, 0x421), (2, 0x340))
-    variants: list[tuple | None] = [None, (layout[0], 2, 8)]
-    variants += [(element, bus, 8) for element in layout[1:] for bus in (None, 0, 1, 2) if bus != element[0]]
-    variants += [(element, element[0], 16) for element in layout]
-    for variant in variants:
-      with self.subTest(variant=variant):
-        fingerprint = gen_empty_fingerprint()
-        fingerprint[0][0x58B] = 8
-        for element in layout:
-          bus, length = (variant[1], variant[2]) if variant is not None and element == variant[0] else (element[0], 8)
-          if bus is not None:
-            fingerprint[bus][element[1]] = length
-        stock = CarInterface.get_params(CAR.HYUNDAI_PALISADE_2023, fingerprint, [], False, False, False)
-        self.assertTrue(stock.flags & HyundaiFlags.USE_FCA)
-        self.assertFalse(stock.flags & HyundaiFlags.CANFD_LKA_STEER_MSG)
-        self.assertTrue(stock.deprecated.enableBsm)
-        self.assertTrue(mixed_startup_qualified(stock))
-        self.assertEqual(stock.alphaLongitudinalAvailable, variant is None)
-        startup = CarInterface.startup_owner(stock, (list, lambda frames: None), requested=True)
-        if variant is not None:
-          self.assertIsNone(startup)
-        else:
-          candidate = startup.owner.cp
-          self.assertTrue(candidate.openpilotLongitudinalControl)
-          self.assertEqual(candidate.safetyConfigs[0].safetyParam, 0x2004)
-          self.assertTrue(candidate.flags & HyundaiFlags.USE_FCA)
-          self.assertTrue(candidate.deprecated.enableBsm)
+          candidate = candidate_from_stock(stock, alpha_requested=True, native_qualified=True)
+          self.assertIsNone(candidate_from_stock(stock, alpha_requested=True, native_qualified=False))
+          self.assertIsNone(candidate_from_stock(stock, alpha_requested=False, native_qualified=True))
+          self.assertIsNotNone(candidate)
+          self.assertEqual(candidate.safetyConfigs[0].safetyParam, 0x2014 if hdaii else 0x2004)
+          self.assertEqual(bool(candidate.flags & HyundaiFlags.USE_FCA), expected_fca)
+          self.assertEqual(candidate.deprecated.enableBsm, stock.deprecated.enableBsm)
 
   def test_mixed_standstill_metadata_retains_original_bus_zero(self):
     for hdaii in (False, True):

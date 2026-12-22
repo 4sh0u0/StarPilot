@@ -10,20 +10,22 @@ from urllib.parse import unquote
 
 from openpilot.starpilot.galaxy.http_server import _LocalHTTPServer, static_asset
 
-# A versioned URL names exact bytes, so a tunnel browser can reuse it without a round trip to the comma.
+# A versioned URL names exact bytes (serve checks them against the scanned revision), so a browser reuses it without a
+# round trip to the comma.
 IMMUTABLE = 'private, max-age=31536000, immutable'
+
+
+def _identity(info):
+  return info.st_ino, info.st_mtime_ns, info.st_size
 
 
 @lru_cache(maxsize=4)
 def _revision(files):
   digest = hashlib.sha256()
-  contents = {}
   for relative, path, _identity in files:
-    content = hashlib.sha256(Path(path).read_bytes()).digest()
     digest.update(relative.encode() + b'\0')
-    digest.update(content)
-    contents[relative] = content.hex()
-  return digest.hexdigest()[:24], contents
+    digest.update(hashlib.sha256(Path(path).read_bytes()).digest())
+  return digest.hexdigest()[:24]
 
 
 # Just enough JavaScript lexing to find module imports outside comments, strings, templates and regular expressions.
@@ -40,6 +42,7 @@ _STATIC = re.compile(r'(?:import(?:\s*(?:[\w$]+\s*,\s*)?(?:\*\s*as\s+[\w$]+|\{[^
 _DYNAMIC = re.compile(r'import\s*\(' + _SPECIFIER + r'\s*\)')
 _MODULE_SCRIPT = re.compile(r'<script\b(?=[^>]*\stype="module")[^>]*\ssrc="\./([^"]+)"')
 _MODULE_PATH = re.compile(r'(?:js|css|vendor|assets)(?:/[\w.-]+)+\.m?js')
+_PAGE_PRELOAD = re.compile(r'<link rel="modulepreload" href="\./([^"]+)"')
 _PAGE_FETCH = re.compile(r'\s(?:src|href)="\./([^"]+)"')  # files the page itself fetches in its first round
 # What else can hold a listener connection during the page's first round: files its stylesheets pull in (the icon
 # font, images) and a spare.
@@ -124,7 +127,7 @@ def _boot_preloads(root, _prefix, connections):
   whole levels are chosen, narrowest first, while the first round fits.
 
   The entry script leads the list. Its own tag at the end of the page would otherwise queue it behind every preload,
-  and listing it costs no extra request.
+  and listing it costs no extra request. Modules the page already preloads itself are left out.
   """
   web = Path(root)
   modules: dict[str, tuple[list[str], list[str]]] = {}
@@ -173,6 +176,8 @@ def _boot_preloads(root, _prefix, connections):
     return b''
   chosen = set(entries)
   budget = connections - len(set(_PAGE_FETCH.findall(page))) - _FIRST_ROUND_SPARE
+  preloaded = set(_PAGE_PRELOAD.findall(page))
+  graph = [[module for module in level if module not in preloaded] for level in graph]
   for level in sorted(graph[1:], key=len):
     if len(level) > budget:
       break
@@ -182,20 +187,36 @@ def _boot_preloads(root, _prefix, connections):
 
 
 class WebAssets:
-  def __init__(self, root):
+  def __init__(self, root, *, live=False):
     self.root = Path(root).resolve()
+    self.live = live
+    self._snapshot = self._scan()
+
+  def _scan(self):
     files = []
     for path in sorted(self.root.rglob('*')):
       if path.is_file() and path.resolve().is_relative_to(self.root):
-        info = path.stat()
-        files.append((path.relative_to(self.root).as_posix(), str(path), (info.st_ino, info.st_mtime_ns, info.st_size)))
-    revision, contents = _revision(tuple(files))
-    self.prefix = '/_assets/' + revision + '/'
-    self._contents = (self.prefix, contents)
+        files.append((path.relative_to(self.root).as_posix(), str(path), _identity(path.stat())))
+    return ({relative: identity for relative, _, identity in files}, '/_assets/' + _revision(tuple(files)) + '/')
+
+  @property
+  def identities(self):
+    return self._snapshot[0]
+
+  @property
+  def prefix(self):
+    return self._snapshot[1]
 
   def serve(self, handler, path):
+    # Host live mode mirrors edits without restarting for frontend files. Refresh the
+    # whole snapshot on navigation, while each individual graph remains versioned.
+    if self.live and path == '/':
+      try:
+        self._snapshot = self._scan()
+      except OSError:
+        pass  # A concurrent edit can disappear during scanning; retain the last snapshot.
+    identities, prefix = self._snapshot
     versioned = path.startswith('/_assets/')
-    prefix = self.prefix
     if versioned:
       if not path.startswith(prefix):
         handler.json(404, {'error': 'Galaxy was updated. Refresh this page.'})
@@ -214,9 +235,14 @@ class WebAssets:
       info = target.stat()
       if not stat.S_ISREG(info.st_mode):
         raise FileNotFoundError
-      body, packed, content_type, plain_etag, packed_etag = static_asset(str(target), (info.st_ino, info.st_mtime_ns, info.st_size))
-      if target == self.root / 'index.html' and versioned:
-        raise FileNotFoundError
+      identity = _identity(info)
+      if versioned and identities.get(unquote(relative)) != identity:
+        handler.json(404, {'error': 'Galaxy was updated. Refresh this page.'})
+        return
+      body, packed, content_type, plain_etag, packed_etag = static_asset(str(target), identity)
+      if versioned and _identity(target.stat()) != identity:
+        handler.json(404, {'error': 'Galaxy was updated. Refresh this page.'})
+        return
       if path == '/':
         # Companion manifest downloads /index.html verbatim. Only browser navigation is rewritten.
         # Manifest and worker URLs stay stable so installed apps and push keep their identity.
@@ -242,19 +268,6 @@ class WebAssets:
     if compressed:
       headers['Content-Encoding'] = 'gzip'
     unchanged = handler.headers.get('If-None-Match') == etag
-    handler.respond(304 if unchanged else 200, b'' if unchanged else payload, content_type, asset_headers=headers,
-                    cache_control=IMMUTABLE if versioned and self._immutable(handler, prefix, target, plain_etag) else None)
-
-  def _immutable(self, handler, prefix, target, plain_etag):
-    """Only tunnel clients keep versioned files, and only the bytes this revision hashed.
-
-    Direct pages keep revalidating: that is cheap on the LAN, and `./dev galaxy --live` edits files under a running
-    server's unchanged revision.
-    """
-    server = getattr(handler, 'server', None)
-    via_tunnel = getattr(handler, 'via_tunnel', None)
-    if not (getattr(server, 'remote_transport', False) or getattr(server, 'tunnel_transport', False) or
-            (callable(via_tunnel) and via_tunnel())):
-      return False
-    revision, contents = self._contents
-    return revision == prefix and plain_etag == '"' + contents.get(target.relative_to(self.root).as_posix(), '') + '"'
+    cache_control = IMMUTABLE if versioned else None
+    handler.respond(304 if unchanged else 200, b'' if unchanged else payload, content_type,
+                    asset_headers=headers, cache_control=cache_control)

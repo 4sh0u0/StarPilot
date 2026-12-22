@@ -270,7 +270,7 @@ def test_hdai_stock_cancel_releases_steering_before_cruise_state_updates():
     steer = next(data for address, data, bus in messages if address == 0x340 and bus == 0)
     assert bool(steer[3] & 8) == expect_request
     assert bool(actuators.torqueOutputCan) == expect_request
-    assert not steer[4] & 4  # Cancel is a neutral command, with no torque-fault indication.
+    assert not steer[3] & 0x10  # Cancel is a neutral command, with no torque-fault indication.
     assert not {address for address, _, _ in messages} & {0x420, 0x421, 0x38D}
 
 
@@ -289,3 +289,56 @@ def test_hdai_fca_stock_standby_leaves_steering_and_display_to_factory():
   feed(ci, 13)
   _, steering = ci.apply(command.as_reader(), 1_130_000_000)
   assert any(address == 0x340 and bool(data[3] & 8) for address, data, _ in steering)
+  previous = next(data[4] >> 4 for address, data, _ in steering if address == 0x340)
+  for tick in range(14, 55):
+    command.latActive = tick not in (16, 17, 18, 34)
+    feed(ci, tick)
+    _, messages = ci.apply(command.as_reader(), 1_000_000_000 + tick * 10_000_000)
+    counters = [data[4] >> 4 for address, data, _ in messages if address == 0x340]
+    if command.latActive or tick in (16, 34):
+      if not command.latActive:
+        data = next(data for address, data, _ in messages if address == 0x340)
+        assert (int.from_bytes(data[2:4], 'little') & 0x1fff) == 1024
+        assert not {address for address, _, _ in messages} & {0x364, 0x485}
+      previous = (previous + 1) % 16
+      assert counters == [previous]
+    else:
+      assert not counters
+
+
+def test_hdai_stock_neutral_angle_pause_preserves_request_cut_and_real_faults():
+  cp = params(release=True)
+  cp.flags |= HyundaiFlags.USE_FCA.value
+  cp.alternativeExperience = 32
+  ci = CarInterface(cp)
+  command = structs.CarControl(enabled=True, latActive=True)
+  for tick in range(12):
+    feed(ci, tick)
+  for tick, (camera_fault, eps_fault, torque) in enumerate(((0, False, 0.), (1, False, 0.), (0, True, 0.), (0, False, .2)), 12):
+    feed(ci, tick)
+    ci.CS.lkas11['CF_Lkas_ToiFlt'] = camera_fault
+    state = ci.CS.out
+    state.steeringAngleDeg = 120.
+    state.steerFaultTemporary = eps_fault
+    assert state.canValid
+    ci.CC.angle_limit_counter = 89
+    command.actuators.torque = torque
+    _, messages = ci.apply(command.as_reader(), 1_000_000_000 + tick * 10_000_000)
+    steer = next(data for address, data, bus in messages if address == 0x340 and bus == 0)
+    assert not steer[3] & 8
+    assert bool(steer[3] & 0x10) == bool(camera_fault or eps_fault or torque)
+
+
+def test_hdai_stock_eps_fault_blocks_stale_lateral_request():
+  ci = CarInterface(params(release=True))
+  command = structs.CarControl(enabled=True, latActive=True)
+  command.actuators.torque = 0.5
+  for tick in range(12):
+    feed(ci, tick)
+  for tick, fault in enumerate((False, True, False), 12):
+    feed(ci, tick)
+    ci.CS.out.steerFaultTemporary = fault
+    _, messages = ci.apply(command.as_reader(), 1_000_000_000 + tick * 10_000_000)
+    steer = next(data for address, data, bus in messages if address == 0x340 and bus == 0)
+    assert bool(steer[3] & 8) == (not fault)
+    assert (int.from_bytes(steer[2:4], 'little') & 0x7ff) - 1024 == (0 if fault else ci.CC.params.STEER_DELTA_UP)

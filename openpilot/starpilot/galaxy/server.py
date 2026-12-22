@@ -236,7 +236,11 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
   from openpilot.starpilot.galaxy.reverse_proxy import ReverseProxySettings
   proxy_settings = ReverseProxySettings(access.root)
   from openpilot.starpilot.galaxy.live_camera import LiveCamera, LiveRejected, LiveUnavailable
-  live = live_camera if live_camera is not None else LiveCamera(access.root)
+  if live_camera is None:
+    live = LiveCamera(access.root)
+    live.warm()
+  else:
+    live = live_camera
   from openpilot.starpilot.galaxy.replay_channel import ReplayChannels
   replay_channels = replay_channel if replay_channel is not None else ReplayChannels(replay_api, live.path.parent, footage=lambda: local_media())
   pairing = remote_pairing if remote_pairing is not None else default_remote_pairing()
@@ -252,6 +256,7 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
     evidence_source = EvidenceSource()
 
   monitor_source = monitor if monitor is not None else SystemMonitor(messages=evidence_source)
+  monitor_summary = SystemMonitor(messages=evidence_source, include_processes=False) if monitor is None else None
   weather_source = None
   weather_lock = threading.Lock()
 
@@ -378,6 +383,9 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
       return software_operations_source
 
   def software_snapshot(*, include_history=True):
+    if software_source is None:
+      status, operations = software_owner().snapshot_with_status(include_history=include_history)
+      return {**status, 'operations': operations}
     result = (software_source if software_source is not None else SoftwareStatus()).snapshot()
     if software_source is None or software_operations_source is not None:
       operations = software_owner().snapshot() if include_history else software_owner().snapshot(include_history=False)
@@ -553,7 +561,7 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
       if settings_gateway is None:
         from openpilot.common.params import Params
         params = Params()
-        settings_gateway = SettingsGateway(params, context_source(params), starport=starport_client_owner)
+        settings_gateway = SettingsGateway(params, context_source(params), starport=starport_client_owner, share_reads=True)
         server.settings_source = settings_gateway
       return settings_gateway
 
@@ -668,7 +676,11 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
         return 401, {'error': 'Sign in failed'}, None
       return 200, {'authenticated': True}, sessions.create(generation)
 
-  browser_assets = WebAssets(WEB)
+  # The marker supports already-running host live wrappers; the explicit flag also
+  # covers --no-autoreload, which deliberately does not create that marker.
+  host_live = os.environ.get('SP_HOST_GALAXY_LIVE') == '1' or (
+    os.environ.get('SP_HOST_PARKED') == '1' and (WEB / 'starpilot-live-version.txt').is_file())
+  browser_assets = WebAssets(WEB, live=host_live)
 
   class Handler(_LocalHTTPHandler):
     def camera_video(self, encoded_name: str, *, combined=False):
@@ -1125,13 +1137,16 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
         result = weather_status()
         if self.require_session():
           self.json(200, result)
-      elif path == '/api/system/monitor':
+      elif path in ('/api/system/summary', '/api/system/monitor'):
         if not self.require_session():
           return
         try:
-          # CPU deltas and PID reuse tracking have one shared sample history.
-          with sample_lock:
-            result = monitor_source.sample()
+          if path.endswith('/summary') and monitor_summary is not None:
+            result = monitor_summary.sample()
+          else:
+            # CPU deltas and PID reuse tracking have one shared sample history.
+            with sample_lock:
+              result = monitor_source.sample()
         except OSError:
           self.json(503, {'error': 'System telemetry is unavailable'})
         else:
@@ -1799,7 +1814,12 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
           self.json(401, {'error': 'Sign in to Galaxy'})
           return
         try:
-          result = feature_settings().page(unquote(path.removeprefix('/api/settings/pages/')), *identity)
+          try:
+            known = parse_qs(urlsplit(self.path).query, max_num_fields=16).get('view', [''])[0]
+          except ValueError:
+            known = ''
+          held = {'known': known} if 0 < len(known) <= 64 else {}
+          result = feature_settings().page(unquote(path.removeprefix('/api/settings/pages/')), *identity, **held)
         except SettingsUnavailable:
           self.json(404, {'error': 'Settings page unavailable'})
         except SettingsChanged:
@@ -2709,12 +2729,16 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
             if self.settings_session() != identity:
               self.json(401, {'error': 'Sign in to Galaxy'})
               return
-            result = software_owner().action(payload['action'], payload,
-                                              authorized=lambda: self.settings_session() == identity)
+            owner = software_owner()
+            if software_source is None:
+              status, result = owner.action_with_status(payload['action'], payload,
+                                                       authorized=lambda: self.settings_session() == identity)
+            else:
+              result = owner.action(payload['action'], payload, authorized=lambda: self.settings_session() == identity)
           if payload['action'] in ('save-me', 'restart'):
             self.json(200, result)
             return
-          result = {**(software_source if software_source is not None else SoftwareStatus()).snapshot(), 'operations': result}
+          result = {**(software_source.snapshot() if software_source is not None else status), 'operations': result}
         except SoftwareOperationError as error:
           if self.settings_session() == identity:
             self.json(error.status, {'error': str(error)})
@@ -3617,6 +3641,7 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
     server.pairing_authority = pairing_authority
   server.evidence_source = evidence_source
   server.replay_channel_source = replay_channels
+  server.live_camera_source = live
   server.map_source = map_source
   if recording_media_source is not None:
     server.recording_media_source = recording_media_source
@@ -3645,6 +3670,14 @@ def make_server(*, port=8082, host='127.0.0.1', monitor=None, owner=None, crashe
       remove_legacy_google_files()
   server.maintain_starport = maintain_starport
   server.start_drive_history = lambda: statistics_owner().start()
+  def warm_settings():
+    def run():
+      try:
+        feature_settings().warm()
+      except Exception:
+        cloudlog.exception('Galaxy settings warmup failed')
+    threading.Thread(target=run, name='galaxy-settings-warm', daemon=True).start()
+  server.warm_settings = warm_settings
   return server
 
 
@@ -3677,6 +3710,7 @@ def main():
   args = parser.parse_args()
   with make_server(port=args.port, host=args.host) as server:
     server.start_drive_history()
+    server.warm_settings()
     print(f'Galaxy listening on {args.host}:{server.server_port}', flush=True)
     try:
       server.serve_forever()

@@ -590,7 +590,7 @@ class TestVoltAscmPedalProfiles(unittest.TestCase):
 
 
 class TestVoltCameraLaunchCurrentSchema(unittest.TestCase):
-  def test_ascm_legacy_brake_bus_requires_exact_profile_and_startup_layout(self):
+  def test_ascm_mirrored_pedal_does_not_move_friction_braking_off_powertrain(self):
     from opendbc.car.gm.aol import qualified_gm
     from opendbc.car.gm.values import is_volt_one_pedal
     from opendbc.car.gm.tests.test_ascm_intercept import params
@@ -619,18 +619,97 @@ class TestVoltCameraLaunchCurrentSchema(unittest.TestCase):
       prefs.finalize(cp)
       prefs.configure_controller(ci)
       self.assertTrue(qualified_gm(cp))
-      self.assertEqual(ci.CC.volt_ascm_camera_brake, radar)
+      self.assertFalse(ci.CC.volt_ascm_camera_brake)
       self.assertEqual(ci.CC.gm_auto_hold, auto_hold)
       self.assertEqual(is_volt_one_pedal(cp), one_pedal)
-      expected = 0xEA00 + int(pedal) + 2 * int(auto_hold) + 4 * int(one_pedal) if radar else stock_cp.safetyConfigs[0].safetyParam
-      self.assertEqual(cp.safetyConfigs[0].safetyParam, expected)
+      self.assertEqual(cp.safetyConfigs[0].safetyParam, stock_cp.safetyConfigs[0].safetyParam)
       command = structs.CarControl.new_message().as_reader()
       stock.update([(1_000_000_000, [])])
       ci.update([(1_000_000_000, [])])
       _, original = stock.apply(command, 1_000_000_000)
       _, candidate = ci.apply(command, 1_000_000_000)
-      self.assertEqual([(addr, data, 2 if addr == 0x315 and radar else bus) for addr, data, bus in original], candidate)
-      self.assertTrue(any(addr == 0x315 for addr, _, _ in candidate))
+      self.assertEqual(original, candidate)
+      self.assertEqual([bus for addr, _, bus in candidate if addr == 0x315], [0])
+
+  def test_ascm_reversed_pedal_tracks_do_not_fault_acc(self):
+    from opendbc.car.gm.gmcan import pedal_crc
+
+    for be in (False, True):
+      ci = CarInterface(volt_ascm_pedal_params(be=be))
+      for counter, (first, second, corrupt, reversed_tracks, pressed) in enumerate((
+        (592, 305, False, False, False),
+        (305, 592, True, False, False),
+        (305, 592, False, True, False),
+        (592, 1122, False, True, True),
+        (592, 305, False, True, False),
+      )):
+        data = first.to_bytes(2, 'big') + second.to_bytes(2, 'big') + bytes([counter])
+        data += bytes([pedal_crc(data) ^ int(corrupt)])
+        ci.update([(1_000_000_000 + counter * 10_000_000, [(0x201, data, 0)])])
+        self.assertEqual(ci.CS.volt_ascm_pedal_reversed, reversed_tracks)
+        self.assertFalse(ci.CS.out.accFaulted)
+        self.assertEqual(ci.CS.out.gasPressed, pressed)
+
+  def test_f1_interceptor_keeps_acc_state_separate_from_actuation(self):
+    from opendbc.car.gm import gmcan
+
+    for legacy in (False, True):
+      cp = volt_ascm_pedal_params(be=False)
+      if legacy:
+        cp.safetyConfigs[0].safetyParam = 0xEA01
+      ci = CarInterface(cp)
+      ci.CC.camera_pedal_input = ci.CC.volt_sng_plan_input = SimpleNamespace(update=lambda now: True)
+      ci.CC.volt_sng = True
+      now = 1_000_000_000
+      ci.update([(now, [])])
+      cs = ci.CS
+      cs.camera_pedal_sources = cs.volt_sng_sources = ((now, 100_000_000),) * 8
+      cs.camera_pedal_forward = cs.pedal_sensor_healthy = True
+      cs.pedal_sensor_ts_nanos = now
+      state = structs.CarState(canValid=True, gearShifter=structs.CarState.GearShifter.drive)
+      state.cruiseState.available = True
+      command = structs.CarControl(enabled=True, longActive=True)
+      command.actuators.accel = .5
+      for scenario in ('override', 'launch', 'volt_launch', 'brake', 'regen', 'fault', 'stale', 'disabled', 'sng', 'stale_plan', 'manual_resume'):
+        cs.volt_ascm_rest_samples = 3 if scenario in ('volt_launch', 'stale_plan', 'manual_resume') else 0
+        cs.volt_ascm_pedal_reversed = scenario in ('volt_launch', 'sng', 'stale_plan', 'manual_resume')
+        ci.CC.volt_sng = scenario != 'manual_resume'
+        ci.CC.volt_sng_plan_input = SimpleNamespace(update=lambda now, current=scenario != 'stale_plan': current)
+        state.gasPressed = scenario == 'override'
+        state.brakePressed = scenario == 'brake'
+        state.regenBraking = scenario == 'regen'
+        state.accFaulted = scenario == 'fault'
+        state.cruiseState.standstill = state.standstill = not state.gasPressed
+        cs.pedal_sensor_healthy = scenario != 'stale'
+        cs.out = state.as_reader()
+        command.enabled = scenario != 'disabled'
+        command.longActive = command.enabled and not state.gasPressed
+        command.cruiseControl.resume = state.standstill
+        ci.CC.frame = 0
+        _, sends = ci.apply(command.as_reader(), now)
+        frames = {a: data for a, data, _ in sends}
+        expected_acc = scenario in ('stale_plan', 'manual_resume', 'override', 'launch', 'volt_launch')
+        self.assertEqual(bool(frames[0x2CB][0] & 1), expected_acc, scenario)
+        self.assertEqual(bool(frames[0x370][2] & 0x80), scenario in ('launch', 'volt_launch', 'sng', 'stale_plan', 'manual_resume', 'override'))
+        if scenario == 'volt_launch':
+          self.assertEqual(frames[0x200], bytes.fromhex('019b03248076'))
+        else:
+          self.assertEqual(frames[0x200], gmcan.create_pedal_command(ci.CC.packer_pt, 18 / 255 if scenario == 'launch' else 0, 0)[1])
+        self.assertEqual(ci.CC.apply_gas, ci.CC.params.INACTIVE_REGEN)
+        self.assertEqual(ci.CC.apply_brake, 0)
+
+      state.standstill = state.cruiseState.standstill = False
+      state.vEgo = 4.
+      cs.out = state.as_reader()
+      command.cruiseControl.resume = False
+      command.actuators.accel = -2.
+      command.actuators.longControlState = structs.CarControl.Actuators.LongControlState.pid
+      ci.CC.frame = 0
+      _, sends = ci.apply(command.as_reader(), now)
+      brakes = [(bus, -int.from_bytes(data[:2], "big") & 0xfff) for addr, data, bus in sends if addr == 0x315]
+      self.assertGreater(ci.CC.apply_brake, 0)
+      self.assertEqual(brakes, [(2 if legacy else 0, ci.CC.apply_brake)])
+      self.assertIn(gmcan.create_pedal_command(ci.CC.packer_pt, 0, 0), sends)
 
   def test_ascm_pedal_resume_uses_the_controller_clock(self):
     from unittest.mock import patch

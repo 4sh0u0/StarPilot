@@ -101,6 +101,7 @@ class TestOffroadConfigurationPages(unittest.TestCase):
     index = next(i for i, row in enumerate(offsets['rows']) if row['label'].endswith('offset'))
     intent = self.gateway.preview(offsets['view'], index, 0, 'session', b'generation', value=3)
     self.assertTrue(self.gateway.confirm(intent['intent'], 'session', b'generation'))
+    self.assertTrue({'conditional', 'conditional/cem'}.isdisjoint(PAGES))
     expected = {
       'aol': ('Enable Always On Lateral', 'Brake pause below'),
       'lane_change': ('Allow lane changes', 'Minimum lane-change speed', 'Automatic Lane Changes', 'Lane Change Speed'),

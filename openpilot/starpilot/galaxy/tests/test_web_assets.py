@@ -56,9 +56,7 @@ class Capture:
   """A handler stand-in that records what WebAssets.serve answered."""
   headers: dict = {}
 
-  def __init__(self, tunnel=None, connections=None):
-    if tunnel is not None:
-      self.via_tunnel = lambda: tunnel
+  def __init__(self, connections=None):
     if connections is not None:
       self.server = SimpleNamespace(MAX_CONNECTIONS=connections)
 
@@ -128,19 +126,41 @@ class TestWebAssets(unittest.TestCase):
   def test_changed_transitive_module_changes_all_asset_urls(self):
     first = self.assets.prefix
     (self.root / 'js/app.js').write_text('export const build = "new";\n')
+    self.assertEqual(self.request(first + 'js/app.js')[0], 404)
     fresh = WebAssets(self.root)
     self.assertNotEqual(first, fresh.prefix)
-    self.assets.prefix = fresh.prefix
+    self.assets = fresh
     self.assertEqual(self.request(first + 'js/app.js')[0], 404)
     self.assertEqual(self.request(fresh.prefix + 'js/app.js')[2], b'export const build = "new";\n')
     self.assertEqual(WebAssets(self.root).prefix, fresh.prefix)
+
+  def test_live_navigation_rebuilds_the_versioned_graph_after_frontend_edits(self):
+    self.assets = WebAssets(self.root, live=True)
+    status, _, body = self.request('/')
+    self.assertEqual(status, 200)
+    old_prefix = self.assets.prefix
+    self.assertIn(('src=".' + old_prefix + 'js/boot.js"').encode(), body)
+    (self.root / 'js/app.js').write_text('export const build = "live edit";\n')
+    (self.root / 'js/new.js').write_text('export const added = true;\n')
+    (self.root / 'css/galaxy.css').write_text('body { color: blue }')
+    self.assertEqual(self.request(old_prefix + 'js/app.js')[0], 404)
+    status, headers, body = self.request('/')
+    self.assertEqual(status, 200)
+    self.assertEqual(headers['Cache-Control'], 'no-store')
+    fresh_prefix = self.assets.prefix
+    self.assertNotEqual(old_prefix, fresh_prefix)
+    self.assertIn(('src=".' + fresh_prefix + 'js/boot.js"').encode(), body)
+    self.assertEqual(self.request(fresh_prefix + 'js/app.js')[2], b'export const build = "live edit";\n')
+    self.assertEqual(self.request(fresh_prefix + 'js/new.js')[2], b'export const added = true;\n')
+    self.assertEqual(self.request(fresh_prefix + 'css/galaxy.css')[2], b'body { color: blue }')
+    self.assertEqual(self.request(old_prefix + 'js/boot.js')[0], 404)
 
   def test_etag_gzip_head_and_unversioned_compatibility(self):
     path = self.assets.prefix + 'js/boot.js'
     status, headers, packed = self.request(path, {'Accept-Encoding': 'gzip'})
     self.assertEqual(status, 200)
     self.assertEqual(gzip.decompress(packed), (self.root / 'js/boot.js').read_bytes())
-    self.assertEqual(headers['Cache-Control'], 'private, max-age=0, must-revalidate')
+    self.assertEqual(headers['Cache-Control'], 'private, max-age=31536000, immutable')
     self.assertEqual(headers['Vary'], 'Accept-Encoding')
     status, _, body = self.request(path, {'Accept-Encoding': 'gzip', 'If-None-Match': headers['ETag']})
     self.assertEqual((status, body), (304, b''))
@@ -157,6 +177,9 @@ class TestWebAssets(unittest.TestCase):
     document = handler.body.decode()
     entries = re.findall(r'(?:src|href)="(\./_assets/[^" ]+)"', document)
     self.assertGreater(len(entries), 4)
+    stylesheets = ['vendor/bootstrap-icons/bootstrap-icons.min.css', 'css/galaxy.css']
+    self.assertEqual([path for path in entries if path.endswith('.css')], ['.' + assets.prefix + path for path in stylesheets])
+    self.assertEqual(sorted(path.relative_to(assets.root).as_posix() for path in assets.root.rglob('*.css')), sorted(stylesheets))
     pending = [urljoin('http://localhost/', path) for path in entries]
     visited = set()
     while pending:
@@ -171,6 +194,9 @@ class TestWebAssets(unittest.TestCase):
       if path.endswith('.js'):
         imports = re.findall(r"(?:from\s+|import\s*\(\s*|import\s+)[\"'](\.{1,2}/[^\"']+)[\"']", handler.body.decode())
         pending.extend(urljoin(url, value) for value in imports)
+      elif path.endswith('.css'):
+        resources = re.findall(r"""url\(["']((?:\.{1,2}/|fonts/)[^"']+)["']\)""", handler.body.decode())
+        pending.extend(urljoin(url, value) for value in resources)
     self.assertGreater(len(visited), 80)
     # Native companion apps verify every unversioned download against this manifest.
     for entry in web_manifest(assets.root)['files']:
@@ -179,10 +205,10 @@ class TestWebAssets(unittest.TestCase):
       self.assertEqual(len(handler.body), entry['size'], entry['path'])
       self.assertEqual(hashlib.sha256(handler.body).hexdigest(), entry['sha256'], entry['path'])
 
-  def test_tunnel_clients_keep_versioned_files_while_direct_clients_revalidate(self):
+  def test_every_client_keeps_versioned_files_while_stable_urls_revalidate(self):
     (self.root / 'sentry-push-worker.js').write_text('self.addEventListener("push", () => {})')
     path = self.assets.prefix + 'js/boot.js'
-    self.assertEqual(self.request(path)[1]['Cache-Control'], REVALIDATE)
+    self.assertEqual(self.request(path)[1]['Cache-Control'], IMMUTABLE)
     for transport in ('remote_transport', 'tunnel_transport'):
       with self.subTest(transport=transport):
         setattr(self.server, transport, True)
@@ -203,20 +229,15 @@ class TestWebAssets(unittest.TestCase):
         finally:
           delattr(self.server, transport)
 
-  def test_cloudflare_requests_on_the_main_listener_count_as_tunnel(self):
-    for handler, expected in ((Capture(tunnel=True), IMMUTABLE), (Capture(tunnel=False), None), (Capture(), None)):
-      self.assets.serve(handler, self.assets.prefix + 'js/boot.js')
-      self.assertEqual((handler.status, handler.cache_control), (200, expected))
-
-  def test_tunnel_never_keeps_bytes_its_revision_did_not_hash(self):
+  def test_an_edited_file_is_never_served_under_its_old_revision(self):
     self.server.remote_transport = True
     path = self.assets.prefix + 'js/app.js'
     self.assertEqual(self.request(path)[1]['Cache-Control'], IMMUTABLE)
-    # A file edited under a running server (./dev galaxy --live) is served, but never kept under the old revision.
+    # Browsers keep versioned files for a year, so bytes the revision did not hash must not reach them.
     (self.root / 'js/app.js').write_text('export const build = "edited in place";\n')
     status, headers, body = self.request(path)
-    self.assertEqual((status, body), (200, b'export const build = "edited in place";\n'))
-    self.assertEqual(headers['Cache-Control'], REVALIDATE)
+    self.assertEqual((status, headers['Cache-Control']), (404, 'no-store'))
+    self.assertIn(b'Galaxy was updated', body)
     self.assets = WebAssets(self.root)
     self.assertNotEqual(self.assets.prefix + 'js/app.js', path)
     self.assertEqual(self.request(self.assets.prefix + 'js/app.js')[1]['Cache-Control'], IMMUTABLE)
@@ -345,7 +366,7 @@ class TestWebAssets(unittest.TestCase):
     stages = imports('js/boot.js', dynamic)
     graph = closure('js/boot.js', *stages)
     lazy = set(imports('js/app.js', dynamic)) - graph
-    self.assertTrue({'js/logs.js', 'js/flm.js', 'js/cameras.js'} <= lazy)
+    self.assertTrue({'js/logs.js', 'js/flm.js', 'js/vasm.js'} <= lazy)
     boot = closure('js/boot.js') - {'js/boot.js'}
 
     def round_trips(preloaded):
@@ -374,9 +395,9 @@ class TestWebAssets(unittest.TestCase):
     self.assertTrue(set(preloads) <= graph)
     # Pages app.js opens on demand stay lazy unless the startup graph imports them anyway.
     self.assertFalse(lazy & (set(preloads) | set(full)))
-    # Boot itself and its own imports come first so the boot screen isn't queued behind the app.
-    self.assertEqual(preloads[0], 'js/boot.js')
-    self.assertEqual(set(preloads[1:len(boot) + 1]), boot)
+    # After the page's own app.js tag, boot and its imports come first so the boot screen isn't queued behind the app.
+    self.assertEqual(preloads[:2], ['js/app.js', 'js/boot.js'])
+    self.assertEqual(set(preloads[2:len(boot) + 2]), boot)
     self.assertTrue({'js/connection-migration.js', 'js/app.js'} <= set(preloads))
     # Everything the page fetches up front fits in a listener's connections, and still saves round trips.
     self.assertLess(len(first_round), len(everything))
@@ -392,7 +413,7 @@ class TestWebAssets(unittest.TestCase):
 
 
 class GalaxyListenersTest(unittest.TestCase):
-  """The real listeners: only the Firestar and Cloudflare tunnels keep versioned files; every page gets the preloads."""
+  """The real listeners: every client keeps versioned files, and every page gets the preloads."""
 
   FIRESTAR = 'galaxy.firestar.link'
 
@@ -428,29 +449,30 @@ class GalaxyListenersTest(unittest.TestCase):
       response = connection.getresponse()
       return response.status, dict(response.getheaders()), response.read()
 
-  def test_tunnels_keep_versioned_files_and_every_page_preloads_the_boot_graph(self):
+  def test_every_listener_keeps_versioned_files_and_preloads_the_boot_graph(self):
     lan = {'Host': f'127.0.0.1:{self.local.server_port}'}
     public = {'Host': 'galaxy.example.com'}
     listeners = (
-      ('LAN', self.local, '', lan, REVALIDATE),
-      ('Firestar', self.remote, f'/{self.slug}', {'Host': self.FIRESTAR}, IMMUTABLE),
-      ('Cloudflare', self.tunnel, '', public, IMMUTABLE),
-      ('Cloudflare on the main port', self.local, '', {**public, 'Cf-Connecting-Ip': '203.0.113.8'}, IMMUTABLE),
+      ('LAN', self.local, '', lan),
+      ('Firestar', self.remote, f'/{self.slug}', {'Host': self.FIRESTAR}),
+      ('Cloudflare', self.tunnel, '', public),
+      ('Cloudflare on the main port', self.local, '', {**public, 'Cf-Connecting-Ip': '203.0.113.8'}),
     )
-    for name, server, prefix, headers, cache_control in listeners:
+    for name, server, prefix, headers in listeners:
       with self.subTest(listener=name):
         status, response, body = self.get(server, prefix + '/', headers)
         self.assertEqual((status, response['Cache-Control']), (200, 'no-store'))
         document = body.decode()
         [version] = re.findall(r'<script type="module" src="(\./_assets/[0-9a-f]+/)js/boot\.js"', document)
         preloads = PRELOAD.findall(document)
-        self.assertEqual(preloads[0], version + 'js/boot.js')
+        self.assertEqual(preloads[:2], [version + 'js/app.js', version + 'js/boot.js'])
+        self.assertEqual(len(preloads), len(set(preloads)))
         self.assertTrue(all(href.startswith(version) for href in preloads))
         self.assertLessEqual(len(set(FIRST_ROUND.findall(document))), server.MAX_CONNECTIONS - _FIRST_ROUND_SPARE)
         app = version + 'js/app.js'
         self.assertIn(app, preloads)
         status, response, _ = self.get(server, prefix + app.removeprefix('.'), headers)
-        self.assertEqual((status, response['Cache-Control']), (200, cache_control))
+        self.assertEqual((status, response['Cache-Control']), (200, IMMUTABLE))
         status, response, _ = self.get(server, prefix + '/js/app.js', headers)
         self.assertEqual((status, response['Cache-Control']), (200, REVALIDATE))
 

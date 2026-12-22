@@ -1,3 +1,5 @@
+import { abortable } from "./polling.js"
+
 const BOOT_RETRY_KEY = "galaxy-boot-retried"
 
 // Remote links (the Firestar gateway through frp to port 8084, or a Cloudflare tunnel to 8085) add 0.5–1.5 s to each
@@ -48,38 +50,33 @@ async function requestOnce(url, { fetcher = (...args) => fetch(...args), timeout
   later = (fn, ms) => setTimeout(fn, ms), cancel = id => clearTimeout(id), request = {}, withResponse = false } = {}, retryable = false) {
   if (globalThis.StarPilotApp?.bluetooth?.()) timeout = Math.max(timeout, 120000)
   const controller = new AbortController()
+  const abort = () => controller.abort(new DOMException("Request canceled", "AbortError"))
+  if (request.signal?.aborted) abort()
+  else request.signal?.addEventListener("abort", abort, { once: true })
   let timer
-  let rejectCanceled
-  const abort = () => { controller.abort(); rejectCanceled?.(canceled()) }
-  request.signal?.addEventListener("abort", abort, { once: true })
   try {
-    return await Promise.race([
-      new Promise((_, reject) => { rejectCanceled = reject; if (request.signal?.aborted) abort() }),
-      (async () => {
-        let response
-        try {
-          response = await fetcher(url, { ...request, cache: "no-store", credentials: "same-origin", signal: controller.signal })
-        } catch (error) {
-          if (retryable && error instanceof TypeError) error.retryRead = true
-          throw error
-        }
-        if (retryable && !response.ok && proxyFailure(response)) {
-          throw Object.assign(new Error("Galaxy could not be reached"), { status: response.status, retryRead: true })
-        }
-        if (!response.ok && !withResponse) {
-          const body = await response.json?.().catch(() => null)
-          const error = new Error(typeof body?.error === "string" ? body.error : "Galaxy could not be reached")
-          error.status = response.status
-          error.code = body?.code
-          throw error
-        }
-        const data = await response.json()
-        return withResponse ? { response, data } : data
-      })(),
-      new Promise((_, reject) => {
-        timer = later(() => { controller.abort(); reject(Object.assign(new Error("Galaxy took too long to respond"), { name: "TimeoutError" })) }, timeout)
-      }),
-    ])
+    timer = later(() => controller.abort(new DOMException("Galaxy took too long to respond", "TimeoutError")), timeout)
+    return await abortable(controller.signal, async () => {
+      let response
+      try {
+        response = await fetcher(url, { ...request, cache: "no-store", credentials: "same-origin", signal: controller.signal })
+      } catch (error) {
+        if (retryable && error instanceof TypeError) error.retryRead = true
+        throw error
+      }
+      if (retryable && !response.ok && proxyFailure(response)) {
+        throw Object.assign(new Error("Galaxy could not be reached"), { status: response.status, retryRead: true })
+      }
+      if (!response.ok && !withResponse) {
+        const body = await response.json?.().catch(() => null)
+        const error = new Error(typeof body?.error === "string" ? body.error : "Galaxy could not be reached")
+        error.status = response.status
+        error.code = body?.code
+        throw error
+      }
+      const data = await response.json()
+      return withResponse ? { response, data } : data
+    })
   } finally {
     request.signal?.removeEventListener("abort", abort)
     cancel(timer)
