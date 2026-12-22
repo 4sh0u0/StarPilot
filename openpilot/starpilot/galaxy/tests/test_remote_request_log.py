@@ -500,8 +500,10 @@ def test_gateway_outcomes_are_reason_codes_only(gateway):
   reasons = {line.split('reason=')[1].split()[0] for line in lines_with(path, '[R]') if 'reason=' in line}
   assert reasons == {'mismatch', 'len', 'path', 'read'}
   assert 'POST /glxylogin - read_timeout' in text(path)
-  server.slots = threading.BoundedSemaphore(1)
-  assert server.slots.acquire(blocking=False)
+  # A handler thread gives its slot back after its log line is written, so wait
+  # for every in-flight slot to return before holding all of them.
+  for _ in range(8):
+    assert server.slots.acquire(timeout=5)
   assert raw(server.server_port, b'POST /glxyverify HTTP/1.1\r\nHost: h\r\nContent-Length: 64\r\n\r\n' + b'f' * 64) == b''
   assert wait_until(lambda: lines_with(path, 'busy'))
   log.close()
