@@ -1,0 +1,1940 @@
+# StarPilot fork supplement for zh-CHS: strings added upstream through StarPilot 7.1.5.
+# Upstream translations win; keep each file under 120 KiB.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh-CHS\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+msgid "(AAWireless or Motorola MA1): choose Wireless adapter above, put the adapter in pairing mode and pair it here. Adapter names often look like AndroidAuto-XXXX. If the car keeps its own screen, open the car’s Bluetooth pairing screen and tap"
+msgstr "（AAWireless 或 Motorola MA1）：在上方选择“无线适配器”，让适配器进入配对模式并在此处配对。适配器名称通常类似 AndroidAuto-XXXX。如果车辆保留自身屏幕，请打开车辆的蓝牙配对界面，然后点按"
+
+#: openpilot/starpilot/ui/preap_actions.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "17 letters and digits. Leave empty for a radar from this car."
+msgstr "17 位字母和数字。如果雷达来自本车，请留空。"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "A firm turn disengages StarPilot. Applies from the next car start."
+msgstr "用力转动方向盘会使 StarPilot 脱离。从下次启动车辆起生效。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Adaptive acceleration"
+msgstr "自适应加速"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "Adjust alert and chime volumes. Test alert plays on your comma while offroad; Auto previews a quiet-cabin starting level. 0% mutes soft-disable sounds. Emergency warnings remain audible."
+msgstr "调整警报和提示音音量。停车状态下，测试警报会在您的 comma 上播放；“自动”会预览安静车厢下的起始音量。0% 会将软脱离提示音静音。紧急警告仍可听到。"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "Adjust alert volumes and manage sound packs"
+msgstr "调整警报音量并管理音效包"
+
+#: openpilot/starpilot/ui/preap_live_radar.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "Age"
+msgstr "距今"
+
+#: openpilot/starpilot/ui/preap_live_radar.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "Align"
+msgstr "对准"
+
+#: openpilot/starpilot/ui/preap_live_radar.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "Alignment area"
+msgstr "对准区域"
+
+#: openpilot/starpilot/ui/preap_live_radar.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "All tracks"
+msgstr "全部目标"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "Allow Always On Lateral to keep steering during braking from the next car start?"
+msgstr "从下次启动车辆起，允许全时横向控制在刹车时继续转向？"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "Alpha Longitudinal is saved on but inactive. Check again at the next car start."
+msgstr "Alpha 纵向控制已保存为开启，但尚未生效。请在下次启动车辆时再检查。"
+
+#: openpilot/starpilot/ui/display_compact.py
+#: openpilot/starpilot/ui/feature_settings_compact.py
+#: openpilot/starpilot/ui/feature_settings_state.py
+msgid "Already at the limit."
+msgstr "已达到限值。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/wifi_ui.py
+msgid "Already connected to this network."
+msgstr "已连接到此网络。"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Already on the comma"
+msgstr "已在 comma 上"
+
+#: openpilot/starpilot/ui/feature_settings_state.py
+msgid "Already on the first page."
+msgstr "已在第一页。"
+
+#: openpilot/starpilot/ui/feature_settings_state.py
+msgid "Already on the last page."
+msgstr "已在最后一页。"
+
+#: openpilot/starpilot/ui/feature_settings_state.py
+msgid "Already selected."
+msgstr "已选中。"
+
+#: openpilot/starpilot/ui/software_options.py
+#: openpilot/starpilot/ui/umbra/menu_decisions.py
+#: openpilot/system/ui/widgets/option_dialog.py
+msgid "Already selected. Choose another option."
+msgstr "已选中。请选择其他选项。"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Always On Lateral on/off pauses or resumes steering when Always On Lateral is enabled."
+msgstr "启用全时横向控制后，“全时横向控制开/关”可暂停或恢复转向。"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Always On Lateral on/off pauses or resumes steering when Always On Lateral is enabled. Assigning or removing it takes effect at the next car start."
+msgstr "启用全时横向控制后，“全时横向控制开/关”可暂停或恢复转向。分配或移除此操作将在下次启动车辆时生效。"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "An optional cable that is not an official comma part. It lets you assign actions to the right scroll wheel, the right stalk and a three-finger tap on the Tesla's screen. With Alpha Longitudinal on, the comma can also set the speed on the Tesla's dashboard, so Speed Limit Controller can change your set speed."
+msgstr "一根非 comma 官方配件的可选线束。它可让您为右侧滚轮、右侧拨杆和 Tesla 屏幕上的三指点击分配操作。开启 Alpha 纵向控制后，comma 还能设置 Tesla 仪表盘上的速度，使限速控制器可以更改您的设定速度。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Applies after the next comma restart."
+msgstr "下次重启 comma 后生效。"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Assigning or removing it takes effect at the next car start."
+msgstr "分配或移除此操作将在下次启动车辆时生效。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "At most 2 m either way."
+msgstr "左右各不超过 2 米。"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "Available after the next car start"
+msgstr "下次启动车辆后可用"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "Available after the next car start."
+msgstr "下次启动车辆后可用。"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "Back up or restore settings"
+msgstr "备份或恢复设置"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Big model hardware"
+msgstr "大模型硬件"
+
+#: openpilot/starpilot/ui/disabled_feedback.py
+msgid "Bluetooth is busy. Wait for the current operation to finish."
+msgstr "蓝牙正忙。请等待当前操作完成。"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+msgid "Bluetooth is off. Turn on StarPort to enable it when prompted, or use Bluetooth under Controls → Connections."
+msgstr "蓝牙已关闭。开启 StarPort 后按提示启用蓝牙，或在“控制 → 连接”中使用“蓝牙”。"
+
+#: openpilot/starpilot/ui/disabled_feedback.py
+msgid "Bluetooth is unavailable. Wait for the service and try again."
+msgstr "蓝牙不可用。请等待服务就绪后重试。"
+
+#: openpilot/starpilot/ui/disabled_feedback.py
+msgid "Bluetooth support is not installed on this device."
+msgstr "此设备未安装蓝牙支持。"
+
+#: openpilot/starpilot/ui/onroad.py
+msgid "Boosting"
+msgstr "加速增强中"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Bosch Radar"
+msgstr "Bosch 雷达"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Building"
+msgstr "正在构建"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Building on Jetson"
+msgstr "正在 Jetson 上构建"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Building · {}"
+msgstr "正在构建 · {}"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Built on the Jetson"
+msgstr "已在 Jetson 上构建"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Bus 0"
+msgstr "总线 0"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Bus 2"
+msgstr "总线 2"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "C4 amber signal border on/off"
+msgstr "C4 琥珀色转向灯边框开/关"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "C4 red blind-spot border on/off"
+msgstr "C4 红色盲区边框开/关"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "CALIBRATE"
+msgstr "校准"
+
+#: openpilot/starpilot/ui/preap_live_radar_data.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "CAN error"
+msgstr "CAN 错误"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Calibrate Comma Pedal"
+msgstr "校准 Comma Pedal"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Calibrate Pedal"
+msgstr "校准踏板"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Calibrated"
+msgstr "已校准"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Calibration is not available for this car."
+msgstr "此车辆不支持校准。"
+
+#: openpilot/starpilot/car/tesla/pedal_capture.py
+msgid "Calibration runs only in Park with the car stopped. Put the car in Park and try again."
+msgstr "校准仅在车辆停止并挂入 P 挡时进行。请挂入 P 挡后重试。"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Calibration saved"
+msgstr "校准已保存"
+
+#: openpilot/starpilot/car/tesla/pedal_capture.py
+msgid "Calibration took longer than 90 seconds. Try again."
+msgstr "校准耗时超过 90 秒。请重试。"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Calibration was cancelled for safety and nothing was changed. Put the car in Park and try again."
+msgstr "为安全起见已取消校准，未做任何更改。请挂入 P 挡后重试。"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Calibration was not saved"
+msgstr "校准未保存"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "Camera Settings"
+msgstr "摄像头设置"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Camera View: next choice"
+msgstr "摄像头视角：切换到下一项"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "Camera region editor"
+msgstr "摄像头区域编辑器"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Cancel, running out of time (90 seconds), the car moving, or leaving the screen all leave your current calibration exactly as it was. Pedal longitudinal needs a calibrated pedal."
+msgstr "取消、超时（90 秒）、车辆移动或离开此界面，都会让当前校准保持原样。踏板纵向控制需要已校准的踏板。"
+
+#: openpilot/starpilot/car/tesla/pedal_capture.py
+msgid "Cancelled. The saved calibration was not changed."
+msgstr "已取消。已保存的校准未更改。"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Cannot calibrate"
+msgstr "无法校准"
+
+#: openpilot/starpilot/ui/disabled_feedback.py
+msgid "Cannot read Bluetooth power. Reopen settings and try again."
+msgstr "无法读取蓝牙电源状态。请重新打开设置后重试。"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+msgid "Car (optional)"
+msgstr "车辆（可选）"
+
+#: openpilot/starpilot/ui/preap_live_radar.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "Car config"
+msgstr "车辆配置"
+
+#: openpilot/starpilot/galaxy/settings.py
+msgid "Change this on the device"
+msgstr "请在设备上更改此项"
+
+#: openpilot/starpilot/galaxy/settings.py
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Change this on the device screen. Pedal and radar hardware setup is device-only (as NAP)."
+msgstr "请在设备屏幕上更改。踏板和雷达硬件设置只能在设备上进行（与 NAP 相同）。"
+
+#: openpilot/starpilot/ui/software_update.py
+msgid "Check for an available update first."
+msgstr "请先检查是否有可用更新。"
+
+#: openpilot/starpilot/ui/disabled_feedback.py
+msgid "Checking Bluetooth. Wait for the adapter status and try again."
+msgstr "正在检查蓝牙。请等待适配器状态更新后重试。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+#: openpilot/starpilot/ui/sounds_owner.py
+msgid "Chimes once for a vehicle in the blind spot on the side you’re signaling toward."
+msgstr "当您打转向灯一侧的盲区有车时，提示音响一次。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+#: openpilot/starpilot/ui/sounds_owner.py
+msgid "Chimes once when signaling toward an occupied blind spot with steering assistance off or paused."
+msgstr "转向辅助关闭或暂停时，向盲区有车的一侧打转向灯，提示音响一次。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Choose a destination and start a route."
+msgstr "选择目的地并开始路线。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Choose navigation sources and preferences."
+msgstr "选择导航来源和偏好设置。"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "Choose shortcuts for your driving screen"
+msgstr "为驾驶界面选择快捷方式"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "Choose when the camera preview appears"
+msgstr "选择摄像头预览的显示时机"
+
+#: openpilot/starpilot/ui/starpilot_settings_adapter_large.py
+#: openpilot/starpilot/ui/toggles_state.py
+msgid "Close the driver camera and wait for Offroad to change driving side."
+msgstr "请关闭驾驶员摄像头并等待进入停车状态后再更改驾驶侧。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+msgid "Close the driver camera and wait for Offroad to reset driver monitoring."
+msgstr "请关闭驾驶员摄像头并等待进入停车状态，再重置驾驶员监控。"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "Configure adjacent spot monitoring"
+msgstr "配置盲区监测"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "Configure cloud services and remote access"
+msgstr "配置云服务和远程访问"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "Configure parked motion monitoring"
+msgstr "配置驻车动作监测"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Confirm limits: next choice"
+msgstr "确认限速：切换到下一项"
+
+#: openpilot/starpilot/ui/starpilot_settings_adapter_large.py
+msgid "Connect a recognized vehicle first."
+msgstr "请先连接已识别的车辆。"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Connecting to Jetson"
+msgstr "正在连接 Jetson"
+
+#: openpilot/starpilot/galaxy/web/js/controls-category-selector.js
+msgid "Controls categories"
+msgstr "控制类别"
+
+#: openpilot/starpilot/galaxy/web/js/controls-category-selector.js
+msgid "Controls category"
+msgstr "控制类别"
+
+#: openpilot/starpilot/galaxy/web/js/layout-preview.js
+msgid "Cruising"
+msgstr "巡航中"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Curve Speed Controller on/off"
+msgstr "弯道速度控制器开/关"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Curve Speed Controller pause while following on/off"
+msgstr "弯道速度控制器跟车时暂停开/关"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Custom Following and Jerk on/off"
+msgstr "自定义跟车与急动度开/关"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Dashcam only"
+msgstr "仅行车记录仪"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Detected on bus 0"
+msgstr "已在总线 0 上检测到"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Detected on bus 2"
+msgstr "已在总线 2 上检测到"
+
+#: openpilot/starpilot/ui/device_state.py
+msgid "Device service unavailable. Reopen Device settings."
+msgstr "设备服务不可用。请重新打开设备设置。"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "Disable Tesla Co-op Steering the next time the car starts?"
+msgstr "下次启动车辆时停用 Tesla 协同转向？"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/toggles.py
+msgid "Disengage before changing this setting."
+msgstr "请脱离后再更改此设置。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Disengage first"
+msgstr "请先脱离"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/toggles.py
+msgid "Disengage to change recording."
+msgstr "请脱离后再更改录制设置。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+msgid "Disengage to reset calibration."
+msgstr "请脱离后再重置校准。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Download and manage offline maps."
+msgstr "下载并管理离线地图。"
+
+#: openpilot/starpilot/ui/runtime_models.py
+msgid "Download models"
+msgstr "下载模型"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Download stalled"
+msgstr "下载停滞"
+
+#: openpilot/starpilot/galaxy/web/js/drive-stats.js
+msgid "Drive history change timed out. Checking saved status…"
+msgstr "行驶记录更改超时，正在核对已保存的状态…"
+
+#: openpilot/starpilot/galaxy/web/js/drive-stats.js
+msgid "Drive history could not be updated. Checking saved status…"
+msgstr "无法更新行驶记录，正在核对已保存的状态…"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Driver Camera on Reverse on/off"
+msgstr "倒车时显示驾驶员摄像头开/关"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/toggles.py
+msgid "Driver camera recording is locked by policy."
+msgstr "驾驶员摄像头录制已被策略锁定。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/toggles.py
+msgid "Driver monitoring is locked on this device."
+msgstr "此设备已锁定驾驶员监控。"
+
+#: openpilot/starpilot/ui/starpilot_settings_adapter_large.py
+msgid "Driving personality requires openpilot longitudinal control."
+msgstr "驾驶风格需要 openpilot 纵向控制。"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "Edit speed and following curves"
+msgstr "编辑速度与跟车曲线"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Enable Always On Lateral setting on/off"
+msgstr "启用全时横向控制设置开/关"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "Enable Tesla Co-op Steering the next time the car starts?"
+msgstr "下次启动车辆时启用 Tesla 协同转向？"
+
+#: openpilot/starpilot/navigation/owner.py
+msgid "Enable navigation before starting a route"
+msgstr "请先启用导航，再开始路线"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Encourages End to End to always reach the set speed."
+msgstr "促使端到端模式始终达到设定速度。"
+
+#: openpilot/system/ui/widgets/keyboard.py
+msgid "Enter at least {} characters to continue."
+msgstr "请至少输入 {} 个字符以继续。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Factor {} / zero {}"
+msgstr "系数 {} / 零点 {}"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Factor {} / zero {} · Last seen on bus {}"
+msgstr "系数 {} / 零点 {} · 上次在总线 {} 上检测到"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Failed"
+msgstr "失败"
+
+#: openpilot/starpilot/ui/preap_live_radar_data.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "Fault"
+msgstr "故障"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Feet off both pedals"
+msgstr "双脚离开两个踏板"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Fetch"
+msgstr "获取"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Fetching version metadata…"
+msgstr "正在获取版本元数据…"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Finalize"
+msgstr "完成"
+
+#: openpilot/starpilot/ui/disabled_feedback.py
+msgid "Finish or cancel the current pairing before changing Bluetooth."
+msgstr "请先完成或取消当前配对，再更改蓝牙。"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "Fitting the cable"
+msgstr "安装线束"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+msgid "For troubleshooting. Limits StarPilot features and can restore factory cruise control on the next drive."
+msgstr "用于故障排查。会限制 StarPilot 功能，并可能在下次行驶时恢复原厂巡航控制。"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+msgid "Forget the car on the comma: Bluetooth under Controls → Connections → Forget."
+msgstr "在 comma 上忘记该车辆：在“控制 → 连接”中打开“蓝牙”，点按“忘记”。"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "From the next car start, braking also stops steering assistance."
+msgstr "从下次启动车辆起，刹车也会停止转向辅助。"
+
+#: openpilot/starpilot/ui/preap_live_radar_data.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "Frozen"
+msgstr "已冻结"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Full press"
+msgstr "按到底"
+
+#: openpilot/starpilot/galaxy/web/data/catalog.json
+#: openpilot/starpilot/galaxy/web/js/galaxy.js
+msgid "Galaxy Access & App"
+msgstr "Galaxy 访问与应用"
+
+#: openpilot/starpilot/ui/galaxy_access.py
+msgid "Galaxy is already paired."
+msgstr "Galaxy 已配对。"
+
+#: openpilot/starpilot/galaxy/live_camera.py
+msgid "Getting relay credentials from Cloudflare. Try again in a few seconds."
+msgstr "正在从 Cloudflare 获取中继凭据。请几秒后重试。"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "Glass highlight"
+msgstr "玻璃高光"
+
+#: openpilot/starpilot/favorites/actions.py
+msgid "Go to Home: {}"
+msgstr "前往家：{}"
+
+#: openpilot/starpilot/favorites/actions.py
+msgid "Go to Saved place"
+msgstr "前往已保存地点"
+
+#: openpilot/starpilot/favorites/actions.py
+msgid "Go to Work: {}"
+msgstr "前往公司：{}"
+
+#: openpilot/starpilot/favorites/actions.py
+msgid "Go to {}"
+msgstr "前往 {}"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Guided calibration. Put the car in Park with the ignition on. Keep your foot off the accelerator and brake pedals, then follow the screen. Cancel leaves the current calibration unchanged."
+msgstr "引导式校准。请将车辆挂入 P 挡并打开点火开关。脚离开加速踏板和刹车踏板，然后按屏幕提示操作。取消将保持当前校准不变。"
+
+#: openpilot/starpilot/ui/preap_live_radar.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "HW fault"
+msgstr "硬件故障"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Half press"
+msgstr "半按"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "Hardware"
+msgstr "硬件"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Hold left"
+msgstr "向左拨动并按住"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Hold right"
+msgstr "向右拨动并按住"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Ignore Radar Hardware Fault"
+msgstr "忽略雷达硬件故障"
+
+#: openpilot/starpilot/ui/slc_policy_feature.py
+msgid "Ignore vision limits below"
+msgstr "忽略低于此值的视觉限速"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Ignores speed limits below this speed when detected by the camera. Off accepts all detected speeds."
+msgstr "摄像头检测到的限速低于此值时将被忽略。设为关闭则接受所有检测到的限速。"
+
+#: openpilot/starpilot/ui/runtime_models.py
+msgid "Include Chestnut (external GPU)"
+msgstr "包括 Chestnut（外接 GPU）"
+
+#: openpilot/starpilot/ui/onroad_customization.py
+msgid "Invalid border animation preference"
+msgstr "边框动画偏好无效"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Invalid bulk download request"
+msgstr "批量下载请求无效"
+
+#: openpilot/starpilot/ui/onroad_customization.py
+msgid "Invalid camera highlight preference"
+msgstr "摄像头高光偏好无效"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Jetlink runs models from its own list; choose one under Jetson"
+msgstr "JetLink 使用自己的模型列表运行模型；请在 Jetson 下选择一个"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Jetlink's model list isn't on the comma yet. It downloads when Jetlink is on and the comma is online."
+msgstr "JetLink 的模型列表尚未下载到 comma。开启 JetLink 且 comma 联网后会自动下载。"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Jetson downloading"
+msgstr "Jetson 下载中"
+
+#: openpilot/starpilot/ui/appearance_owner.py
+msgid "Keep the gradient without sweeps or glow. Overrides Reduce."
+msgstr "保留渐变，不显示扫光或光晕。优先于“减少边框动画”。"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Keep your foot off the accelerator and brake pedals"
+msgstr "脚离开加速踏板和刹车踏板"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Keep your foot off the accelerator and brake pedals until the check mark appears. {} s left."
+msgstr "脚离开加速踏板和刹车踏板，直到出现对勾。剩余 {} 秒。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Keeps the gradient without sweeps or glow. Overrides Reduce."
+msgstr "保留渐变，不显示扫光或光晕。优先于“减少边框动画”。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Keeps turn-by-turn as the turn icon on the comma screen until a turn, maneuver or lane change is coming up."
+msgstr "在 comma 屏幕上将逐向导航收起为转弯图标，直到即将转弯、执行导航操作或变道时才展开。"
+
+#: openpilot/starpilot/ui/preap_live_radar.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "Lamps"
+msgstr "指示灯"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Lane Centering on/off"
+msgstr "车道居中开/关"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Lane Centering pause on signal on/off"
+msgstr "车道居中转向灯时暂停开/关"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Last seen on bus 0"
+msgstr "上次在总线 0 上检测到"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Last seen on bus 2"
+msgstr "上次在总线 2 上检测到"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Lead Indicator on/off"
+msgstr "前车指示开/关"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Lead Info: next choice"
+msgstr "前车信息：切换到下一项"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Lets Enhanced Stops use model-predicted stops at traffic lights."
+msgstr "允许增强停车在红绿灯处使用模型预测的停车点。"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "Light steering input adjusts the assisted steering angle."
+msgstr "轻微的转向输入会调整辅助转向角度。"
+
+#: openpilot/starpilot/ui/appearance_owner.py
+msgid "Light wheel with brake lights"
+msgstr "方向盘随刹车灯变红"
+
+#: openpilot/starpilot/ui/preap_live_radar.py
+#: openpilot/starpilot/ui/preap_radar_feature.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "Live Radar"
+msgstr "实时雷达"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Loading on Jetson"
+msgstr "正在 Jetson 上加载"
+
+#: openpilot/starpilot/galaxy/starport_send.py
+msgid "Logs sent."
+msgstr "日志已发送。"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "Manage preferences for this browser"
+msgstr "管理此浏览器的偏好设置"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Measured from this pedal (Calibrate Pedal). \"Not set\" clears it and turns the pedal off."
+msgstr "由此踏板测量得出（见“Calibrate Pedal”）。选择“未设置”会清除校准并关闭踏板。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Mirrors radar left/right (NAP)."
+msgstr "左右镜像雷达数据（NAP）。"
+
+#: openpilot/starpilot/car/tesla/radar_settings.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "Model S facelift"
+msgstr "Model S 改款后"
+
+#: openpilot/starpilot/car/tesla/radar_settings.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "Model S pre-facelift"
+msgstr "Model S 改款前"
+
+#: openpilot/starpilot/ui/models_state.py
+msgid "Model action unavailable. Check compatibility and refresh the catalog."
+msgstr "模型操作不可用。请检查兼容性并刷新目录。"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Model pairs run both models on the comma or Chestnut; Jetlink runs one model on the Jetson"
+msgstr "模型对会在 comma 或 Chestnut 上同时运行两个模型；JetLink 在 Jetson 上只运行一个模型"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Models a Jetson can run over Jetlink. The comma copies the one you pick to the Jetson, which builds it."
+msgstr "可通过 JetLink 在 Jetson 上运行的模型。comma 会把您选择的模型复制到 Jetson，由 Jetson 进行构建。"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Models a Jetson can run over Jetlink. Turn on Jetlink above to use one."
+msgstr "可通过 JetLink 在 Jetson 上运行的模型。请先在上方开启 JetLink 再使用。"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Models built for Chestnut."
+msgstr "为 Chestnut 构建的模型。"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Models built for Chestnut. No Chestnut is detected; downloads are kept for later."
+msgstr "为 Chestnut 构建的模型。未检测到 Chestnut；已下载的模型会保留以备后用。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Navigation Setup"
+msgstr "导航设置"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Needs calibration"
+msgstr "需要校准"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Needs calibration (last try failed)"
+msgstr "需要校准（上次尝试失败）"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/wifi_ui.py
+msgid "Network out of range. Move closer or choose a different network."
+msgstr "网络超出范围。请靠近一些或选择其他网络。"
+
+#: openpilot/starpilot/ui/disabled_feedback.py
+msgid "No Bluetooth adapter detected. Check the adapter and try again."
+msgstr "未检测到蓝牙适配器。请检查适配器后重试。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "No answer from the radar"
+msgstr "雷达无响应"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "No complete calibration in 90 seconds"
+msgstr "90 秒内未完成校准"
+
+#: openpilot/starpilot/ui/models_state.py
+msgid "No missing models are available to download. Refresh the catalog to check again."
+msgstr "没有可下载的缺失模型。请刷新目录再次检查。"
+
+#: openpilot/starpilot/ui/preap_live_radar.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "No radar tracks"
+msgstr "无雷达目标"
+
+#: openpilot/starpilot/ui/replay_settings.py
+msgid "No segments available. Choose another route."
+msgstr "没有可用片段。请选择其他路线。"
+
+#: openpilot/starpilot/ui/preap_live_radar_data.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "No tracks"
+msgstr "无目标"
+
+#: openpilot/starpilot/ui/preap_live_radar.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "No tracks in the alignment area"
+msgstr "对准区域内无目标"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Not calibrated"
+msgstr "未校准"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Not detected (calibrated)"
+msgstr "未检测到（已校准）"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Not detected: the car has not heard the pedal. Needs calibration: pedal heard, run Calibrate before longitudinal. Recalibrate: the saved pedal scale is out of range, calibrate again. Calibrated: detected and calibrated."
+msgstr "未检测到：车辆未收到踏板信号。需要校准：已收到踏板信号，请在使用纵向控制前运行校准。需重新校准：已保存的踏板比例超出范围，请重新校准。已校准：已检测到并完成校准。"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Nothing was changed. Your previous calibration is still in use."
+msgstr "未做任何更改。仍在使用您之前的校准。"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Nudge left"
+msgstr "向左拨动"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Nudge right"
+msgstr "向右拨动"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Off (calibrate the pedal first)"
+msgstr "关闭（请先校准踏板）"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "One sweep per state change. Boost and curve glows still play."
+msgstr "每次状态变化仅扫光一次。加速增强和弯道光晕仍会播放。"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+msgid "Only if your car keeps its own screen: open its Bluetooth pairing screen, then tap Pair car."
+msgstr "仅当您的车辆保留自身屏幕时：打开车辆的蓝牙配对界面，然后点按“配对车辆”。"
+
+#: openpilot/starpilot/galaxy/web/js/starport-guided.js
+msgid "Open your car’s Bluetooth pairing screen, then tap Pair car."
+msgstr "打开车辆的蓝牙配对界面，然后点按“配对车辆”。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Openpilot drives the pedal; needs a usable calibration."
+msgstr "openpilot 控制踏板；需要可用的校准。"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "Overrides Reduce. Keeps the gradient, side indicators and widget bar movement without sweeps or glow."
+msgstr "优先于“减少”。保留渐变、侧边指示和组件栏移动，但不显示扫光或光晕。"
+
+#: openpilot/starpilot/ui/galaxy_access.py
+msgid "Pair Galaxy before trying to unpair it."
+msgstr "请先配对 Galaxy，再尝试取消配对。"
+
+#: openpilot/starpilot/galaxy/web/js/starport-guided.js
+#: openpilot/starpilot/galaxy/web/js/starport.js
+msgid "Pair car"
+msgstr "配对车辆"
+
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Pair your adapter first"
+msgstr "请先配对您的适配器"
+
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Pair your car too: this adapter needs the car paired with the comma. Tap Pair car in StarPort setup"
+msgstr "也请配对您的车辆：此适配器需要车辆与 comma 配对。请在 StarPort 设置中点按“配对车辆”"
+
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Pair your car too: {} tried to connect, so tap Pair car in StarPort setup and choose it"
+msgstr "也请配对您的车辆：{} 曾尝试连接，请在 StarPort 设置中点按“配对车辆”并选择它"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Pedal CAN bus"
+msgstr "踏板 CAN 总线"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Pedal CAN bus, adaptive acceleration and the saved calibration."
+msgstr "踏板 CAN 总线、自适应加速和已保存的校准。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Pedal Interceptor"
+msgstr "踏板拦截器"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Pedal cruise"
+msgstr "踏板巡航"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Pedal cruise only (NAP)."
+msgstr "仅用于踏板巡航（NAP）。"
+
+#: openpilot/starpilot/car/tesla/pedal_capture.py
+msgid "Pedal scale {} is out of range ({} to {}). Check the wiring and try again."
+msgstr "踏板比例 {} 超出范围（{} 至 {}）。请检查接线后重试。"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Pedal scale: {} (1.000 = no adjustment)"
+msgstr "踏板比例：{}（1.000 = 不调整）"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Pedal setup"
+msgstr "踏板设置"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Pedal-less ACC"
+msgstr "无踏板 ACC"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/toggles.py
+msgid "Personality selection is unavailable in Safe Mode."
+msgstr "安全模式下无法选择驾驶风格。"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Picked; it becomes active once the Jetson has built it"
+msgstr "已选择；Jetson 构建完成后即会启用"
+
+#: openpilot/starpilot/ui/sounds_owner.py
+msgid "Play a chime when a new speed limit needs your confirmation. Automatic changes stay silent."
+msgstr "当新的限速需要您确认时播放提示音。自动更改不会发出提示音。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Plays a chime when a new speed limit needs your confirmation. Automatic changes stay silent."
+msgstr "当新的限速需要您确认时播放提示音。自动更改不会发出提示音。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Plays one sweep per change and keeps the border glow."
+msgstr "每次变化只播放一次扫光，并保留边框光晕。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Pre-AP status"
+msgstr "Pre-AP 状态"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Press the accelerator fully"
+msgstr "将加速踏板踩到底"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Press the accelerator pedal fully once, then let go"
+msgstr "将加速踏板完全踩到底一次，然后松开"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Press the accelerator pedal slowly all the way down, then let go. {} s left."
+msgstr "缓慢地将加速踏板踩到底，然后松开。剩余 {} 秒。"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Put the car in Park first. Calibration only runs while the car is stopped."
+msgstr "请先挂入 P 挡。校准仅在车辆静止时进行。"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Put the car in Park with the ignition on. Keep your foot off the accelerator and brake pedals. Keep the car stopped for the whole calibration."
+msgstr "请将车辆挂入 P 挡并打开点火开关。脚离开加速踏板和刹车踏板。整个校准过程中请保持车辆静止。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "READ"
+msgstr "读取"
+
+#: openpilot/starpilot/car/tesla/radar_bus_rate.py
+msgid "Radar Bus Fault"
+msgstr "雷达总线故障"
+
+#: openpilot/starpilot/car/tesla/radar_bus_rate.py
+msgid "Radar CAN Interrupt Rate Too High"
+msgstr "雷达 CAN 中断频率过高"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Radar Donor EPAS Type"
+msgstr "雷达来源车 EPAS 类型"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Radar Donor Type"
+msgstr "雷达来源车型"
+
+#: openpilot/starpilot/ui/preap_actions.py
+#: openpilot/starpilot/ui/preap_radar_feature.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "Radar Donor VIN"
+msgstr "雷达来源车 VIN"
+
+#: openpilot/starpilot/car/tesla/pedal_events.py
+msgid "Radar Not Ready"
+msgstr "雷达未就绪"
+
+#: openpilot/starpilot/car/tesla/pedal_events.py
+msgid "Radar Silent"
+msgstr "雷达无信号"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Radar mounted upside down"
+msgstr "雷达倒置安装"
+
+#: openpilot/starpilot/ui/preap_actions.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "Read"
+msgstr "读取"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Read Radar VIN"
+msgstr "读取雷达 VIN"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Read failed"
+msgstr "读取失败"
+
+#: openpilot/starpilot/ui/preap_actions.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "Read the VIN stored in the radar? Keep the car on and parked; engaging stops the read."
+msgstr "读取雷达中存储的 VIN？请保持车辆通电并处于驻车状态；启用驾驶辅助会中止读取。"
+
+#: openpilot/starpilot/ui/preap_live_radar.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "Read-only. openpilot keeps running."
+msgstr "只读。openpilot 保持运行。"
+
+#: openpilot/starpilot/galaxy/web/js/favorites.js
+msgid "Reading Quick Select timed out. Reconnecting automatically…"
+msgstr "读取快捷选择超时，正在自动重新连接…"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Reads the VIN stored in the radar and saves it as the donor VIN. Read only: nothing is written to the radar. Runs with the car on and parked, never while engaged; the first read after setting up the radar waits for the next car start."
+msgstr "读取雷达中存储的 VIN 并保存为来源车 VIN。仅读取：不会向雷达写入任何内容。需在车辆启动并驻车时运行，启用期间绝不运行；设置雷达后的首次读取将等到下次车辆启动时进行。"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Reboot status is unavailable"
+msgstr "重启状态不可用"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Recalibrate: scale out of range"
+msgstr "需重新校准：比例超出范围"
+
+#: openpilot/starpilot/galaxy/web/js/drive-stats.js
+msgid "Reconnecting to drive history…"
+msgstr "正在重新连接行驶记录…"
+
+#: openpilot/starpilot/galaxy/web/js/offline-road-maps.js
+msgid "Reconnecting to offline maps…"
+msgstr "正在重新连接离线地图…"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Reconnecting to the updater…"
+msgstr "正在重新连接更新程序…"
+
+#: openpilot/starpilot/ui/appearance_owner.py
+msgid "Reduce border animations"
+msgstr "减少边框动画"
+
+#: openpilot/starpilot/ui/preap_live_radar.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "Rejects"
+msgstr "拒绝项"
+
+#: openpilot/starpilot/ui/conditional_feature.py
+msgid "Replace the invalid saved stop settings with defaults?"
+msgstr "用默认值替换无效的已保存停车设置？"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Requested"
+msgstr "已请求"
+
+#: openpilot/starpilot/ui/starpilot_settings_adapter_large.py
+msgid "Requires a recognized vehicle with openpilot longitudinal control."
+msgstr "需要已识别且使用 openpilot 纵向控制的车辆。"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Restart was canceled before the update installed."
+msgstr "更新安装前重启已被取消。"
+
+#: openpilot/starpilot/ui/conditional_feature.py
+msgid "Restore stop settings defaults"
+msgstr "恢复停车设置默认值"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Restores the saved stop settings to defaults."
+msgstr "将已保存的停车设置恢复为默认值。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Retrofit radar: on/off, donor car, mounting offset and orientation."
+msgstr "加装雷达：开关、来源车、安装偏移和朝向。"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Right Scroll Wheel"
+msgstr "右侧滚轮"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Right stalk"
+msgstr "右侧拨杆"
+
+#: openpilot/starpilot/ui/preap_live_radar.py
+#: openpilot/starpilot/ui/preap_live_radar_data.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "SGU fault"
+msgstr "SGU 故障"
+
+#: openpilot/starpilot/ui/slc_policy_feature.py
+msgid "SLC skips camera limits below this speed, including real signs. Map and dashboard limits are unchanged."
+msgstr "低于此速度时，SLC 会忽略摄像头识别的限速，包括真实的限速标志。地图和仪表盘限速不受影响。"
+
+#: openpilot/starpilot/ui/toggles_state.py
+msgid "Safe Mode is managed automatically."
+msgstr "安全模式由系统自动管理。"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Save Me status is unavailable"
+msgstr "Save Me 状态不可用"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Saved action no longer available"
+msgstr "已保存的操作不再可用"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Saved calibration"
+msgstr "已保存的校准"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Saved calibration not usable"
+msgstr "已保存的校准不可用"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Saved choices can't be read"
+msgstr "无法读取已保存的选择"
+
+#: openpilot/starpilot/galaxy/defaults_recovery.py
+msgid "Saved settings available for this vehicle. Runtime and hardware state are excluded."
+msgstr "此车辆可用的已保存设置。不包括运行时与硬件状态。"
+
+#: openpilot/starpilot/car/tesla/pedal_capture.py
+msgid "Saved. Used from the next start."
+msgstr "已保存。下次启动时生效。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Saved: applies after restart"
+msgstr "已保存：重启后生效"
+
+#: openpilot/starpilot/galaxy/web/js/favorites.js
+msgid "Saving timed out. Checking saved Quick Select automatically…"
+msgstr "保存超时，正在自动核对已保存的快捷选择…"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout.js
+msgid "Saving timed out. Your edits are kept here while Galaxy checks the saved layout."
+msgstr "保存超时。Galaxy 核对已保存布局期间，您的编辑会保留在此处。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/wifi_ui.py
+msgid "Searching for Wi-Fi. Wait for networks to appear."
+msgstr "正在搜索 Wi-Fi。请等待网络出现。"
+
+#: openpilot/starpilot/galaxy/web/js/controls-category-selector.js
+msgid "Select Cameras"
+msgstr "选择摄像头"
+
+#: openpilot/starpilot/galaxy/web/js/controls-category-selector.js
+msgid "Select Connections"
+msgstr "选择连接"
+
+#: openpilot/starpilot/galaxy/web/js/controls-category-selector.js
+msgid "Select Driving"
+msgstr "选择驾驶"
+
+#: openpilot/starpilot/galaxy/web/js/controls-category-selector.js
+msgid "Select Models"
+msgstr "选择模型"
+
+#: openpilot/starpilot/galaxy/web/js/controls-category-selector.js
+msgid "Select Navigation"
+msgstr "选择导航"
+
+#: openpilot/starpilot/galaxy/web/js/controls-category-selector.js
+msgid "Select Sounds"
+msgstr "选择声音"
+
+#: openpilot/starpilot/galaxy/web/js/controls-category-selector.js
+msgid "Select System"
+msgstr "选择系统"
+
+#: openpilot/starpilot/galaxy/web/js/controls-category-selector.js
+msgid "Select Vehicle"
+msgstr "选择车辆"
+
+#: openpilot/starpilot/galaxy/web/js/controls-category-selector.js
+msgid "Select Visual"
+msgstr "选择视觉"
+
+#: openpilot/starpilot/ui/models_state.py
+msgid "Select a different model and restart before deleting the active model."
+msgstr "删除当前使用的模型前，请先选择其他模型并重启。"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "Select a temporary drive state"
+msgstr "选择临时行驶状态"
+
+#: openpilot/starpilot/galaxy/web/js/home.js
+msgid "Selected model:"
+msgstr "所选模型："
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Sending to Jetson"
+msgstr "正在发送到 Jetson"
+
+#: openpilot/starpilot/ui/preap_live_radar.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "Sensor dirty"
+msgstr "传感器脏污"
+
+#: openpilot/starpilot/galaxy/web/js/sentry.js
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "Sentry Settings"
+msgstr "哨兵设置"
+
+#: openpilot/starpilot/galaxy/web/js/galaxy.js
+msgid "Set up remote access and install the app."
+msgstr "设置远程访问并安装应用。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sets the starting volume of immediate warnings. 0% mutes soft-disable sounds. Emergency warnings remain audible."
+msgstr "设置紧急警告的起始音量。0% 会将软停用提示音静音。危急警告仍会发声。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Sets the starting volume of soft warnings. 0% mutes soft-disable sounds. Emergency warnings remain audible."
+msgstr "设置轻柔警告的起始音量。0% 会将软停用提示音静音。危急警告仍会发声。"
+
+#: openpilot/starpilot/galaxy/web/js/toggle-search.js
+msgid "Setting"
+msgstr "设置"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "Settings Backup & Restore"
+msgstr "设置备份与恢复"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Shift to Park to read"
+msgstr "请挂入 P 挡后读取"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Show Curve status on/off"
+msgstr "显示弯道状态开/关"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout.js
+msgid "Show Lead Indicator"
+msgstr "显示前车指示"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "Show only the turn icon between turns, and pop out when a turn, maneuver or lane change is coming up."
+msgstr "两次转弯之间仅显示转弯图标，即将转弯、执行操作或变道时再弹出。"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Show speed limit signs on/off"
+msgstr "显示限速标志开/关"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Shows the radar live: its tracks on a plot and in a table, its fault lamps, and whether it refuses this car. Use it to check the radar is working and aligned. Read only; openpilot keeps running."
+msgstr "实时显示雷达：以图表和表格显示其目标轨迹、故障指示灯，以及它是否拒绝此车。可用于检查雷达是否正常工作并已对准。仅读取；openpilot 保持运行。"
+
+#: openpilot/starpilot/ui/appearance_owner.py
+msgid "Shrinks to the turn icon until a turn, maneuver or lane change is coming up"
+msgstr "缩小为转向图标，直到即将转弯、执行导航操作或变道时再展开"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Single model only"
+msgstr "仅限单模型"
+
+#: openpilot/starpilot/galaxy/web/js/layout-preview.js
+msgid "Slowing Down"
+msgstr "正在减速"
+
+#: openpilot/starpilot/ui/runtime_models.py
+msgid "Small models only"
+msgstr "仅小模型"
+
+#: openpilot/starpilot/ui/sounds_owner.py
+msgid "Soft-disable sounds are muted. Emergency warnings remain audible."
+msgstr "轻柔警告声已静音。紧急警告仍会发声。"
+
+#: openpilot/starpilot/galaxy/web/js/layout-preview.js
+#: openpilot/starpilot/galaxy/web/js/onroad-layout.js
+msgid "Speed Control Only"
+msgstr "仅速度控制"
+
+#: openpilot/starpilot/ui/sounds_owner.py
+msgid "Speed Limit Changed Alert"
+msgstr "限速变更提示"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Speed Limit Controller on/off"
+msgstr "限速控制器开/关"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Stalled — still working"
+msgstr "进度停滞 — 仍在进行"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "StarPilot may accelerate or brake unexpectedly. It may brake too late for a bend or fail to stop for traffic, red lights or stop signs."
+msgstr "StarPilot 可能会意外加速或刹车。它可能在弯道前刹车过晚，或未能因车流、红灯或停车标志而停车。"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "StarPilot sets the Tesla's cruise speed to match its own. The dashboard can take a second or two to catch up. Use the same speed units on the Tesla and the comma."
+msgstr "StarPilot 会将 Tesla 的巡航速度设为与自身一致。仪表盘可能需要一两秒才能同步。请在 Tesla 和 comma 上使用相同的速度单位。"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "StarPilot widgets"
+msgstr "StarPilot 组件"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "StarPort Options"
+msgstr "StarPort 选项"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "Start the comma only when you press the brake, from the next comma restart?"
+msgstr "从下次 comma 重启起，仅在您踩下刹车时启动 comma？"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "Start the comma when the Tesla powers up, from the next comma restart?"
+msgstr "从下次 comma 重启起，在 Tesla 通电时启动 comma？"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "Starts the comma when the Tesla powers up, including for climate control or accessory power."
+msgstr "Tesla 通电时启动 comma，包括开启空调或附件供电时。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Steering, stock cruise"
+msgstr "转向控制，原厂巡航"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Step 1 of 2"
+msgstr "第 1 步，共 2 步"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Step 1: Keep your foot off the accelerator and brake pedals. openpilot waits until the pedal reading is steady and the car sees no input. This takes about two seconds."
+msgstr "第 1 步：脚离开加速踏板和刹车踏板。openpilot 会等到踏板读数稳定且车辆未检测到任何输入。大约需要两秒。"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Step 2 of 2"
+msgstr "第 2 步，共 2 步"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Step 2: Press the accelerator pedal fully once, slowly, all the way down, then let go. A small twitch is ignored."
+msgstr "第 2 步：缓慢地将加速踏板完全踩到底一次，然后松开。轻微的抖动会被忽略。"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Step {} of {}"
+msgstr "第 {} 步，共 {} 步"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "Stock confidence ball"
+msgstr "原厂置信度小球"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "Stop Always On Lateral when braking from the next car start?"
+msgstr "从下次启动车辆起，刹车时停止全时横向控制？"
+
+#: openpilot/starpilot/ui/appearance_owner.py
+msgid "Sweep once per change. Border glows still play."
+msgstr "每次变化只扫光一次。边框光晕仍会播放。"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "Sync dashboard set speed"
+msgstr "同步仪表盘设定速度"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Tap the Tesla's touchscreen with three fingers."
+msgstr "用三根手指点击 Tesla 的触摸屏。"
+
+#: openpilot/starpilot/galaxy/web/js/controllers.js
+msgid "Target speed ({})"
+msgstr "目标速度（{}）"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Tesla touchscreen"
+msgstr "Tesla 触摸屏"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "Tesla's automatic emergency braking should still work. Do not rely on it or other safety features to prevent a collision."
+msgstr "Tesla 的自动紧急制动应仍可工作。请勿依赖它或其他安全功能来避免碰撞。"
+
+#: openpilot/starpilot/galaxy/starport_send.py
+msgid "Thanks!"
+msgstr "谢谢！"
+
+#: openpilot/starpilot/ui/preap_actions.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "That is not a VIN. Enter 17 letters and digits, or leave it empty."
+msgstr "这不是有效的 VIN。请输入 17 位字母和数字，或留空。"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "The Comma Pedal is not being heard. Turn the car on in Park with the pedal connected, then try again. Pedal CAN bus 2 is the usual install."
+msgstr "未收到 Comma Pedal 的信号。请连接踏板，在 P 挡下打开车辆电源，然后重试。踏板通常安装在 CAN 总线 2 上。"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "The Comma Pedal is ready for openpilot to control your speed."
+msgstr "Comma Pedal 已就绪，openpilot 可以控制您的车速。"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "The Jetson downloads it if it doesn't have it"
+msgstr "如果 Jetson 上没有，Jetson 会自行下载"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "The Tesla uses these to set its following distance."
+msgstr "Tesla 用这些操作设置跟车距离。"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "The Tesla uses these to set its following distance. StarPilot sets its own following distance, so the 1 to 7 distance the Tesla's screen shows when you use them has no effect."
+msgstr "Tesla 用这些操作设置跟车距离。StarPilot 会自行设置跟车距离，因此使用它们时 Tesla 屏幕上显示的 1 至 7 档距离不起作用。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "The VIN of the car the radar came from, if the radar reports a VIN fault. The radar then sees that VIN instead of this car's. Leave it empty for a radar from this car. Typed with the car off; stored on the device only, never in the logs."
+msgstr "雷达来源车的 VIN，在雷达报告 VIN 故障时填写。雷达随后会识别该 VIN，而不是本车的 VIN。若雷达来自本车，请留空。需在熄火时输入；仅保存在设备上，绝不写入日志。"
+
+#: openpilot/starpilot/car/tesla/pedal_capture.py
+msgid "The accelerator pedal barely moved. Press it fully, check the wiring and try again."
+msgstr "加速踏板几乎没有移动。请将其完全踩下，检查接线后重试。"
+
+#: openpilot/starpilot/car/tesla/pedal_capture.py
+msgid "The accelerator was not pressed all the way down. Press it slowly to the floor, then let go and try again."
+msgstr "加速踏板未踩到底。请缓慢将其踩到底，然后松开并重试。"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "The calibration check failed."
+msgstr "校准检查失败。"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "The calibration check failed. Your previous calibration was not changed."
+msgstr "校准检查未通过。您之前的校准未被更改。"
+
+#: openpilot/starpilot/car/tesla/pedal_capture.py
+msgid "The calibration could not be saved and the old one could not be cleared. Set Pedal calibration to Not set and keep the pedal off."
+msgstr "无法保存校准，也无法清除旧校准。请将“踏板校准”设为“未设置”，并保持踏板功能关闭。"
+
+#: openpilot/starpilot/car/tesla/pedal_capture.py
+msgid "The calibration could not be saved. Try again."
+msgstr "无法保存校准。请重试。"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "The car moved"
+msgstr "车辆发生了移动"
+
+#: openpilot/starpilot/car/tesla/pedal_capture.py
+msgid "The car saw the accelerator before the pedal interceptor reading moved. Check the wiring and try again."
+msgstr "车辆在踏板拦截器读数变化之前就检测到了加速踏板。请检查接线后重试。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "The car the radar came from (BogPilot's Radar Donor Type, default pre-facelift). It is sent to the radar as its mounting position; if it does not match, the radar can refuse the car and openpilot then follows camera leads only."
+msgstr "雷达的来源车（即 BogPilot 的 Radar Donor Type，默认为改款前车型）。该值会作为安装位置发送给雷达；若不匹配，雷达可能拒绝此车，此时 openpilot 只跟随摄像头识别的前车。"
+
+#: openpilot/starpilot/galaxy/starport_send.py
+msgid "The device snapshot was left out to fit Discord's 10 MB limit."
+msgstr "为符合 Discord 10 MB 的大小限制，已省略设备快照。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "The guided calibration is running."
+msgstr "引导校准正在进行。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "The interceptor's bus (normally 2)."
+msgstr "拦截器所在的总线（通常为 2）。"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "The last update check could not be confirmed. Check for updates again."
+msgstr "无法确认上次的更新检查。请再次检查更新。"
+
+#: openpilot/starpilot/car/tesla/pedal_capture.py
+msgid "The measured calibration would be refused at startup ({}). Try again."
+msgstr "测得的校准值会在启动时被拒绝（{}）。请重试。"
+
+#: openpilot/starpilot/car/tesla/pedal_capture.py
+msgid "The pedal interceptor is not being heard on its CAN bus. Check the bus setting and the wiring, then try again."
+msgstr "在其 CAN 总线上未收到踏板拦截器的信号。请检查总线设置和接线，然后重试。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "The pedal is detected when the car is on and its 0x552 feedback is heard."
+msgstr "车辆启动且收到踏板的 0x552 反馈时，即可检测到踏板。"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "The pedal is not being heard right now. Check its connection. {} s left."
+msgstr "当前未收到踏板信号。请检查其连接。剩余 {} 秒。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "The pedal is on but its saved calibration is not usable (see Comma Pedal). Calibrate it or turn the Pedal Interceptor off."
+msgstr "踏板已开启，但其已保存的校准不可用（见 Comma Pedal）。请校准踏板或关闭踏板拦截器。"
+
+#: openpilot/starpilot/car/tesla/pedal_capture.py
+msgid "The saved pedal CAN bus setting is invalid. Set it to Bus 2 (or Bus 0) and try again."
+msgstr "已保存的踏板 CAN 总线设置无效。请将其设为总线 2（或总线 0）后重试。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "The saved radar settings are invalid. Repair them in Bosch Radar below."
+msgstr "已保存的雷达设置无效。请在下方“Bosch 雷达”中修复。"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "The seller supports left-hand-drive Model 3 and Model Y with HW3 or HW4 only. See the install guide for the harness and right A-pillar connections. Detection runs at car startup."
+msgstr "卖家仅支持配备 HW3 或 HW4 的左舵 Model 3 和 Model Y。线束及右侧 A 柱的连接方式请参阅安装指南。车辆启动时进行检测。"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "The soft shine on the round camera bubble."
+msgstr "圆形摄像头气泡上的柔和光泽。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "The steering rack of the car the radar came from (NAP's Donor EPAS Type, default Bosch L538). It is sent to the radar with its position."
+msgstr "雷达来源车的转向机（即 NAP 的 Donor EPAS Type，默认为 Bosch L538）。该值会与安装位置一起发送给雷达。"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout-template.js
+msgid "The stock confidence ball replaces the slowdown icon on the road."
+msgstr "原厂置信度小球会取代路面上的减速图标。"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "The tap still controls steering for this drive. Your new choice applies at the next car start."
+msgstr "本次行程中，该点击仍控制转向。您的新选择将在下次启动车辆时生效。"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "These only work while cruise control is already on. With cruise off, a short pull starts cruise control instead. Holding the stalk down selects the dashboard speed limit."
+msgstr "这些操作仅在巡航控制已开启时有效。巡航关闭时，短拉一下会改为启动巡航控制。向下按住拨杆会选择仪表盘显示的限速。"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "These only work while cruise control is already on. With cruise off, a short pull starts cruise control instead. Holding the stalk down sets the Tesla's cruise speed to the limit the Tesla detects. With Speed Limit Controller and Sync dashboard set speed on, StarPilot's limit plus offset replaces it."
+msgstr "这些操作仅在巡航控制已开启时有效。巡航关闭时，短拉一下会改为启动巡航控制。向下按住拨杆会将 Tesla 的巡航速度设为 Tesla 检测到的限速。开启限速控制器和“同步仪表盘设定速度”后，将改用 StarPilot 的限速加偏移量。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/__init__.py
+msgid "This device does not support eSIM. Use Wi-Fi to connect."
+msgstr "此设备不支持 eSIM。请使用 Wi-Fi 连接。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/esim_ui.py
+msgid "This eSIM action is locked. Check your cellular plan."
+msgstr "此 eSIM 操作已锁定。请检查您的蜂窝网络套餐。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/esim_ui.py
+msgid "This eSIM is already active."
+msgstr "此 eSIM 已处于启用状态。"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "This enables Driving Modes, Driving Personalities, Speed Limit Controller and Curve Speed Controller."
+msgstr "此功能将启用驾驶模式、驾驶风格、限速控制器和弯道速度控制器。"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "This enables Driving Modes, Driving Personalities, Speed Limit Controller, Curve Speed Controller and Sync dashboard set speed (with the CAN add-on cable)."
+msgstr "此功能将启用驾驶模式、驾驶风格、限速控制器、弯道速度控制器和同步仪表盘设定速度（需配合 CAN 附加线束）。"
+
+#: openpilot/starpilot/ui/models_state.py
+msgid "This model is already active."
+msgstr "此模型已在使用中。"
+
+#: openpilot/starpilot/galaxy/flm_acceptance.py
+msgid "This older partial-drive finding needs a fresh review. No adjustment was saved."
+msgstr "这条较早的部分行程发现需要重新评估。未保存任何调整。"
+
+#: openpilot/starpilot/ui/disabled_feedback.py
+msgid "This option is unavailable. Check its requirements in Settings."
+msgstr "此选项不可用。请在设置中查看其要求。"
+
+#: openpilot/starpilot/ui/starpilot_settings_adapter_large.py
+msgid "This setting is locked by device policy."
+msgstr "此设置已被设备策略锁定。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "This setup was not accepted. The startup log record tesla_preap_pedal_calibration has details."
+msgstr "此设置未被接受。详情请查看启动日志记录 tesla_preap_pedal_calibration。"
+
+#: openpilot/starpilot/ui/software_options.py
+msgid "This version is unavailable. Choose another version."
+msgstr "此版本不可用。请选择其他版本。"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Three-finger tap"
+msgstr "三指点击"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Timed out"
+msgstr "已超时"
+
+#: openpilot/starpilot/ui/preap_live_radar.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "Tracks"
+msgstr "目标"
+
+#: openpilot/starpilot/galaxy/web/index.html
+msgid "Try Reconnecting Now"
+msgstr "立即尝试重新连接"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "Turn off Alpha Longitudinal from the next car start? Traffic-Aware Cruise Control will control the speed again."
+msgstr "从下次启动车辆起关闭 Alpha 纵向控制？届时将重新由交通感知巡航控制控制车速。"
+
+#: openpilot/starpilot/ui/models_state.py
+msgid "Turn off Model Randomizer to choose a model."
+msgstr "请关闭模型随机器以选择模型。"
+
+#: openpilot/starpilot/galaxy/settings.py
+msgid "Turn off Safe Mode? Saved StarPilot features, including supported acceleration and braking control, may resume on the next drive."
+msgstr "关闭安全模式？已保存的 StarPilot 功能（包括受支持的加速和制动控制）可能会在下次行驶时恢复。"
+
+#: openpilot/starpilot/ui/appearance_owner.py
+msgid "Turn off border animations"
+msgstr "关闭边框动画"
+
+#: openpilot/starpilot/ui/disabled_feedback.py
+msgid "Turn off the car and wait for Offroad before changing this setting."
+msgstr "请关闭车辆并等待进入停车状态，再更改此设置。"
+
+#: openpilot/starpilot/ui/disabled_feedback.py
+msgid "Turn off the car and wait for Offroad to change Bluetooth."
+msgstr "请关闭车辆并等待进入停车状态，再更改蓝牙。"
+
+#: openpilot/starpilot/ui/appearance_owner.py
+msgid "Turn off the car and wait for Offroad to change border animations."
+msgstr "请关闭车辆并等待进入停车状态，再更改边框动画。"
+
+#: openpilot/starpilot/ui/starpilot_settings_adapter_large.py
+msgid "Turn off the car and wait for Offroad to change developer settings."
+msgstr "请熄火并等待进入停车状态后再更改开发者设置。"
+
+#: openpilot/starpilot/ui/models_state.py
+msgid "Turn off the car and wait for Offroad to change this model setting."
+msgstr "请关闭车辆并等待进入停车状态，再更改此模型设置。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/developer.py
+#: openpilot/starpilot/ui/starpilot_settings_adapter_large.py
+msgid "Turn off the car and wait for Offroad to change this setting."
+msgstr "请熄火并等待进入停车状态后再更改此设置。"
+
+#: openpilot/starpilot/ui/galaxy_access.py
+msgid "Turn off the car and wait for Offroad to manage pairing."
+msgstr "请关闭车辆并等待进入停车状态，再管理配对。"
+
+#: openpilot/starpilot/ui/software_update.py
+msgid "Turn off the car and wait for Offroad to manage updates."
+msgstr "请熄火并等待进入停车状态后再管理更新。"
+
+#: openpilot/starpilot/ui/vehicle_compact.py
+msgid "Turn off the car and wait for Offroad to select a vehicle."
+msgstr "请熄火并等待进入停车状态后再选择车辆。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/network_layout.py
+msgid "Turn off the hotspot and connect to Wi-Fi to change metering."
+msgstr "请关闭热点并连接 Wi-Fi 后再更改计量设置。"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "Turn on Alpha Longitudinal from the next car start?"
+msgstr "从下次启动车辆起开启 Alpha 纵向控制？"
+
+#: openpilot/starpilot/ui/disabled_feedback.py
+msgid "Turn on Bluetooth before connecting a device."
+msgstr "请先打开蓝牙，再连接设备。"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Turn on Jetlink to use this on a Jetson"
+msgstr "开启 JetLink 后即可在 Jetson 上使用"
+
+#: openpilot/starpilot/galaxy/settings.py
+msgid "Turn on Safe Mode? This limits StarPilot features and may return acceleration and braking to factory cruise control on the next drive."
+msgstr "开启安全模式？这会限制 StarPilot 功能，并可能在下次行驶时将加速和制动交还给原厂巡航控制。"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Turn on Sync dashboard set speed in Vehicle Settings to use this action."
+msgstr "请在车辆设置中开启“同步仪表盘设定速度”以使用此操作。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Turn on after calibrating the pedal."
+msgstr "请在校准踏板后开启。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Turn on only if a Tesla Bosch radar is fitted on the radar bus. Radar leads then feed openpilot. If the radar reports a fault or stops answering, openpilot will not engage and shows an alert."
+msgstr "仅在雷达总线上装有 Tesla Bosch 雷达时开启。开启后，雷达识别的前车数据将提供给 openpilot。若雷达报告故障或停止响应，openpilot 将无法启用并显示警报。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Turn on only if the radar keeps reporting a hardware fault while it works. openpilot can then engage, but radar points stay out of speed control: it follows camera leads and shows the radar-not-ready warning. Other radar faults are unchanged."
+msgstr "仅在雷达正常工作却持续报告硬件故障时开启。开启后 openpilot 可以启用，但雷达点不参与速度控制：它只跟随摄像头识别的前车，并显示雷达未就绪警告。其他雷达故障不受影响。"
+
+#: openpilot/starpilot/ui/feature_settings_owner.py
+msgid "Turn on the car and wait for vehicle identification."
+msgstr "请打开车辆电源并等待车辆识别完成。"
+
+#: openpilot/starpilot/ui/preap_actions.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "Turn the car off to change the donor VIN."
+msgstr "请熄火后再更改来源车 VIN。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Turns the wheel red when the car reports its brake lights are on. Replaces acceleration colors."
+msgstr "车辆报告刹车灯亮起时，方向盘图标变为红色。将替代加速颜色。"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Unassigned"
+msgstr "未分配"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Unreadable saved settings"
+msgstr "无法读取已保存的设置"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/wifi_ui.py
+msgid "Unsupported security. Choose a different network."
+msgstr "不支持的安全类型。请选择其他网络。"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Update controls are unavailable until the device confirms it is parked."
+msgstr "设备确认已驻车前，更新控制不可用。"
+
+#: openpilot/starpilot/galaxy/software_operations.py
+msgid "Update settings are unavailable"
+msgstr "更新设置不可用"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "Use StarPilot Widgets on/off"
+msgstr "使用 StarPilot 组件开/关"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "Use StarPilot's set speed for Tesla cruise control?"
+msgstr "将 StarPilot 的设定速度用于 Tesla 巡航控制？"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Use on Jetson"
+msgstr "在 Jetson 上使用"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Use on Jetson · {}"
+msgstr "在 Jetson 上使用 · {}"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "Use the Tesla's cruise speed as StarPilot's set speed?"
+msgstr "将 Tesla 的巡航速度用作 StarPilot 的设定速度？"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Use {} on the Jetson"
+msgstr "在 Jetson 上使用 {}"
+
+#: openpilot/starpilot/car/tesla/pedal_events.py
+msgid "Using Camera Lead"
+msgstr "使用摄像头识别前车"
+
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Using a wireless adapter? Choose Wireless adapter and pair the adapter first, then tap Pair car to pair this car."
+msgstr "使用无线适配器？请选择“无线适配器”并先配对适配器，然后点按“配对车辆”来配对这辆车。"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "V-ASM Settings"
+msgstr "V-ASM 设置"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Vehicle Selection is set to a fixed car. Set it to Auto: this car must be identified from its CAN traffic."
+msgstr "“车辆选择”已设为固定车型。请将其设为“自动”：此车必须通过其 CAN 通信来识别。"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Verify"
+msgstr "校验"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "View live driving data"
+msgstr "查看实时驾驶数据"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/wifi_ui.py
+msgid "Wait for Wi-Fi to finish connecting."
+msgstr "请等待 Wi-Fi 完成连接。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/wifi_ui.py
+msgid "Wait for Wi-Fi to forget this network."
+msgstr "请等待 Wi-Fi 忘记此网络。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/esim_ui.py
+msgid "Wait for cellular service and check eSIM availability."
+msgstr "请等待蜂窝网络服务就绪，并检查 eSIM 是否可用。"
+
+#: openpilot/starpilot/ui/galaxy_access.py
+msgid "Wait for pairing to finish."
+msgstr "请等待配对完成。"
+
+#: openpilot/starpilot/ui/replay_settings.py
+#: openpilot/starpilot/ui/umbra/umbra_replay_menu.py
+msgid "Wait for replay to finish loading."
+msgstr "请等待回放加载完成。"
+
+#: openpilot/starpilot/ui/replay_settings.py
+msgid "Wait for replay to load while parked."
+msgstr "请在驻车时等待回放加载。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/developer.py
+#: openpilot/starpilot/ui/starpilot_settings_adapter_large.py
+msgid "Wait for the SSH key request to finish."
+msgstr "请等待 SSH 密钥请求完成。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/esim_ui.py
+msgid "Wait for the cellular operation to finish."
+msgstr "请等待蜂窝网络操作完成。"
+
+#: openpilot/starpilot/ui/models_state.py
+msgid "Wait for the current model download to finish."
+msgstr "请等待当前模型下载完成。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/device/device_layout.py
+msgid "Wait for the current reset or drive transition to finish."
+msgstr "请等待当前重置或行驶状态切换完成。"
+
+#: openpilot/selfdrive/ui/mici/layouts/settings/network/network_layout.py
+msgid "Wait for the hotspot change to finish."
+msgstr "请等待热点更改完成。"
+
+#: openpilot/starpilot/ui/starpilot_settings_adapter_large.py
+msgid "Wait for the network operation to finish."
+msgstr "请等待网络操作完成。"
+
+#: openpilot/starpilot/ui/starpilot_settings_adapter_large.py
+msgid "Wait for the reset or drive transition to finish."
+msgstr "请等待重置或行驶状态切换完成。"
+
+#: openpilot/starpilot/ui/software_update.py
+msgid "Wait for the updater to finish and try again."
+msgstr "请等待更新程序完成后重试。"
+
+#: openpilot/starpilot/ui/umbra/menu_update.py
+msgid "Wait for the updater to finish."
+msgstr "请等待更新程序完成。"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Waiting for Jetson"
+msgstr "正在等待 Jetson"
+
+#: openpilot/starpilot/ui/disabled_feedback.py
+msgid "Waiting for Offroad status. Try again once the car is off."
+msgstr "正在等待停车状态。车辆熄火后请重试。"
+
+#: openpilot/starpilot/ui/preap_live_radar_data.py
+#: openpilot/starpilot/ui/translation_strings.py
+msgid "Waiting for gateway"
+msgstr "正在等待网关"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Waiting for the Comma Pedal"
+msgstr "正在等待 Comma Pedal"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Waiting for the device to confirm the last action…"
+msgstr "正在等待设备确认上一个操作…"
+
+#: openpilot/starpilot/galaxy/web/js/home.js
+msgid "Waiting for the driving process to report its loaded model."
+msgstr "正在等待驾驶进程报告其已加载的模型。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "Waiting for the next car start"
+msgstr "等待下次车辆启动"
+
+#: openpilot/starpilot/ui/runtime_models.py
+msgid "Waiting to confirm offroad status"
+msgstr "正在等待确认停车状态"
+
+#: openpilot/starpilot/galaxy/web/js/offline-road-maps.js
+msgid "Waiting to confirm the offline map change…"
+msgstr "正在等待确认离线地图更改…"
+
+#: openpilot/starpilot/ui/starpilot_settings_adapter_large.py
+msgid "Wi-Fi changes are restricted. Check connectivity permissions."
+msgstr "Wi‑Fi 更改受限。请检查联网权限。"
+
+#: openpilot/starpilot/galaxy/web/js/onroad-layout.js
+msgid "Widget Stack"
+msgstr "组件堆叠"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "With Alpha Longitudinal enabled, StarPilot takes over acceleration and braking from Traffic-Aware Cruise Control. In End to End, it can also slow for bends and try to stop at red lights and stop signs."
+msgstr "启用 Alpha 纵向控制后，StarPilot 将从交通感知巡航控制接管加速和刹车。在端到端模式下，它还能在弯道前减速，并尝试在红灯和停车标志前停车。"
+
+#: openpilot/starpilot/galaxy/tesla_vehicle_text.py
+msgid "With this off, Always On Lateral can keep steering when you brake."
+msgstr "关闭此项后，全时横向控制可在您刹车时继续转向。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+#: openpilot/starpilot/ui/sounds_owner.py
+msgid "Works independently of Loud Blindspot Alert."
+msgstr "独立于大声盲区警报工作。"
+
+#: openpilot/starpilot/galaxy/web/js/starport-guided.js
+msgid "Your car needs to be paired too"
+msgstr "您的车辆也需要配对"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "Your previous calibration was not changed."
+msgstr "您之前的校准未更改。"
+
+#: openpilot/starpilot/ui/preap_pedal_cal.py
+msgid "openpilot saves the new calibration only if the reading is sensible. If it is not, nothing is changed and you can try again."
+msgstr "仅当读数合理时，openpilot 才会保存新的校准。否则不会做任何更改，您可以重试。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "openpilot steers and drives the pedal interceptor."
+msgstr "openpilot 负责转向并控制踏板拦截器。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "openpilot steers and slows with regen through the car's cruise; the driver brakes."
+msgstr "openpilot 负责转向，并通过车辆巡航以动能回收减速；制动由驾驶员负责。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "openpilot steers; speed stays with the car's own cruise."
+msgstr "openpilot 负责转向；车速仍由车辆自身的巡航控制。"
+
+#: openpilot/starpilot/galaxy/web/js/controllers.js
+msgid "{label} target speed"
+msgstr "{label} 目标速度"
+
+#: openpilot/starpilot/galaxy/web/js/controls-category-selector.js
+msgid "{label}, open categories"
+msgstr "{label}，打开类别列表"
+
+#: openpilot/starpilot/galaxy/tesla_controls.py
+msgid "{label}: set speed"
+msgstr "{label}：设定速度"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "{} of {} MB"
+msgstr "{} / {} MB"
+
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "{} paired, but it doesn't offer wireless Android Auto."
+msgstr "{} 已配对，但它不提供无线 Android Auto。"
+
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "{} paired, but it doesn't offer wireless Android Auto. Using a wireless adapter? Choose Wireless adapter and pair the adapter first, then tap Pair car to pair this car."
+msgstr "{} 已配对，但它不提供无线 Android Auto。使用无线适配器？请选择“无线适配器”并先配对适配器，然后点按“配对车辆”来配对这辆车。"
+
+#: openpilot/starpilot/galaxy/web/js/recording-actions.js
+#: openpilot/starpilot/galaxy/web/js/route-cleanup.js
+msgid "{} routes could not be deleted. Stop any recordings or replay and try again."
+msgstr "{} 条路线无法删除。请停止所有录制或回放后重试。"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "~{}m left"
+msgstr "剩余约 {} 分钟"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "~{}m {}s left"
+msgstr "剩余约 {} 分 {} 秒"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "~{}s left"
+msgstr "剩余约 {} 秒"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "· ~{}m left"
+msgstr "· 剩余约 {} 分钟"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "· ~{}m {}s left"
+msgstr "· 剩余约 {} 分 {} 秒"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "· ~{}s left"
+msgstr "· 剩余约 {} 秒"
+
