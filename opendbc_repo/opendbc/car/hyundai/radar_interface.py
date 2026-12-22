@@ -122,17 +122,58 @@ class Stinger2022ObjectDecoder:
     return decode_stinger_2022_triplet(slot, tuple(dat for _, dat in triple))
 
 
+CAMERA_RADAR_PLATFORMS = frozenset((
+  CAR.HYUNDAI_TUCSON_4TH_GEN, CAR.HYUNDAI_TUCSON_2025, CAR.HYUNDAI_TUCSON_HEV_2025,
+  CAR.HYUNDAI_SANTA_CRUZ_1ST_GEN, CAR.KIA_SPORTAGE_5TH_GEN, CAR.KIA_EV6,
+  CAR.GENESIS_GV60_EV_1ST_GEN, CAR.HYUNDAI_IONIQ_5, CAR.KIA_CARNIVAL_4TH_GEN,
+  CAR.KIA_CARNIVAL_2025, CAR.KIA_K4_2025, CAR.HYUNDAI_KONA_2ND_GEN,
+  CAR.HYUNDAI_KONA_HEV_2ND_GEN, CAR.HYUNDAI_SONATA_2024, CAR.HYUNDAI_SONATA_HEV_2024,
+  CAR.HYUNDAI_IONIQ_6, CAR.KIA_K5_2025, CAR.KIA_NIRO_EV_2ND_GEN,
+  CAR.KIA_NIRO_HEV_2ND_GEN, CAR.KIA_SORENTO_2024,
+))
+CAMERA_RADAR_DBC = {1: "hyundai_radar_210_21f_generated", 2: "hyundai_radar_3a5_3c4_generated"}
+
+
+def camera_radar_lateral_sign(car_fw) -> float:
+  for fw in car_fw:
+    if fw.ecu != structs.CarParams.Ecu.fwdRadar or not fw.fwVersion.startswith(b"\xf1\x00"):
+      continue
+    tokens = fw.fwVersion[2:].split()
+    if len(tokens) > 1 and tokens[1] == b"RDR":
+      return 1.
+    if tokens and tokens[0].endswith(b"__"):
+      return -1.
+  return 0.
+
+
+def camera_radar_track_family(cp, fingerprint, car_fw) -> int:
+  if (cp.carFingerprint not in CAMERA_RADAR_PLATFORMS or not cp.flags & HyundaiFlags.CANFD_CAMERA_SCC or
+      cp.flags & (HyundaiFlags.CANFD_LKA_STEER_MSG | HyundaiFlags.CANFD_ANGLE_STEERING) or
+      not camera_radar_lateral_sign(car_fw)):
+    return 0
+  bus = fingerprint.get(CanBus(cp).ACAN, {})
+  if all(bus.get(addr) == 32 for addr in range(MRR30_RADAR_START_ADDR, MRR30_RADAR_START_ADDR + MRR30_RADAR_MSG_COUNT)):
+    return 1
+  if all(bus.get(addr) == 24 for addr in range(MRR35_RADAR_START_ADDR, MRR35_RADAR_START_ADDR + MRR35_RADAR_MSG_COUNT)):
+    return 2
+  return 0
+
+
 def blended_track_radar(CP) -> bool:
   # Exact mixed classic PT / HDA-II steering identity, independently observed
   # by the existing factory. Never relabel another classic or CANFD car.
   return bool(CP.brand == 'hyundai' and is_blended(CP) and CP.flags & HyundaiFlags.CANFD_LKA_STEER_MSG)
 
 
-def radar_dbc(CP):
+def radar_dbc(CP, camera_family: int = 0):
+  if camera_family in CAMERA_RADAR_DBC:
+    return CAMERA_RADAR_DBC[camera_family]
   return HYUNDAI_GV70_RADAR_DBC if blended_track_radar(CP) else DBC[CP.carFingerprint].get(Bus.radar)
 
 
-def radar_bus(CP) -> int:
+def radar_bus(CP, camera_family: int = 0) -> int:
+  if camera_family in CAMERA_RADAR_DBC:
+    return CanBus(CP).ACAN
   offset = CanBus(CP).offset if CP.flags & HyundaiFlags.CANFD else 0
   # Frozen Ioniq 6 camera-SCC wiring exposes the MRR35 object bank on bus 1;
   # its LKA/HDA-II wiring and the other MRR35 cars expose it on bus 0.
@@ -143,57 +184,70 @@ def radar_bus(CP) -> int:
 # POC for parsing corner radars: https://github.com/commaai/openpilot/pull/24221/
 
 
-def get_radar_can_parser(CP):
+def get_radar_can_parser(CP, camera_family: int = 0):
   if stinger_2022_radar(CP):
     # Only the ego speed comes from a DBC; the object frames are decoded by hand (Stinger2022ObjectDecoder).
     return CANParser(DBC[CP.carFingerprint][Bus.pt], [("WHL_SPD11", 50)], 0)
-  if radar_dbc(CP) is None:
+  if radar_dbc(CP, camera_family) is None:
     return None
 
-  start, count = radar_message_range(CP)
-  mrr35 = radar_dbc(CP) == HYUNDAI_MRR35_RADAR_DBC
-  g90 = radar_dbc(CP) == HYUNDAI_G90_RADAR_DBC
-  gv70 = radar_dbc(CP) == HYUNDAI_GV70_RADAR_DBC
+  start, count = radar_message_range(CP, camera_family)
+  if camera_family in CAMERA_RADAR_DBC:
+    slots = ("1_", "2_") if camera_family == 1 else ("",)
+    state = "STATE_ALT" if camera_family == 1 else "STATE"
+    names = [f"RADAR_TRACK_{addr:x}" for addr in range(start, start + count)]
+    signals = tuple(slot + field for slot in slots for field in (state, "LONG_DIST", "LAT_DIST", "REL_SPEED"))
+    return CANParser(radar_dbc(CP, camera_family), [(name, 20) for name in names], radar_bus(CP, camera_family), signals=dict.fromkeys(names, signals),
+                     store_history=False)
+  mrr35 = radar_dbc(CP, camera_family) == HYUNDAI_MRR35_RADAR_DBC
+  g90 = radar_dbc(CP, camera_family) == HYUNDAI_G90_RADAR_DBC
+  gv70 = radar_dbc(CP, camera_family) == HYUNDAI_GV70_RADAR_DBC
   messages = [(f"RADAR_TRACK_{addr:x}",
                20 if mrr35 and addr == start + count - 1 else
                float("nan") if mrr35 or g90 and addr >= start + RADAR_MSG_COUNT else 20 if gv70 else 50) for addr in range(start, start + count)]
-  mrr30 = radar_dbc(CP) == HYUNDAI_MRR30_RADAR_DBC
+  mrr30 = radar_dbc(CP, camera_family) == HYUNDAI_MRR30_RADAR_DBC
   # MRR35 publishes many unused/unknown fields in each object packet. Decode
   # the four consumed track fields, retaining parser integrity fields automatically.
   selected = ({name: ('STATE', 'LONG_DIST', 'LAT_DIST', 'REL_SPEED') for name, _ in messages} if mrr35 else None)
   if mrr30 or gv70:
     track_fields = tuple(f'{slot}_{field}' for slot in (1, 2) for field in ('STATE', 'LONG_DIST', 'LAT_DIST', 'REL_SPEED'))
     selected = {name: track_fields for name, _ in messages}
-  elif radar_dbc(CP) == "hyundai_kia_mando_front_radar_generated":
+  elif g90 or radar_dbc(CP, camera_family) == "hyundai_kia_mando_front_radar_generated":
     selected = {name: ('STATE', 'AZIMUTH', 'LONG_DIST', 'REL_SPEED') for name, _ in messages}
-  return CANParser(radar_dbc(CP), messages, radar_bus(CP) if mrr35 or mrr30 or gv70 else 1, signals=selected)
+  return CANParser(radar_dbc(CP, camera_family), messages, radar_bus(CP, camera_family) if mrr35 or mrr30 or gv70 else 1, signals=selected)
 
 
-def radar_message_range(CP) -> tuple[int, int]:
+def radar_message_range(CP, camera_family: int = 0) -> tuple[int, int]:
+  if camera_family == 1:
+    return MRR30_RADAR_START_ADDR, MRR30_RADAR_MSG_COUNT
+  if camera_family == 2:
+    return MRR35_RADAR_START_ADDR, MRR35_RADAR_MSG_COUNT
   if stinger_2022_radar(CP):
     return STINGER_2022_RADAR_START_ADDR, STINGER_2022_RADAR_MSG_COUNT
-  if radar_dbc(CP) == HYUNDAI_G90_RADAR_DBC:
+  if radar_dbc(CP, camera_family) == HYUNDAI_G90_RADAR_DBC:
     return RADAR_START_ADDR, G90_RADAR_MSG_COUNT
-  if radar_dbc(CP) in (HYUNDAI_MRR30_RADAR_DBC, HYUNDAI_GV70_RADAR_DBC):
+  if radar_dbc(CP, camera_family) in (HYUNDAI_MRR30_RADAR_DBC, HYUNDAI_GV70_RADAR_DBC):
     return MRR30_RADAR_START_ADDR, MRR30_RADAR_MSG_COUNT
-  if radar_dbc(CP) == HYUNDAI_MRR35_RADAR_DBC:
+  if radar_dbc(CP, camera_family) == HYUNDAI_MRR35_RADAR_DBC:
     return MRR35_RADAR_START_ADDR, MRR35_RADAR_MSG_COUNT
-  if radar_dbc(CP) == "hyundai_mrrevo14f_radar_generated":
+  if radar_dbc(CP, camera_family) == "hyundai_mrrevo14f_radar_generated":
     return MRREVO14F_RADAR_START_ADDR, MRREVO14F_RADAR_MSG_COUNT
   return RADAR_START_ADDR, RADAR_MSG_COUNT
 
 
 class RadarInterface(RadarInterfaceBase):
-  def __init__(self, CP):
+  def __init__(self, CP, *, camera_family: int = 0):
     super().__init__(CP)
+    self.camera_family = camera_family
     self.updated_messages = set()
-    self.start_addr, self.msg_count = radar_message_range(CP)
-    self.g90 = radar_dbc(CP) == HYUNDAI_G90_RADAR_DBC
+    self.start_addr, self.msg_count = radar_message_range(CP, camera_family)
+    self.g90 = radar_dbc(CP, camera_family) == HYUNDAI_G90_RADAR_DBC
     self.mrrevo14f = self.start_addr == MRREVO14F_RADAR_START_ADDR
     self.mrr35 = self.start_addr == MRR35_RADAR_START_ADDR
-    self.gv70 = radar_dbc(CP) == HYUNDAI_GV70_RADAR_DBC
+    self.gv70 = radar_dbc(CP, camera_family) == HYUNDAI_GV70_RADAR_DBC
     self.mrr30 = self.start_addr == MRR30_RADAR_START_ADDR and not self.gv70
     self.stinger_2022 = stinger_2022_radar(CP)
+    self.camera_radar_sign = camera_radar_lateral_sign(CP.carFw) if camera_family in CAMERA_RADAR_DBC else 1.
     self.last_mrr35_trigger_ns = 0
     if self.stinger_2022:
       self.stinger_2022_decoder = Stinger2022ObjectDecoder()
@@ -202,17 +256,20 @@ class RadarInterface(RadarInterfaceBase):
     self.trigger_msg = self.start_addr + (RADAR_MSG_COUNT if self.g90 else self.msg_count) - 1
 
     self.radar_off_can = CP.radarUnavailable
-    self.rcp = get_radar_can_parser(CP)
+    self.rcp = get_radar_can_parser(CP, camera_family)
 
   def update(self, can_strings):
     if self.radar_off_can or (self.rcp is None):
       return super().update(None)
 
-    if (self.g90 or self.mrr30 or self.gv70 or self.mrr35 and self.CP.carFingerprint == CAR.HYUNDAI_IONIQ_6) and can_strings:
+    checked_mrr35 = self.mrr35 and (self.CP.carFingerprint == CAR.HYUNDAI_IONIQ_6 or self.camera_family == 2)
+    if (self.g90 or self.mrr30 or self.gv70 or checked_mrr35) and can_strings:
+      radar_bus = self.rcp.bus
+      end_addr = self.start_addr + self.msg_count
       expected_length = 8 if self.g90 else 32 if self.mrr30 or self.gv70 else 24
       entries = [can_strings] if not isinstance(can_strings[0], list | tuple) else can_strings
-      can_strings = [(timestamp, [(addr, data, bus) for addr, data, bus in frames
-                                  if not (bus == self.rcp.bus and self.start_addr <= addr < self.start_addr + self.msg_count and len(data) != expected_length)])
+      can_strings = [(timestamp, [frame for frame in frames if frame[2] == radar_bus and
+                                  (not self.start_addr <= frame[0] < end_addr or len(frame[1]) == expected_length)])
                      for timestamp, frames in entries]
 
     vls = self.rcp.update(can_strings)
@@ -291,18 +348,26 @@ class RadarInterface(RadarInterfaceBase):
 
     if not self.rcp.can_valid:
       ret.errors.canError = True
+      if self.camera_family:
+        self.pts.clear()
+        return ret
+
+    if self.mrr30 or self.gv70:
+      trigger_time = self.rcp.ts_nanos[self.trigger_msg]["1_LONG_DIST"]
+      camera_tracks = self.camera_family == 1
+      cycle_ns = MRR35_RADAR_CYCLE_NS if camera_tracks else GV70_RADAR_CYCLE_NS if self.gv70 else MRR30_RADAR_CYCLE_NS
+      valid_states = (2, 3) if camera_tracks else (3, 4)
+      states = ("1_STATE_ALT", "2_STATE_ALT") if camera_tracks else ("1_STATE", "2_STATE")
 
     for addr in range(self.start_addr, self.start_addr + self.msg_count):
-      msg = self.rcp.vl[f"RADAR_TRACK_{addr:x}"]
+      msg = self.rcp.vl[addr]
 
       if self.mrr30 or self.gv70:
-        trigger_time = self.rcp.ts_nanos[self.trigger_msg]["1_LONG_DIST"]
         source_time = self.rcp.ts_nanos[addr]["1_LONG_DIST"]
-        cycle_ns = GV70_RADAR_CYCLE_NS if self.gv70 else MRR30_RADAR_CYCLE_NS
-        fresh = addr in updated_messages and 0 <= trigger_time - source_time <= cycle_ns
-        for index in (1, 2):
+        fresh = addr in updated_messages and 0 < source_time and 0 <= trigger_time - source_time <= cycle_ns
+        for index, state in enumerate(states, 1):
           track_key = addr * 2 + index - 1
-          if fresh and msg[f"{index}_STATE"] in (3, 4):
+          if fresh and self.camera_radar_sign and msg[state] in valid_states:
             point = self.pts.get(track_key)
             if point is None:
               point = structs.RadarData.RadarPoint()
@@ -310,7 +375,7 @@ class RadarInterface(RadarInterfaceBase):
               self.track_id += 1
               self.pts[track_key] = point
             point.dRel = msg[f"{index}_LONG_DIST"]
-            point.yRel = msg[f"{index}_LAT_DIST"]
+            point.yRel = self.camera_radar_sign * msg[f"{index}_LAT_DIST"]
             point.vRel = msg[f"{index}_REL_SPEED"]
           elif track_key in self.pts:
             del self.pts[track_key]
@@ -320,7 +385,7 @@ class RadarInterface(RadarInterfaceBase):
         trigger_ns = self.last_mrr35_trigger_ns
         source_ns = self.rcp.ts_nanos[addr]["LONG_DIST"]
         fresh = addr in updated_messages and 0 <= trigger_ns - source_ns <= MRR35_RADAR_CYCLE_NS
-        if fresh and msg["STATE"] in (3, 4):
+        if fresh and self.camera_radar_sign and msg["STATE"] in (3, 4):
           point = self.pts.get(addr)
           if point is None:
             point = structs.RadarData.RadarPoint()
@@ -328,7 +393,7 @@ class RadarInterface(RadarInterfaceBase):
             self.track_id += 1
             self.pts[addr] = point
           point.dRel = msg["LONG_DIST"]
-          point.yRel = msg["LAT_DIST"]
+          point.yRel = self.camera_radar_sign * msg["LAT_DIST"]
           point.vRel = msg["REL_SPEED"]
         elif addr in self.pts:
           del self.pts[addr]
@@ -362,20 +427,26 @@ class RadarInterface(RadarInterfaceBase):
           self.pts.pop(addr, None)
           continue
 
-      if addr not in self.pts:
-        self.pts[addr] = structs.RadarData.RadarPoint()
-        self.pts[addr].trackId = self.track_id
+      point = self.pts.get(addr)
+      if msg['STATE'] not in (3, 4):
+        if point is None:
+          # Retain the original ID sequence without constructing an empty track.
+          self.track_id += 1
+        else:
+          del self.pts[addr]
+        continue
+
+      if point is None:
+        point = structs.RadarData.RadarPoint()
+        point.trackId = self.track_id
+        self.pts[addr] = point
         self.track_id += 1
 
-      valid = msg['STATE'] in (3, 4)
-      if valid:
-        azimuth = math.radians(msg['AZIMUTH'])
-        self.pts[addr].dRel = math.cos(azimuth) * msg['LONG_DIST']
-        self.pts[addr].yRel = 0.5 * -math.sin(azimuth) * msg['LONG_DIST']
-        self.pts[addr].vRel = msg['REL_SPEED']
-
-      else:
-        del self.pts[addr]
+      azimuth = math.radians(msg['AZIMUTH'])
+      distance = msg['LONG_DIST']
+      point.dRel = math.cos(azimuth) * distance
+      point.yRel = 0.5 * -math.sin(azimuth) * distance
+      point.vRel = msg['REL_SPEED']
 
     ret.points = list(self.pts.values())
     return ret

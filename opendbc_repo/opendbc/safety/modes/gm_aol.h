@@ -101,9 +101,25 @@ static void gm_aol_initialize(bool profile_supported) {
   }
 }
 
+static uint16_t gm_volt_ascm_brake_base_word(uint16_t word) {
+  uint16_t base_word = word;
+  switch (word) {
+    case 0xEA00U: base_word = 0x4E07U; break;
+    case 0xEA01U: base_word = 0xE403U; break;
+    case 0xEA02U: base_word = 0x4E87U; break;
+    case 0xEA03U: base_word = 0xE423U; break;
+    case 0xEA04U: base_word = 0xD105U; break;
+    case 0xEA05U: base_word = 0xE443U; break;
+    case 0xEA06U: base_word = 0xD115U; break;
+    case 0xEA07U: base_word = 0xE463U; break;
+    default: break;
+  }
+  return base_word;
+}
+
 static bool gm_aol_profile_word(uint16_t word) {
   bool supported = false;
-  switch (word) {
+  switch (gm_volt_ascm_brake_base_word(word)) {
     case 0xD100U: case 0xD101U: case 0xD110U: case 0xD111U:
     case 0U: case 0x80U:
     case 0x201U: case 0x601U: case 0xA01U: case 0xE01U:

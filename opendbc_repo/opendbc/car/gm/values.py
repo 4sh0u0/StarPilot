@@ -152,10 +152,22 @@ _CC_PEDAL_ALLOWED_FLAGS = _BOLT_REMOVED_CONTROL_FLAGS | _GM_NO_ACCELERATOR_POS_F
 VOLT_ONE_PEDAL_BASE_WORDS = (0x4084, 0xC084, 0x4287, 0x4687, 0x4A87, 0x4E87, 0x4087, 0x5087, 0x5487, 0xC1D1, 0xC1D3)
 VOLT_ONE_PEDAL_WORDS = {start + index: word for start in (0xD100, 0xD110)
                         for index, word in enumerate(VOLT_ONE_PEDAL_BASE_WORDS)}
+VOLT_ASCM_CAMERA_BRAKE_WORDS = {
+  0x4E07: 0xEA00, 0xE403: 0xEA01,
+  0x4E87: 0xEA02, 0xE423: 0xEA03,
+  0xD105: 0xEA04, 0xE443: 0xEA05,
+  0xD115: 0xEA06, 0xE463: 0xEA07,
+}
+VOLT_ASCM_CAMERA_BRAKE_BASE = {word: base for base, word in VOLT_ASCM_CAMERA_BRAKE_WORDS.items()}
+
+
+def volt_ascm_brake_base_word(cp):
+  word = int(cp.safetyConfigs[0].safetyParam)
+  return VOLT_ASCM_CAMERA_BRAKE_BASE.get(word, word) if cp.carFingerprint == CAR.CHEVROLET_VOLT_ASCM else word
 
 
 def gm_control_word(cp: CarParams) -> int:
-  word = int(cp.safetyConfigs[0].safetyParam)
+  word = volt_ascm_brake_base_word(cp)
   if word == 0xE900 and cp.carFingerprint == CAR.BUICK_ENVISION_SDGM:
     return 0x1001
   if word in VOLT_ONE_PEDAL_WORDS:
@@ -205,7 +217,7 @@ def is_volt_one_pedal(cp: CarParams) -> bool:
     profile = camera_acc_pedal_profile(cp)
     if profile is not None and profile.volt:
       return profile.longitudinal and profile.one_pedal
-    return (int(cp.safetyConfigs[0].safetyParam) in VOLT_ONE_PEDAL_WORDS and
+    return (volt_ascm_brake_base_word(cp) in VOLT_ONE_PEDAL_WORDS and
             cp.transmissionType == CarParams.TransmissionType.direct and is_gm_auto_hold(cp))
   except (AttributeError, IndexError, TypeError, ValueError):
     return False
@@ -276,11 +288,12 @@ def is_bolt_euv_longitudinal(cp: CarParams) -> bool:
 def is_volt_flashed_profile(cp: CarParams) -> bool:
   """Flashed OBD-II owners with direct longitudinal control."""
   try:
+    if cp.brand != 'gm' or cp.carFingerprint not in (CAR.CHEVROLET_VOLT, CAR.CHEVROLET_VOLT_FLASHED):
+      return False
     word = int(GMSafetyFlags.EV | GMSafetyFlags.VOLT_GATEWAY_LONG)
     if cp.carFingerprint == CAR.CHEVROLET_VOLT:
       word |= int(GMSafetyFlags.VOLT_GATEWAY_ALT_BRAKE)
-    return (cp.brand == 'gm' and cp.carFingerprint in (CAR.CHEVROLET_VOLT, CAR.CHEVROLET_VOLT_FLASHED) and
-            cp.networkLocation == CarParams.NetworkLocation.gateway and cp.radarUnavailable and
+    return (cp.networkLocation == CarParams.NetworkLocation.gateway and cp.radarUnavailable and
             cp.alphaLongitudinalAvailable and not cp.pcmCruise and control_flags(cp) == 0 and
             not cp.passive and not cp.dashcamOnly and not cp.notCar and len(cp.safetyConfigs) == 1 and
             cp.safetyConfigs[0].safetyModel == CarParams.SafetyModel.gm and
@@ -294,11 +307,12 @@ def is_volt_gateway_profile(cp: CarParams) -> bool:
   try:
     if is_volt_flashed_profile(cp):
       return True
+    if cp.carFingerprint != CAR.CHEVROLET_VOLT:
+      return False
     profile = camera_acc_pedal_profile(cp)
     if profile is not None and profile.topology == "gateway":
       return True
-    return (cp.brand == 'gm' and cp.carFingerprint == CAR.CHEVROLET_VOLT and
-            cp.networkLocation == CarParams.NetworkLocation.gateway and
+    return (cp.brand == 'gm' and cp.networkLocation == CarParams.NetworkLocation.gateway and
             not cp.pcmCruise and
             not cp.passive and not cp.dashcamOnly and not cp.notCar and not cp.radarUnavailable and
             control_flags(cp) == 0 and
@@ -330,9 +344,7 @@ def is_lacrosse_gateway_profile(cp: CarParams) -> bool:
 
 def is_gm_auto_hold(cp: CarParams) -> bool:
   return (getattr(cp, 'openpilotLongitudinalControl', False) and
-          (is_volt_gateway_longitudinal(cp) or is_volt_ascm_longitudinal(cp) or is_volt_camera_longitudinal(cp) or
-           is_volt_sdgm_profile(cp, longitudinal=True) or is_volt_camera_removed(cp, longitudinal=True) or
-           is_lacrosse_gateway_profile(cp) and cp.openpilotLongitudinalControl) and
+          (is_volt_longitudinal(cp) or is_lacrosse_gateway_profile(cp)) and
           gm_control_word(cp) in (0x4084, 0xC084, 0x4287, 0x4687, 0x4A87, 0x4E87, 0x4087, 0x5087, 0x5487,
                                                  0xC1D1, 0xC1D3, 0x80))
 
@@ -383,6 +395,15 @@ def is_volt_ascm_longitudinal(cp: CarParams) -> bool:
     return False
 
 
+def volt_ascm_camera_brake_supported(cp):
+  return is_volt_ascm_longitudinal(cp) and volt_ascm_brake_base_word(cp) in VOLT_ASCM_CAMERA_BRAKE_WORDS
+
+
+def apply_volt_ascm_camera_brake(cp):
+  if volt_ascm_camera_brake_supported(cp):
+    cp.safetyConfigs[0].safetyParam = VOLT_ASCM_CAMERA_BRAKE_WORDS[volt_ascm_brake_base_word(cp)]
+
+
 def is_volt_ascm_stock(cp: CarParams) -> bool:
   """Exact non-pedal ASCM Volt steering owner with factory longitudinal control."""
   try:
@@ -401,10 +422,11 @@ def is_volt_ascm_stock(cp: CarParams) -> bool:
 def is_volt_camera_removed(cp: CarParams, *, longitudinal=None) -> bool:
   """The exact manual Volt with PT state sources and no factory camera."""
   try:
+    if cp.brand != 'gm' or cp.carFingerprint != CAR.CHEVROLET_VOLT_CAMERA:
+      return False
     is_long = bool(cp.openpilotLongitudinalControl)
     allowed_flags = int(GMFlags.VOLT_CAMERA_REMOVED | GMFlags.VOLT_CAMERA_NO_ACCEL_POS)
-    return (cp.brand == 'gm' and cp.carFingerprint == CAR.CHEVROLET_VOLT_CAMERA and
-            cp.networkLocation == CarParams.NetworkLocation.fwdCamera and
+    return (cp.networkLocation == CarParams.NetworkLocation.fwdCamera and
             bool(cp.flags & GMFlags.VOLT_CAMERA_REMOVED) and not control_flags(cp) & ~allowed_flags and
             (longitudinal is None or is_long == longitudinal) and cp.pcmCruise != is_long and
             (not is_long or cp.alphaLongitudinalAvailable) and
@@ -443,12 +465,13 @@ def is_volt_camera_longitudinal(cp: CarParams) -> bool:
 
 def is_volt_sdgm_profile(cp: CarParams, *, longitudinal=False) -> bool:
   try:
+    if cp.brand != 'gm' or cp.carFingerprint != CAR.CHEVROLET_VOLT_2019:
+      return False
     profile = camera_acc_pedal_profile(cp)
     if profile is not None and profile.topology == "sdgm":
       return profile.longitudinal == longitudinal
     words = (0x5007, 0x5407, 0x5087, 0x5487) if longitudinal else (0x1005, 0x1405)
-    return (cp.brand == 'gm' and cp.carFingerprint == CAR.CHEVROLET_VOLT_2019 and
-            cp.networkLocation == CarParams.NetworkLocation.fwdCamera and not cp.passive and not cp.dashcamOnly and
+    return (cp.networkLocation == CarParams.NetworkLocation.fwdCamera and not cp.passive and not cp.dashcamOnly and
             not cp.notCar and control_flags(cp) == 0 and cp.openpilotLongitudinalControl == longitudinal and
             cp.pcmCruise != longitudinal and (not longitudinal or cp.alphaLongitudinalAvailable) and
             len(cp.safetyConfigs) == 1 and cp.safetyConfigs[0].safetyModel == CarParams.SafetyModel.gm and
@@ -458,7 +481,7 @@ def is_volt_sdgm_profile(cp: CarParams, *, longitudinal=False) -> bool:
 
 
 def is_volt_sdgm_accepted_envelope(cp: CarParams) -> bool:
-  return (camera_acc_pedal_profile(cp) is None and is_volt_sdgm_profile(cp, longitudinal=True) and
+  return (is_volt_sdgm_profile(cp, longitudinal=True) and camera_acc_pedal_profile(cp) is None and
           gm_control_word(cp) in (0x5007, 0x5407, 0x5087, 0x5487))
 
 
@@ -479,6 +502,7 @@ def volt_sdgm_accepted_accel_max(cp: CarParams, speed: float) -> float:
 
 def is_volt_longitudinal(cp: CarParams) -> bool:
   return (getattr(cp, 'openpilotLongitudinalControl', False) and
+          getattr(cp, 'carFingerprint', None) in _VOLT_LONG_CARS and
           (is_volt_gateway_longitudinal(cp) or is_volt_ascm_longitudinal(cp) or is_volt_camera_longitudinal(cp) or
           is_volt_sdgm_profile(cp, longitudinal=True) or is_volt_camera_removed(cp, longitudinal=True)))
 
@@ -844,6 +868,8 @@ PEDAL_BOLT_CAR = {
   CAR.CHEVROLET_BOLT_ACC_2022_2023_PEDAL,
 }
 NO_ACC_BOLT_CAR = PEDAL_BOLT_CAR - {CAR.CHEVROLET_BOLT_ACC_2022_2023_PEDAL}
+_VOLT_LONG_CARS = (CAR.CHEVROLET_VOLT, CAR.CHEVROLET_VOLT_FLASHED, CAR.CHEVROLET_VOLT_ASCM,
+                   CAR.CHEVROLET_VOLT_2019, CAR.CHEVROLET_VOLT_CAMERA)
 VOLT_BSM_CAR = {CAR.CHEVROLET_VOLT, CAR.CHEVROLET_VOLT_FLASHED, CAR.CHEVROLET_VOLT_ASCM, CAR.CHEVROLET_VOLT_2019,
                 CAR.CHEVROLET_VOLT_CAMERA}
 EV_CAR = {CAR.CHEVROLET_MALIBU_HYBRID_CC, CAR.CHEVROLET_VOLT_CC, CAR.CHEVROLET_VOLT_CAMERA_CC,
@@ -1035,6 +1061,8 @@ ORDINARY_SDGM_CAR = SDGM_CAR - {CAR.CHEVROLET_VOLT_2019}
 def is_ordinary_sdgm_profile(cp, *, longitudinal):
   """Exact ordinary SDGM source and authority selection."""
   try:
+    if cp.brand != 'gm' or cp.carFingerprint not in ORDINARY_SDGM_CAR:
+      return False
     envision = cp.carFingerprint == CAR.BUICK_ENVISION_SDGM
     if envision and (longitudinal or cp.alphaLongitudinalAvailable or int(cp.safetyConfigs[0].safetyParam) != 0xE900):
       return False
@@ -1045,8 +1073,7 @@ def is_ordinary_sdgm_profile(cp, *, longitudinal):
       required |= int(GMSafetyFlags.SDGM_CANCEL_PT)
     optional = int(GMSafetyFlags.BRAKE_C9)
     configs = cp.safetyConfigs
-    return (cp.brand == 'gm' and cp.carFingerprint in ORDINARY_SDGM_CAR and
-            cp.networkLocation == CarParams.NetworkLocation.fwdCamera and
+    return (cp.networkLocation == CarParams.NetworkLocation.fwdCamera and
             not cp.passive and not cp.dashcamOnly and not cp.notCar and control_flags(cp) == 0 and
             cp.openpilotLongitudinalControl == longitudinal and cp.pcmCruise != longitudinal and
             (not longitudinal or cp.alphaLongitudinalAvailable) and
@@ -1209,7 +1236,7 @@ def camera_acc_pedal_profile(cp):
       return None
     if len(cp.safetyConfigs) != 1:
       return None
-    profile = CAMERA_ACC_PEDAL_PROFILES.get(int(cp.safetyConfigs[0].safetyParam))
+    profile = CAMERA_ACC_PEDAL_PROFILES.get(volt_ascm_brake_base_word(cp))
     if profile is None:
       return None
     flags = (_GM_PEDAL_LONG_FLAG | (_GM_NO_CAMERA_FLAG if profile.removed else 0) |
