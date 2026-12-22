@@ -329,6 +329,8 @@ def test_wait_for_a_connection_slot_counts_toward_wait_and_total(remote):
   assert 'GET /api/device/state 200 slow' in line and '#1 ' in line
   assert int(line.split('wait=')[1].split()[0]) >= 450 and int(line.split(' t=')[1].split()[0]) >= 450
   assert len(lines_with(path, 'slow')) == 1
+  # The handler counts the second request after its response is sent; let it land before summing up.
+  assert wait_until(lambda: sum(window.requests for window in log._windows.values()) == 2)
   log.close()
   summary = lines_with(path, '[SUM]')[0].split()
   assert 'req=2' in summary and 'slow=1' in summary
