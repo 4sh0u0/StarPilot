@@ -7,7 +7,6 @@ class ClassicLongAolFixture(fixture.KonaAolFixture):
     super().setUp()
     self.release = self.safety.set_safety_hooks(CarParams.SafetyModel.allOutput, 0) != 0
 
-
   def feed(self, word=0x404, button=0, main=False, available=True, tcs=True, clu=True, wrong_bus=None, corrupt_tcs=False):
     self.safety.set_timer(self.now)
     c = self.counter
