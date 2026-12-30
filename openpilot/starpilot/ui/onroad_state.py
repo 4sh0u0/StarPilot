@@ -196,7 +196,6 @@ class OnroadState:
   e2e_preview_slowdown: str | None = None
   torque_utilization: float = 0.0
   personality: int = 1
-  follow_dial: int = 0  # Tesla pre-AP cruise-stalk distance dial 1..7, 0 = not reported
   lead_detected: bool = False
   gas_pressed_override: bool = False
   right_hand_drive: bool = False
@@ -267,6 +266,14 @@ class OnroadState:
   resume_kph: float | None = None
 
   @property
+  def signal_prompt(self) -> NavigationDisplay | None:
+    nav = self.navigation
+    if (nav is None or not nav.signal_side or nav.arrived or nav.distance_m <= 0 or self.reversing or self.reverse_driver_camera or
+        self.alert.size != AlertSize.NONE or self.alert.critical or self.alert.user_prompt or self.alert.visual_alert):
+      return None
+    return nav
+
+  @property
   def display_speed_mps(self) -> float | None:
     return None if self.speed_mps is None else self.speed_mps * (1 + self.speed_display_offset_percent / 100)
 
@@ -282,8 +289,6 @@ class OnroadState:
       raise ValueError("Torque utilization must be normalized")
     if type(self.torque_is_demand) is not bool:
       raise ValueError("Steering demand kind must be Boolean")
-    if type(self.follow_dial) is not int or not 0 <= self.follow_dial <= 7:
-      raise ValueError("Follow dial must be a position 1..7 or 0")
     if not 0 <= self.personality <= 2:
       raise ValueError("Personality must be aggressive, standard, or relaxed")
     if self.stopped_duration_s is not None and (type(self.stopped_duration_s) is not int or self.stopped_duration_s <= 0):

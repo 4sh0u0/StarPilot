@@ -134,6 +134,7 @@ class GMSafetyFlags(IntFlag):
 class GMFlags(IntFlag):
   PEDAL_LONG = 1
   HAS_BSM = 16
+  VOLT_OBD_NO_RADAR = 32
   CC_LONG = 2
   NO_CAMERA = 4
   VOLT_CAMERA_REMOVED = NO_CAMERA
@@ -303,7 +304,7 @@ def is_volt_flashed_profile(cp: CarParams) -> bool:
 
 
 def is_volt_gateway_profile(cp: CarParams) -> bool:
-  """Exact radar-qualified gateway owner, independently of the startup speed choice."""
+  """Exact gateway owner, independently of the startup speed choice."""
   try:
     if is_volt_flashed_profile(cp):
       return True
@@ -312,15 +313,15 @@ def is_volt_gateway_profile(cp: CarParams) -> bool:
     profile = camera_acc_pedal_profile(cp)
     if profile is not None and profile.topology == "gateway":
       return True
-    return (cp.brand == 'gm' and cp.networkLocation == CarParams.NetworkLocation.gateway and
-            not cp.pcmCruise and
-            not cp.passive and not cp.dashcamOnly and not cp.notCar and not cp.radarUnavailable and
-            control_flags(cp) == 0 and
-            len(cp.safetyConfigs) == 1 and cp.safetyConfigs[0].safetyModel == CarParams.SafetyModel.gm and
-            gm_control_word(cp) in (
-              int(GMSafetyFlags.EV | GMSafetyFlags.VOLT_GATEWAY_LONG),
-              int(GMSafetyFlags.EV | GMSafetyFlags.VOLT_GATEWAY_LONG | GMSafetyFlags.VOLT_GATEWAY_ALT_BRAKE),
-              0x4084, 0xC084))
+    if (cp.brand != 'gm' or cp.networkLocation != CarParams.NetworkLocation.gateway or cp.pcmCruise or
+        cp.passive or cp.dashcamOnly or cp.notCar or len(cp.safetyConfigs) != 1 or
+        cp.safetyConfigs[0].safetyModel != CarParams.SafetyModel.gm):
+      return False
+    word = gm_control_word(cp)
+    if cp.radarUnavailable:
+      return (control_flags(cp) == GMFlags.VOLT_OBD_NO_RADAR and not cp.alphaLongitudinalAvailable and
+              word in (0x4004, 0x4084))
+    return control_flags(cp) == 0 and word in (0x4004, 0xC004, 0x4084, 0xC084)
   except (AttributeError, IndexError, TypeError, ValueError):
     return False
 
@@ -783,6 +784,10 @@ class CAR(Platforms):
     [GMCommunityCarDocs("GMC Yukon (CC)", "Cruise control; configuration-specific installation")],
     GMCarSpecs(mass=2541, wheelbase=2.95, steerRatio=16.3, centerToFrontRatio=0.4, tireStiffnessFactor=1.0),
   )
+  CHEVROLET_TAHOE_CC = GMPlatformConfig(
+    [GMCommunityCarDocs("Chevrolet Tahoe (CC) 2016", "Cruise control; configuration-specific installation")],
+    GMC_YUKON_CC.specs,
+  )
 
 
 class CruiseButtons:
@@ -902,7 +907,7 @@ SDGM_CAR = {CAR.BUICK_ENVISION_SDGM, CAR.CADILLAC_XT4, CAR.CHEVROLET_VOLT_2019, 
 CC_GATEWAY_STOCK_CAR = {
   CAR.CADILLAC_CT6_CC, CAR.CADILLAC_XT4_CC, CAR.CADILLAC_XT5_CC,
   CAR.CHEVROLET_EQUINOX_CC, CAR.CHEVROLET_MALIBU_CC, CAR.CHEVROLET_SILVERADO_CC,
-  CAR.CHEVROLET_SUBURBAN_CC, CAR.CHEVROLET_TRAILBLAZER_CC, CAR.GMC_YUKON_CC,
+  CAR.CHEVROLET_SUBURBAN_CC, CAR.CHEVROLET_TAHOE_CC, CAR.CHEVROLET_TRAILBLAZER_CC, CAR.GMC_YUKON_CC,
 }
 
 STEER_THRESHOLD = 1.0

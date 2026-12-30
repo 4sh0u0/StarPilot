@@ -1,8 +1,10 @@
 """Jetlink connection choices do not change the local model catalog."""
 from types import SimpleNamespace
+import io
 import json
 import tempfile
 from pathlib import Path
+from unittest import mock
 import unittest
 
 from jetlink.openpilot import Status
@@ -63,6 +65,37 @@ class TestJetlinkSettings(unittest.TestCase):
     self.assertEqual((self.owner.snapshot()["state"], self.owner.snapshot()["progress"]), ("preparing", "Downloading"))
     self.status = prepared._replace(reason="no gadget")
     self.assertEqual((self.owner.snapshot()["state"], self.owner.snapshot()["reason"]), ("unavailable", "no gadget"))
+
+  def test_the_commas_own_download_is_the_progress(self):
+    self.owner.configure({"mode": "usb"})
+    waiting = self.status._replace(ready=False, progress={"stage": "waiting", "frac": 0., "msg": "the comma downloads it", "code": "waiting_for_host"})
+    fetch = {"state": "downloading", "pid": 1, "oid": ONNX, "name": "remote", "got": 100 << 20, "total": 400 << 20, "speed": 5e6}
+    self.status = waiting._replace(fetch=fetch)
+    view = self.owner.snapshot()
+    self.assertEqual(view["progress"], "downloading 100 of 400 MB")
+    self.assertEqual(view["progressDetail"], {"code": "downloading", "frac": .25, "msg": view["progress"], "args": {"got_mb": 100, "total_mb": 400}})
+    for state, code in (("verifying", "downloading"), ("retrying", "download_stalled"), ("offline", "offline"),
+                        ("failed", "download_failed"), ("new state", "download_failed")):
+      self.status = waiting._replace(fetch={**fetch, "state": state})
+      self.assertEqual(self.owner.snapshot()["progressDetail"]["code"], code)
+    # what the link does with the model comes first
+    building = {"stage": "build", "frac": .4, "msg": "about 2 min left", "code": "build"}
+    self.status = waiting._replace(progress=building, fetch=fetch)
+    self.assertEqual(self.owner.snapshot()["progress"], "about 2 min left")
+    self.status = waiting
+    self.assertEqual(self.owner.snapshot()["progress"], "the comma downloads it")
+
+  def test_wifi_shows_and_is_never_offered(self):
+    # set over SSH only: Galaxy reads it, and may turn it off
+    self.params.values["JetlinkMode"] = 3
+    self.status = self.status._replace(mode="wifi", present=False, running="running", active=True)
+    view = self.owner.snapshot()
+    self.assertEqual((view["mode"], view["state"], view["active"]), ("wifi", "active", True))
+    self.assertTrue(self.owner.chooses_big(view))
+    with self.assertRaisesRegex(ValueError, "Choose Off, USB, or iPhone"):
+      self.owner.configure({"mode": "wifi"})
+    self.owner.configure({"mode": "off"})
+    self.assertEqual(self.params.values["JetlinkMode"], 0)
 
   def test_exact_choices_and_conflicts(self):
     for payload in ({"mode": 1}, {"mode": "other"}, {"chargePhone": 1}, {"unknown": True}):
@@ -188,6 +221,81 @@ class TestJetlinkSettings(unittest.TestCase):
         manager.action("active", {"profile": "big", "model": "lebowski3"})
       self.assertNotIn("JetlinkModel", self.params.values)
 
+  def test_refresh_initializes_jetlink_owner_before_checking_chooses_big(self):
+    from jetlink.registry.index import INDEX_URL
+    from openpilot.starpilot.models.catalog import MANIFEST_VERSION
+    index_body = json.dumps({
+      "schema": 1,
+      "onnx": {ONNX: {"size": 100}},
+      "refs": {"a" * 40: {"method": "weights", "oid": ONNX, "size": 100}},
+      "models": [{"name": "Fairy Tale Model v1.1 (November 20, 2026)", "oid": ONNX, "ref": "a" * 40, "size": 100}],
+    }).encode()
+    catalog_body = json.dumps({**json.loads(CATALOG_PATH.read_text()), "manifest_version": MANIFEST_VERSION}).encode()
+
+    class Response:
+      def __init__(self, body):
+        self._body = body
+      def __enter__(self):
+        return self
+      def __exit__(self, *args):
+        return False
+      def read(self, size=-1):
+        return self._body if size < 0 else self._body[:size]
+
+    requested = []
+    def opener(url, timeout=0):
+      requested.append(url)
+      return Response(index_body if url == INDEX_URL else catalog_body)
+
+    with tempfile.TemporaryDirectory() as tmp:
+      root = Path(tmp)
+      manager = ModelManager(root=root, parked=lambda: True, gpu_present=lambda: False, opener=opener)
+      with mock.patch("openpilot.starpilot.models.jetlink_settings.JetlinkSettings", return_value=self.owner):
+        manager._refresh()
+        self.assertNotIn(INDEX_URL, requested)
+        self.assertFalse((root / "jetlink" / "index.json").exists())
+
+        self.owner.configure({"mode": "usb"})
+        manager.jetlink = None
+        manager._refresh()
+        self.assertIn(INDEX_URL, requested)
+        self.assertTrue((root / "jetlink" / "index.json").exists())
+        self.assertEqual([m["sha256"] for m in manager.jetlink_catalog.models()], [ONNX])
+
+  def test_failed_index_refresh_keeps_the_list_and_still_updates_the_catalog(self):
+    from http.client import IncompleteRead
+    from jetlink.registry.index import INDEX_URL
+    from openpilot.starpilot.models.catalog import MANIFEST_VERSION
+    from openpilot.starpilot.models.jetlink_catalog import MAX_INDEX
+    index = {"schema": 1, "models": [{"name": "Fairy Tale Model v1.1", "oid": ONNX, "ref": "a" * 40, "size": 100}]}
+    good = json.dumps(index).encode()
+    catalog_body = json.dumps({**json.loads(CATALOG_PATH.read_text()), "manifest_version": MANIFEST_VERSION}).encode()
+    served: list[bytes | Exception] = [good]
+
+    def opener(url, timeout=0):
+      body = served[0] if url == INDEX_URL else catalog_body
+      if isinstance(body, Exception):
+        raise body
+      return io.BytesIO(body)
+
+    self.owner.configure({"mode": "usb"})
+    with tempfile.TemporaryDirectory() as tmp:
+      root = Path(tmp)
+      manager = ModelManager(root=root, parked=lambda: True, gpu_present=lambda: False, opener=opener, jetlink=self.owner)
+      manager._refresh()
+      path = root / "jetlink" / "index.json"
+      saved = path.stat().st_mtime_ns
+      oversized = json.dumps({**index, "pad": "x" * MAX_INDEX}).encode()
+      for body in (good, OSError("offline"), IncompleteRead(b""), b"{", b'{"schema": 9}', oversized):
+        with self.subTest(body=repr(body)[:40]):
+          served[0] = body
+          (root / "catalog.json").unlink()
+          manager._refresh()
+          self.assertEqual(path.stat().st_mtime_ns, saved)
+          self.assertEqual([m["sha256"] for m in manager.jetlink_catalog.models()], [ONNX])
+          self.assertTrue((root / "catalog.json").is_file())
+
+
 class TestJetsonVersions(unittest.TestCase):
   def test_version_by_onnx_then_name(self):
     from openpilot.starpilot.models.jetlink_catalog import catalog_versions, name_key
@@ -201,4 +309,3 @@ class TestJetsonVersions(unittest.TestCase):
     self.assertEqual(by_name.get(name_key("Fairy Tale Model v1.1")), "v16")
     self.assertNotIn("impala", by_name)
     self.assertIsNone(by_name["twin"])
-

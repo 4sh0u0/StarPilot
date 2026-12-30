@@ -141,6 +141,7 @@ static bool gm_pedal_main_seen = false;
 static uint32_t gm_pedal_main_last_us = 0U;
 static bool gm_regen_gear_ready = false;
 static bool gm_bolt_pedal_drive_supported = false;
+static bool gm_bolt_pedal_ratio_status_ok = false;
 static bool gm_pedal_forward_gear_ready = false;
 static bool gm_acc_pedal_forward_owner = false;
 static bool gm_acc_pedal_dashboard_seen = false;
@@ -481,7 +482,7 @@ static void gm_rx_hook(const CANPacket_t *msg) {
 
     if (msg_matches(msg, 0x1C4U, 0U)) {
       if (!gm_pedal_long) {
-        gas_pressed = msg->data[5] != 0U;
+        gas_pressed = (msg->data[5] != 0U) && !gm_ascm_echo;
       }
 
       // enter controls on rising edge of ACC, exit controls when ACC off
@@ -536,7 +537,7 @@ static void gm_rx_hook(const CANPacket_t *msg) {
       const int track2 = (msg->data[2] << 8) | msg->data[3];
       const uint8_t state = msg->data[4] >> 4;
       const uint8_t counter = msg->data[4] & 0xFU;
-      const bool state_ok = (state == 0U) || ((state == 8U) && gm_bolt_pedal_drive_supported);
+      const bool state_ok = (state == 0U) || ((state == 8U) && gm_bolt_pedal_ratio_status_ok);
       gm_pedal_sensor_good = state_ok && (gm_pedal_crc(msg) == msg->data[5]) &&
                              (!gm_pedal_counter_seen || (counter != gm_pedal_counter_last)) &&
                              (track1 <= 4095) && (track2 <= 4095);
@@ -1519,6 +1520,9 @@ static safety_config gm_init(uint16_t safety_param) {
   gm_pedal_main_last_us = 0U;
   gm_regen_gear_ready = false;
   gm_bolt_pedal_drive_supported = safety_param == 0x19DU;
+  // Bolt Pedal firmware reports 8 for a momentary channel-ratio excursion; handle it like 0.
+  gm_bolt_pedal_ratio_status_ok = gm_bolt_pedal_removed || (safety_param == 0xBDU) || (safety_param == 0x9DU) ||
+                                  (safety_param == 0x19DU) || (safety_param == 0x1CDU);
   gm_pedal_forward_gear_ready = false;
   gm_acc_pedal_forward_owner = param == 0x1CDU;
   gm_acc_pedal_dashboard_seen = false;
@@ -2007,10 +2011,18 @@ static bool gm_aol_mode_valid(void) {
   return !gm_volt_invalid && !gm_sdgm_invalid && !gm_cc_gateway_invalid && !gm_cc_pedal_volt_rejected;
 }
 
+static void gm_optional_rx(const CANPacket_t *msg) {
+  gm_bolt_cc_optional_rx(msg);
+  if ((current_safety_param == 0xE403U) && msg_matches(msg, 0x2FFU, 0U, 4U)) {
+    gm_ascm_sascm_seen = true;
+    gm_ascm_sascm_us = microsecond_timer_get();
+  }
+}
+
 const safety_hooks gm_hooks = {
   .init = gm_bolt_cc_init,
   .rx = gm_bolt_cc_rx,
-  .optional_rx = gm_bolt_cc_optional_rx,
+  .optional_rx = gm_optional_rx,
   .tx = gm_bolt_cc_tx,
   .fwd = gm_bolt_cc_fwd,
 };

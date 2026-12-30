@@ -2,9 +2,10 @@
 from dataclasses import replace
 import math
 import re
+import time
 
 from openpilot.starpilot.flm.manual_coordinates import ManualCoordinates, context, selected_manual
-from openpilot.starpilot.flm.review_settings import review_settings, same_review_controller
+from openpilot.starpilot.flm.review_settings import review_configuration_issue, review_evidence_start, review_settings
 from openpilot.starpilot.flm.offroad_cache import AssessmentCache, directory_for_params
 from openpilot.starpilot.flm.offroad_store import KEY, MAX_BYTES, NAMESPACE, RouteScope
 from openpilot.starpilot.flm.offroad_runtime import current_scope
@@ -45,6 +46,8 @@ REVIEW_REFUSALS = {
   'unexpected_review_type': 'This drive review is unavailable for accepting findings. Refresh the findings.',
   'recording_mismatch': 'This finding’s recording no longer matches its drive review. Refresh the findings.',
   'vehicle_mismatch': 'This finding belongs to a different vehicle fingerprint. Review a drive from the current vehicle.',
+  'review_controller_changed': 'The current controller differs from the one used for this finding. Review a drive made with the current setup.',
+  'review_steering_settings_changed': 'The steering settings changed since this finding. Review the current findings.',
   'review_fingerprint_unavailable': 'This older finding is missing its recorded vehicle fingerprint. Review a newer drive.',
 }
 
@@ -86,7 +89,7 @@ def accept_finding(settings, reports, payload, *, authorized):
   with settings.lock:
     ctx = settings.context.sample()
     owner = settings._owner(ctx, live=True, session_valid=authorized)
-    if ctx.cp is None or not ctx.parked or ctx.editing_saved_vehicle or not owner.authority('torque') or not authorized():
+    if ctx.cp is None or not ctx.parked or ctx.editing_saved_vehicle or ctx.configuration_only or not owner.authority('torque') or not authorized():
       raise ValueError('Park with the current vehicle connected before accepting a finding.')
     cp = ctx.cp
     dependencies = {key: read_saved(settings.params, key, MAX_BYTES if key == KEY else MAX_DOCUMENT_BYTES)
@@ -109,18 +112,17 @@ def accept_finding(settings, reports, payload, *, authorized):
     document, issue = review_binding_issue(AssessmentCache(directory), assessment, cp, found[1])
     if issue is not None:
       raise ValueError(REVIEW_REFUSALS[issue])
-    if document['kind'] == 'partial_assessment' and found[2][1] != 0 and document['assessment'].get('recommendation_policy') != 'recorded_baseline_v1':
+    policy = document['assessment'].get('recommendation_policy')
+    if document['kind'] == 'partial_assessment' and found[2][1] != 0 and policy not in ('recorded_baseline_v1', 'recorded_baseline_v2'):
       raise ValueError('This older partial-drive finding needs a fresh review. No adjustment was saved.')
     from openpilot.starpilot.flm.learned_lifecycle import decode
 
     scope = current_scope(cp, settings.params)
-    origin_scope = document['assessment'].get('current_scope')
-    origin_settings = document['assessment'].get('review_settings_sha256')
-    settings_match = origin_settings is not None and origin_settings == review_settings(cp, settings.params)
-    if origin_scope is not None and not same_review_controller(RouteScope(**origin_scope).validate(), scope, same_fingerprint=settings_match):
-      raise ValueError('This finding belongs to a different controller setup. Review its current findings.')
-    if origin_settings is not None and not settings_match:
-      raise ValueError('The steering settings changed since this finding. Review the current findings.')
+    origin = document['assessment']
+    origin_scope = RouteScope(**origin['current_scope']).validate() if 'current_scope' in origin else None
+    issue = review_configuration_issue(origin_scope, origin.get('review_settings_sha256'), scope, review_settings(cp, settings.params))
+    if issue is not None:
+      raise ValueError(REVIEW_REFUSALS[issue])
     active = decode(dependencies[KEY][0]).get(NAMESPACE, {}).get(scope.key())
     if active is not None and active['state'] == 'ready_for_next_drive':
       raise ValueError('Complete the saved tune’s next-drive review before accepting another finding. The other findings remain available.')
@@ -148,12 +150,21 @@ def accept_finding(settings, reports, payload, *, authorized):
       raise ValueError('This setting is manually locked. Select Default before accepting a finding.')
     if values[parameter] not in (found[2][1], target):
       raise ValueError('This setting changed since the finding. Review the current value.')
+    cutoffs = {} if previous is None else dict(previous.accepted_at_ns)
+    if values[parameter] != target:
+      if (previous is not None and parameter in (previous.automatic or ()) and parameter not in cutoffs
+          and origin.get('recommendation_policy') != 'recorded_baseline_v2'):
+        raise ValueError('Refresh the drive review before accepting another change to this setting.')
+      if review_evidence_start(origin) <= cutoffs.get(parameter, -1):
+        raise ValueError('Drive again after accepting this setting before using another finding for it.')
+      cutoffs[parameter] = time.time_ns()
     values[parameter] = target
     automatic = set(() if previous is None else previous.automatic or ()) | {parameter}
     if active is not None:
       automatic.update(name for name, value in source_values.items() if value != 0 and (previous is None or name not in previous.locked))
     accepted = ManualCoordinates(identity, tuple(values.items()), '' if previous is None else previous.compatibility,
-                                 tuple(name for name in ROUTE_NAMES if name in automatic)).validate()
+                                 tuple(name for name in ROUTE_NAMES if name in automatic),
+                                 tuple((name, cutoffs[name]) for name in ROUTE_NAMES if name in cutoffs)).validate()
     profiles[fingerprint] = replace(profile, manual_coordinates=accepted)
     desired = serialize_document(profiles)
     def permitted():

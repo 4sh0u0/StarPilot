@@ -1,0 +1,231 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import { ZeroGPage } from "../web/js/zerog.js"
+import * as appearance from "../web/js/starboard.js"
+
+function page() {
+  const vm = ZeroGPage.data()
+  for (const [k, fn] of Object.entries(ZeroGPage.methods)) vm[k] = fn.bind(vm)
+  for (const [k, get] of Object.entries(ZeroGPage.computed)) Object.defineProperty(vm, k, { get })
+  vm.state = { parked: true, sources: [{ id: "one", host: "github", project: "owner/ZeroG", branch: "main", packages: [] }], installed: [], revision: "1" }
+  return vm
+}
+
+test("Confirm adds the exact repository and branch shown during review", async () => {
+  const vm = page()
+  const source = { host: "github", project: "owner/custom-repo", branch: "release/one", commit: "a".repeat(40) }
+  vm.refText = " owner/custom-repo "
+  vm.requestState = async (action, args) => {
+    assert.equal(action, "inspect")
+    assert.equal(args.ref, source.project)
+    return { source }
+  }
+  await vm.find()
+  assert.equal(vm.pending.access.repo, "github.com/" + source.project)
+  assert.equal(vm.pending.trusted, false)
+  vm.pending.trusted = true
+  vm.run = (action, args) => {
+    assert.equal(action, "add")
+    assert.equal(args.ref, "owner/custom-repo@release/one")
+    assert.equal(args.trust, "github.com/owner/custom-repo@" + source.commit + "#")
+  }
+  vm.confirm()
+})
+
+test("Leaving the page stops a batch before the next source", async t => {
+  const vm = page()
+  let release
+  const sent = []
+  t.mock.method(globalThis, "fetch", async (url, opts) => {
+    sent.push(JSON.parse(opts.body).action)
+    if (sent.length === 1) await new Promise(resolve => { release = resolve })
+    return Response.json({ ...vm.state, revision: "2" })
+  })
+  const pending = vm.run("refreshAll")
+  ZeroGPage.beforeUnmount?.call(vm)
+  release()
+  await pending
+  assert.deepEqual(sent, ["refreshStore"])
+  assert.equal(vm.state.revision, "1")
+})
+
+test("A dropped connection releases the page without replaying a write", async t => {
+  const vm = page()
+  const requests = []
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    requests.push(options.method)
+    if (options.method === "POST") throw new TypeError("Failed to fetch")
+    return Response.json(vm.state)
+  })
+  await vm.run("checkpoint")
+  assert.equal(vm.busy, "")
+  assert.match(vm.error, /reload/i)
+  assert.equal(vm.locked, true)
+  await vm.run()
+  assert.equal(vm.locked, false)
+  assert.deepEqual(requests, ["POST", undefined])
+})
+
+test("A slow reply cannot strand an update check or trigger more requests", async t => {
+  const vm = page()
+  const timers = []
+  let sent = 0
+  t.mock.method(globalThis, "setTimeout", (fn, ms) => { timers.push({fn, ms}) })
+  t.mock.method(globalThis, "fetch", () => { sent++; return new Promise(() => {}) })
+  const pending = vm.run("refreshAll")
+  assert.equal(timers.length, 1)
+  assert.ok(timers[0].ms >= 8000)
+  timers[0].fn()
+  await pending
+  assert.equal(sent, 1)
+  assert.equal(vm.busy, "")
+  assert.match(vm.error, /reload/i)
+})
+
+test("A source error preserves the last revision and does not hide later updates", async t => {
+  const vm = page()
+  vm.state.sources.push({ id: "two", host: "gitlab", project: "other/ZeroG", branch: "main", packages: [] })
+  const sent = []
+  t.mock.method(globalThis, "fetch", async (_, options) => {
+    const body = JSON.parse(options.body)
+    sent.push([body.action, body.source, body.revision])
+    if (body.source === "one") return Response.json({ error: "Unavailable" }, { status: 409 })
+    return Response.json({ ...vm.state, revision: body.source ? "3" : "2" })
+  })
+  await vm.run("refreshAll")
+  assert.deepEqual(sent, [["refreshStore", undefined, "1"], ["refresh", "one", "2"], ["refresh", "two", "2"]])
+  assert.equal(vm.state.revision, "3")
+  assert.match(vm.message, /Checked 2 of 3/)
+  assert.match(vm.error, /owner\/ZeroG/)
+})
+
+test("Repeated package names stay distinct, searchable and in natural order", () => {
+  const vm = page()
+  const item = { id: "tile", name: "Tile 2", author: "Author", version: "1", vehicles: [], kind: "Theme" }
+  vm.state.sources[0].packages = [item, { ...item, name: "Tile 10", id: "tile-ten" }]
+  vm.state.sources.push({ id: "two", host: "gitlab", project: "other/ZeroG", branch: "beta", packages: [item] })
+  vm.state.installed = [{ ...item, version: "0", source: "two" }]
+  assert.deepEqual(vm.rows.map(p => vm.key(p)), ["one/tile", "two/tile", "one/tile-ten"])
+  assert.ok(vm.duplicates.has(item.name))
+  assert.deepEqual(vm.updates.map(p => vm.key(p)), ["two/tile"])
+  vm.search = "tile-ten"
+  assert.deepEqual(vm.rows.map(p => vm.key(p)), ["one/tile-ten"])
+  vm.search = "gitlab.com/other/ZeroG@beta"
+  assert.deepEqual(vm.rows.map(p => vm.key(p)), ["two/tile"])
+})
+
+const style = { setProperty(key, value) { this[key] = value }, removeProperty(key) { delete this[key] } }
+globalThis.document = { documentElement: { style, dataset: {} } }
+
+test("Catalog colors and Galaxy panels can arrive in either order", async t => {
+  let resolve
+  t.mock.method(globalThis, "fetch", () => new Promise(done => { resolve = done }))
+  const loading = appearance.loadStarBoard()
+  appearance.applyStarBoard("#112233")
+  resolve(Response.json({ accent: "#445566", surfaces: ["galaxy.home"] }))
+  await loading
+  assert.equal(style["--starboard-accent"], "#112233")
+  assert.deepEqual(appearance.moduleSurfaces.value, ["galaxy.home"])
+  const failed = appearance.loadStarBoard()
+  resolve(Response.json({ error: "Busy" }, { status: 503 }))
+  await failed
+  assert.equal(style["--starboard-accent"], "#112233")
+  const late = appearance.loadStarBoard()
+  appearance.clearStarBoard()
+  resolve(Response.json({ accent: "#445566", surfaces: ["galaxy.home"] }))
+  await late
+  assert.equal(style["--starboard-accent"], undefined)
+  assert.deepEqual(appearance.moduleSurfaces.value, [])
+})
+
+test("Last radar report belongs to the running version only", () => {
+  const vm = page()
+  const radarReport = { status: "blocked", reason: "CAN ID conflict" }
+  const pkg = { id: "receiver", source: "one", name: "Receiver", manifest: "v1", enabled: true, radarReport }
+  vm.state.installed.push(pkg)
+  vm.selected = vm.key(pkg)
+  vm.tab = "Installed"
+  assert.equal(vm.radarReport, radarReport)
+  vm.state.sources[0].packages.push({ ...pkg, manifest: "v2" })
+  vm.tab = "Browse"
+  assert.equal(vm.radarReport, null)
+  vm.tab = "Installed"
+  pkg.enabled = false
+  assert.equal(vm.radarReport, null)
+  vm.selected = null
+  assert.equal(vm.radarReport, null)
+})
+
+test("One review binds all owners and extra approvals to the exact plan", async () => {
+  const vm = page()
+  const source = vm.state.sources[0]
+  source.commit = "1".repeat(40)
+  source.packages = ["first", "second"].map((id, i) => ({ id, name: id, version: "1.0.0", changes: [], experimental: !!i,
+    manifest: String(i).repeat(64), port: i ? { extension: {} } : null }))
+  const packages = vm.packages
+  vm.toggleQueue(packages[1])
+  assert.equal(vm.queue.length, 1)
+  vm.requestState = async (action, { requests }) => {
+    assert.equal(action, "plan")
+    assert.deepEqual(requests, [{ source: "one", id: "second" }])
+    return { packages, signature: "reviewed", merge: [] }
+  }
+  await vm.reviewQueue()
+  assert.equal(vm.error, "")
+  const [first, second] = vm.pending.review
+  first.trusted = second.trusted = second.approved = true
+  let sent
+  vm.run = (action, args) => { sent = { action, args } }
+  vm.confirm()
+  assert.equal(sent, undefined)
+  second.risk = true
+  vm.confirm()
+  assert.equal(sent.action, "apply")
+  assert.equal(sent.args.signature, "reviewed")
+  assert.match(sent.args.approvals[0].trust, /#first$/)
+  assert.equal(sent.args.approvals[1].extension, packages[1].manifest)
+})
+
+test("Collections exclude private modules, uploads and settings and reject a changed package", () => {
+  const vm = page()
+  vm.state.sources.push({ id: "two", host: "github", project: "private/repo", private: true, packages: [] },
+    { id: "three", host: "local", project: "local/upload", packages: [] })
+  vm.state.installed = vm.state.sources.map(({ id }) => ({ id, source: id, enabled: true, manifest: "a".repeat(64), settingValues: { test: true } }))
+  vm.shareSetup()
+  assert.deepEqual(JSON.parse(vm.collection).packages, [["github.com/owner/ZeroG@main", "one", "a".repeat(64)]])
+  vm.state.sources[0].packages.push({ id: "one", manifest: "b".repeat(64) })
+  vm.openCollection(vm.collection)
+  assert.match(vm.error, /exact versions/)
+})
+
+test("Catalog refresh cannot silently drop or replace part of the queue", () => {
+  const vm = page()
+  vm.state.sources[0].packages = ["first", "second"].map(id => ({ id, name: id, manifest: id }))
+  for (const pkg of vm.packages) vm.toggleQueue(pkg)
+  vm.reviewChanges = () => assert.fail("A changed selection cannot be submitted")
+  vm.state.sources[0].packages[0].manifest = "other"
+  vm.reviewQueue()
+  assert.match(vm.error, /first changed/)
+  vm.toggleQueue(vm.queue[0])
+  vm.state.sources[0].packages.pop()
+  vm.reviewQueue()
+  assert.match(vm.error, /second changed/)
+})
+
+test("A partial catalog refresh identifies the unavailable repo on open and during Check all", async () => {
+  const vm = page()
+  vm.requestState = async action => action === "refreshStore"
+    ? { ...vm.state, featuredFailures: ["owner/other"], message: "Couldn’t check owner/other." }
+    : { ...vm.state, storeDue: true, featuredFailures: [], message: "" }
+  await vm.run()
+  assert.match(vm.message, /owner\/other/)
+  await vm.run("refreshAll")
+  assert.match(vm.message, /Checked 1 of 2/)
+  assert.match(vm.error, /owner\/other/)
+})
+
+test("Review spells out read-only head tracking access", () => {
+  const vm = page()
+  assert.equal(vm.accessLabel({ access: ["display", "head_pose"] }), "display, Head position and rotation (read-only)")
+  assert.equal(vm.accessLabel({ access: [] }), "No optional APIs")
+})

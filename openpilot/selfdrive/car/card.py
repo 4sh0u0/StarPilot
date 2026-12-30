@@ -1,5 +1,6 @@
 from openpilot.starpilot.gps.publisher import CarGpsPublisher
 #!/usr/bin/env python3
+import json
 import os
 import time
 import threading
@@ -65,7 +66,6 @@ from opendbc.car.gm.aol import qualified_gm
 from openpilot.starpilot.aol.vehicle import native_bootstrap_supported
 from opendbc.car.gm.values import is_bolt_present_no_acc_pedal_profile
 from opendbc.car.gm.ordinary_cc import control_transport_required as gm_cc_transport_required
-from opendbc.car.gm.values import is_volt_cc_longitudinal
 from openpilot.starpilot.curve_speed.status import observation as curve_observation
 from openpilot.starpilot.longitudinal.toyota_output_policy import CLOCK_PAIR_MAX_SKEW_NS, clock_pair_ns
 from openpilot.starpilot.longitudinal.cruise_intervals import read_cruise_intervals
@@ -194,6 +194,7 @@ class Car(VehicleKeepalive):
         self.pm.sock['aolIntentWire'] = messaging.pub_sock('aolIntentWire')
 
     honda_cluster_camera = None
+    radar_fingerprint = None
     self.kona_radar_capture = False
     self.adas_interceptor_probe = None
     if CI is None:
@@ -219,7 +220,8 @@ class Car(VehicleKeepalive):
       camera_family = 0
 
       def pre_create_hook(cp, candidate, fingerprints, car_fw):
-        nonlocal honda_cluster_camera, camera_family
+        nonlocal honda_cluster_camera, camera_family, radar_fingerprint
+        radar_fingerprint = fingerprints
         if cp.brand == 'hyundai':
           from opendbc.car.hyundai.radar_interface import camera_radar_track_family
           camera_family = camera_radar_track_family(cp, fingerprints, car_fw)
@@ -305,9 +307,9 @@ class Car(VehicleKeepalive):
             self.ioniq6_restore_callbacks = None
         cp = startup_preferences.prepare(cp, fingerprints=fingerprints)
         startup_requested = alpha_long_allowed
-        if candidate == HYUNDAI_CAR.KIA_CARNIVAL_2025 and not REPLAY:
+        if candidate in (HYUNDAI_CAR.KIA_CARNIVAL_2025, HYUNDAI_CAR.KIA_CARNIVAL_HEV_4TH_GEN, HYUNDAI_CAR.KIA_SORENTO_2024) and not REPLAY:
           from openpilot.starpilot.car.hyundai import carnival_startup
-          cp, startup_requested = carnival_startup(cp, startup_requested)
+          cp, startup_requested = carnival_startup(cp, startup_requested, self.can_callbacks[0])
         if candidate == HYUNDAI_CAR.KIA_EV6_2025:
           from openpilot.starpilot.car.hyundai.wind_parked_test import eligible as wind_eligible
           wind_available = (not is_release and not REPLAY and wind_eligible(self.params, cp))
@@ -344,13 +346,23 @@ class Car(VehicleKeepalive):
         raise ValueError('explicit car interface requires a radar interface')
       self.RI = RI
 
+    if os.environ.get("STARPILOT_ZEROG_SLOT") and self.CP.radarUnavailable:
+      from openpilot.starpilot.software.zerog_radar import connect
+      from openpilot.starpilot.zerog import ROOT
+      self.zerog_radar = connect(self.CP, ROOT, radar_fingerprint)
+
+    if (self.CP.carFingerprint == HYUNDAI_CAR.HYUNDAI_PALISADE_2023 and self.CP.openpilotLongitudinalControl and
+        not self.CP.radarUnavailable and getattr(self.RI, "gv70", False)):
+      self.RI.palisade_state = self.CI.CS
+
     self.pending_lamp_update = None if REPLAY else lamp_detection.pending_update(self.params, self.CP)
     self.volt_cc_selected = gm_cc_transport_required(self.CP)
     self.volt_cc_boot_offset_ns = None
     self.volt_cc_source_floor_ns = 0
-    volt_cc_services = (('deviceState',) if self.volt_cc_selected else ()) + (
-      ('longitudinalPlan',) if is_volt_cc_longitudinal(self.CP) else ())
-    missing_cc_services = [name for name in volt_cc_services if name not in subscribed_services]
+    gm_cc_buttons = getattr(self.CI.CC, "gm_cc_buttons", False)
+    gm_cc_services = (('deviceState',) if self.volt_cc_selected else ()) + (
+      ('longitudinalPlan',) if gm_cc_buttons else ())
+    missing_cc_services = [name for name in gm_cc_services if name not in subscribed_services]
     if missing_cc_services:
       subscribed_services.extend(missing_cc_services)
       self.sm = messaging.SubMaster(subscribed_services, ignore_alive=missing_cc_services, ignore_valid=missing_cc_services,
@@ -387,6 +399,9 @@ class Car(VehicleKeepalive):
       from opendbc.car.hyundai.adas_drv_interceptor import InterceptorDrive, qualified as interceptor_qualified
       if interceptor_qualified(self.CP):
         self.CI.CC.interceptor = InterceptorDrive(self.CP)
+      else:
+        from openpilot.starpilot.car.hyundai.settings import hide_aeb_off_icon
+        self.CI.CC.hide_aeb_off_icon = hide_aeb_off_icon(self.CP, self.params)
 
     if self.CP.secOcRequired:
       try:
@@ -455,9 +470,9 @@ class Car(VehicleKeepalive):
         self.sm.update(0)
         if self.sm.valid['pandaStates'] and self.sm.alive['pandaStates']:
           configure_sportage_standby(self.CP, self.sm['pandaStates'])
-    if self.CP.brand == 'volkswagen' and self.CP.openpilotLongitudinalControl and not is_release:
-      from opendbc.car.volkswagen.long_aol import configure_gateway_long
-      configure_gateway_long(self.CP)
+      if self.CP.carFingerprint == HYUNDAI_CAR.KIA_CARNIVAL_HEV_4TH_GEN and not is_release:
+        from openpilot.starpilot.car.hyundai.aol import configure_carnival_main
+        configure_carnival_main(self.CI, self.aol_card_intent, self.params)
     self.vehicle_startup.finalize_aol_configuration(self.CI)
     from openpilot.starpilot.car.hyundai.redneck_cruise import configure
     self.redneck_cruise = configure(self, subscribed_services)
@@ -507,6 +522,11 @@ class Car(VehicleKeepalive):
     self.slc_control_enabled = self.slc_replay and self.slc_configuration[1].enabled
     self.slc_match_on_engage = self.slc_transport_available and self.read_slc_match_on_engage()
     self.slc_source_floor_ns = 0
+    self.volvo_plan = None
+    if self.CP.carFingerprint == 'VOLVO_V40' and self.CP.openpilotLongitudinalControl:
+      from openpilot.selfdrive.controls.lib.volvo_stop_braking import V40PlanInput
+      self.volvo_plan = V40PlanInput()
+
     # Separate display subscriber so radar loss cannot affect Card's control health checks.
     self.vw_lead_radar = (messaging.SubMaster(['radarState'])
                           if getattr(self.CI.CC, 'lead_icon', None) is not None else None)
@@ -612,6 +632,8 @@ class Car(VehicleKeepalive):
     if interceptor is not None:
       CS.stockAeb |= interceptor.emergency_active(can_received_ns, braking_only=True)
     preap_card.observe_state(self, can_list, CS)
+    if getattr(self, "zerog_radar", None) is not None:
+      self.zerog_can_valid = CS.canValid
     self.RI.v_ego = CS.vEgo   # the Honda Bosch-A decoder bounds a reversing coast with it
     from openpilot.starpilot.car.gm.aol import f1_conventional_lateral_owner
     cancel_boot_ns = (time.clock_gettime_ns(time.CLOCK_BOOTTIME)
@@ -697,7 +719,7 @@ class Car(VehicleKeepalive):
               request, self.sm, self.CP, now_ns=time.monotonic_ns() if not REPLAY else now_ns, car_state=CS)
           continue
         self.controller_cruise_consumer.apply(request, self.CP, CS, self.sm, self.v_cruise_helper,
-                                             now_ns=now_ns, is_metric=self.is_metric,
+                                             now_ns=now_ns, is_metric=self.is_metric, slc_pending=pending,
                                              enabled=bool((host_control_enabled or cruise_helper.tesla_set_speed and host_enabled) and
                                                           can_rcv_valid and not self.params.get_bool("SafeMode")))
     if getattr(cruise_helper, 'tesla_set_speed', False):
@@ -859,14 +881,6 @@ class Car(VehicleKeepalive):
         now_ns=now_ns, fault_active=fault_active, native_rejection_ns=rejection_ns,
         observation_valid=bool(engagement_seen and self.sm.valid['selfdriveState'] and self.sm.alive['selfdriveState'] and
           0 < engagement_ns <= now_ns and now_ns - engagement_ns <= AXIS_MAX_AGE_NS))
-    if self.aol_card_intent is not None and preap_aol:
-      # Double pull clears the AOL latch but still authorizes lateral (route 00000014).
-      self.CI.CS.preap_lateral_authorized = bool(
-        native is not None and native.lateralAllowed and
-        (self.aol_card_intent.allowed_latch or host_enabled) and
-        not self.aol_card_intent.pause_lateral and CS.canValid and not CS.canTimeout and
-        CS.gearShifter == structs.CarState.GearShifter.drive and not CS.doorOpen and
-        not CS.steerFaultPermanent and not CS.steeringDisengage)
     if self.aol_card_intent is not None:
       self.aol_card_intent.update_auxiliary(CS, media=media_observation,
         media_eligible=ioniq6_media_eligible(self.CP), fault_active=fault_active)
@@ -876,12 +890,13 @@ class Car(VehicleKeepalive):
         applied = self.aol_card_intent.toggle_aol_from_controller(CS, standard_enabled=host_enabled, now_ns=now_ns,
                                                                   fault_active=fault_active, native_rejection_ns=rejection_ns)
         cloudlog.event('controller_aol_intent', applied=applied)
+      if self.CP.brand == 'subaru':
+        from openpilot.starpilot.car.subaru.paused_intent import observe_stopped_can
+        observe_stopped_can(self, CS, now_ns, fault_active=fault_active,
+                            veto=host_enabled or host_control_enabled or controller_aol_toggle or rejection_ns or cancel_source_ns)
       if preap_aol:
-        self.CI.CS.preap_lateral_authorized = bool(
-          native is not None and native.lateralAllowed and self.aol_card_intent.allowed_latch and
-          not self.aol_card_intent.pause_lateral and CS.canValid and not CS.canTimeout and
-          CS.gearShifter == structs.CarState.GearShifter.drive and not CS.doorOpen and
-          not CS.steerFaultPermanent and not CS.steeringDisengage)
+        self.CI.CS.preap_lateral_authorized = preap_card.lateral_authorized(
+          CS, self.CI.CS.preap.engagement, self.aol_card_intent, native, host_enabled, fault_active)
     if self.CP.carFingerprint == HYUNDAI_CAR.HYUNDAI_KONA_2ND_GEN:
       self.CI.CS.kona_lateral_armed = bool(self.aol_qualified and self.aol_card_intent is not None and
                                            not fault_active and self.aol_card_intent.output(CS)[0])
@@ -1222,6 +1237,10 @@ class Car(VehicleKeepalive):
       if self.aol_card_intent is not None:
         allowed_latch, pause_lateral, pause_longitudinal = self.aol_card_intent.output(CS)
         lateral_armed = self.aol_card_intent.allowed_latch
+        if brand == 'subaru' and CS.canValid and not lateral_armed:
+          stopped_can = getattr(self.aol_card_intent, '_stopped_can', None)
+          # Retain only the paused indication on fresh, valid carState. Never request an axis.
+          lateral_armed = bool(stopped_can and stopped_can.recovered and stopped_can.saw_error)
         paddle_denial = getattr(getattr(self, 'aol_transport_feedback', None), 'subaru_paddle_denial', None)
         if paddle_denial and not paddle_denial[3]:
           allowed_latch = False
@@ -1390,6 +1409,12 @@ class Car(VehicleKeepalive):
 
   def radar_update(self, can_list):
     RD = self.RI.update(can_list)
+    decoder = getattr(self, "zerog_radar", None)
+    if decoder is not None:
+      if RD is not None and (RD.errors.canError or RD.errors.radarFault or RD.errors.wrongConfig or RD.errors.radarUnavailableTemporary):
+        decoder.vehicle_fault()
+        return RD
+      return decoder.update(can_list, self.RI.v_ego, self.zerog_can_valid)
     return RD
 
   def radar_publish(self, RD):
@@ -1530,16 +1555,16 @@ class Car(VehicleKeepalive):
         return False
     self.volt_cc_drive_id = drive_id
     self.volt_cc_now_boot_ns = boot_ns
-    self.volt_cc_now_mono_ns = now_ns
+    self.gm_cc_now_mono_ns = now_ns
     return True
 
-  def volt_cc_plan_adjustment(self, after_ns: int, CS, curve_ceiling) -> bool:
+  def gm_cc_plan_adjustment(self, after_ns: int, CS, curve_ceiling) -> bool:
     sm = self.sm
     name = 'longitudinalPlan'
     if not sm.seen.get(name, False) or not sm.alive[name] or not sm.valid[name]:
       return False
     source_ns, receipt_ns = int(sm.logMonoTime[name]), int(sm.recv_time[name] * 1e9)
-    now_ns = self.volt_cc_now_mono_ns
+    now_ns = self.gm_cc_now_mono_ns
     if not after_ns < source_ns <= sm.logMonoTime['carControl'] or not source_ns <= receipt_ns <= now_ns:
       return False
     if now_ns - source_ns > 150_000_000:
@@ -1547,19 +1572,20 @@ class Car(VehicleKeepalive):
     plan = sm[name]
     source = str(plan.longitudinalPlanSource)
     if source == 'e2e' and not (plan.hasLead or plan.shouldStop or plan.fcw) and plan.allowThrottle and curve_ceiling is None:
-      # E2E can own a steady cruise. Don't let a negative controller correction
-      # step SET below MAX when the plan loses less than 1 km/h over 2.5 s.
-      if (0. < CS.vCruise < 255. and 0. <= CS.vCruise - CS.vEgo * CV.MS_TO_KPH <= 2. * CV.MPH_TO_KPH and
+      # Ignore sub-1 km/h corrections over 2.5 s during setpoint rounding
+      # and catch-up after a MAX increase. Keep larger overspeed corrections.
+      gap_kph = CS.vCruise - CS.vEgo * CV.MS_TO_KPH
+      if (0. < CS.vCruise < 255. and -.5 * CV.MPH_TO_KPH <= gap_kph <= 4. * CV.MPH_TO_KPH and
           plan.aTarget > -CV.KPH_TO_MS / 2.5):
         return False
     return bool(plan.shouldStop or source in ('lead0', 'lead1', 'lead2', 'e2e'))
 
-  def volt_cc_curve_ceiling(self, after_ns: int):
+  def gm_cc_curve_ceiling(self, after_ns: int):
     sm = self.sm
     name = 'slcState'
     if not sm.seen.get(name, False) or not sm.alive[name] or not sm.valid[name]:
       return None
-    now_ns = self.volt_cc_now_mono_ns
+    now_ns = self.gm_cc_now_mono_ns
     if not after_ns < sm.logMonoTime[name] <= now_ns:
       return None
     state = sm[name]
@@ -1615,22 +1641,22 @@ class Car(VehicleKeepalive):
         return
       if physical.button_credit_ns - self.volt_cc_boot_offset_ns <= max(self.volt_cc_drive_id, self.volt_cc_source_floor_ns):
         self.CI.CC.volt_cc_consumed_source_ns = physical.button_credit_ns
-      self.CI.CC.volt_cc_metric = self.is_metric
-      after_ns = max(self.volt_cc_drive_id, self.volt_cc_source_floor_ns)
-      self.CI.CC.volt_cc_speed_ceiling_mps = (slc_physical.active_ceiling(
-        self.sm, self.volt_cc_now_mono_ns,
+
+    if getattr(self.CI.CC, 'gm_cc_buttons', False):
+      controller = self.CI.CC
+      controller.gm_cc_metric = self.is_metric
+      if self.volt_cc_selected:
+        after_ns = max(self.volt_cc_drive_id, self.volt_cc_source_floor_ns)
+      else:
+        self.gm_cc_now_mono_ns = time.monotonic_ns()
+        after_ns = self.volt_cc_source_floor_ns
+      ceiling = (slc_physical.active_ceiling(
+        self.sm, self.gm_cc_now_mono_ns,
         after_ns=max(after_ns, getattr(self, 'slc_source_floor_ns', 0)))
         if getattr(self, 'slc_control_enabled', False) else None)
-      if getattr(self.CI.CC, 'volt_cc_long', False):
-        controller = self.CI.CC
-        curve_ceiling = self.volt_cc_curve_ceiling(after_ns)
-        controller.volt_cc_adjustment_active = self.volt_cc_plan_adjustment(after_ns, CS, curve_ceiling)
-        if curve_ceiling is not None:
-          slc_ceiling = controller.volt_cc_speed_ceiling_mps
-          controller.volt_cc_speed_ceiling_mps = curve_ceiling if slc_ceiling is None else min(slc_ceiling, curve_ceiling)
-
-    if getattr(self.CI.CC, "bolt_cc_profile", False):
-      self.CI.CC.bolt_cc_metric = self.is_metric
+      curve = self.gm_cc_curve_ceiling(after_ns)
+      controller.gm_cc_adjustment_active = self.gm_cc_plan_adjustment(after_ns, CS, curve)
+      controller.gm_cc_speed_ceiling_mps = curve if ceiling is None else ceiling if curve is None else min(ceiling, curve)
 
     from opendbc.car.hyundai.generic_hda2_startup import GenericHDA2Startup
     from opendbc.car.hyundai.ecu_startup import Outcome
@@ -1670,9 +1696,21 @@ class Car(VehicleKeepalive):
         if not current or not inactive or not sources or CS.accFaulted or CS.cruiseState.enabled or not self.startup_diagnostic_admission():
           self.publish_sendcan([], valid=False)
           return
+        # The driver may have shifted out of Park during initialization. Leave factory ADAS untouched.
+        if (isinstance(classic, GenericHDA2Startup) and (classic.sorento or self.CP.carFingerprint == HYUNDAI_CAR.KIA_CARNIVAL_2025) and
+            (not CS.standstill or CS.gearShifter != car.CarState.GearShifter.park)):
+          self.publish_sendcan([], valid=False)
+          return
+        request_ns = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
         classic.commit_pending(self.CI, sources_current=sources, control_current=current)
+        if classic.outcome is Outcome.PENDING:
+          self.publish_sendcan([], valid=False)
+          return
         if classic.outcome is Outcome.STOCK_RESTART_PENDING:
-          cloudlog.error("Carnival ADAS rejected Alpha Long (0x22), waiting for factory cruise in Park")
+          if self.CP.carFingerprint == HYUNDAI_CAR.KIA_CARNIVAL_2025:
+            from openpilot.starpilot.car.hyundai import carnival_request_snapshot
+            self.carnival_request = carnival_request_snapshot(CS, getattr(self, "_deferred_radar_can", None), request_ns)
+          cloudlog.error("HDA II takeover unconfirmed, waiting for factory cruise in Park")
           self.publish_sendcan([], valid=False)
           return
       elif mixed is not None and mixed.pending_target:
@@ -1870,6 +1908,12 @@ class Car(VehicleKeepalive):
       if (getattr(self, 'vw_lead_radar', None) is not None and
           self.CI.CC.frame % self.CI.CC.CCP.ACC_HUD_STEP == 0):
         self.CI.CC.hud_lead_distance_m = self._vw_lead_distance(CC, now_nanos)
+      if getattr(self, 'volvo_plan', None) is not None:
+        self.CI.CC.c1_plan = self.volvo_plan.update(time.monotonic_ns(), CS.vEgo, CC.actuators.accel)
+      if self.CP.brand == 'volkswagen' and self.CP.openpilotLongitudinalControl and CS.gasPressed and CC.cruiseControl.override:
+        from opendbc.car.volkswagen.carcontroller import CarController as VolkswagenController
+        if isinstance(self.CI.CC, VolkswagenController) and self.mqb_driver_override(CS, CC, now_nanos):
+          self.CI.CC.mqb_gas_override_ns = now_nanos
       self.last_actuators_output, can_sends = self.CI.apply(CC, now_nanos)
       stock_slc = getattr(self, 'stock_slc', None)
       if stock_slc is not None:
@@ -1900,6 +1944,84 @@ class Car(VehicleKeepalive):
         return self._step()
     return self._step()
 
+  def mqb_driver_override(self, CS, CC, now):
+    from opendbc.car import Bus
+    from opendbc.car.volkswagen.carstate import CarState as VolkswagenState
+    from opendbc.car.volkswagen.long_aol import qualified
+
+    sm = self.sm
+    if not isinstance(self.CI.CS, VolkswagenState) or not qualified(self.CP):
+      return False
+    if (not self.ci_initialized or not CC.enabled or CC.longActive or not CC.cruiseControl.override or
+        CC.cruiseControl.resume or not CS.gasPressed or CS.brakePressed or CS.parkingBrake or CS.standstill or
+        not (CS.vEgoRaw > max(0.25, self.CP.minEnableSpeed)) or self.CI.CS.esp_hold_confirmation or CS.stockAeb or CS.stockFcw or
+        CS.gearShifter not in (car.CarState.GearShifter.drive, *self.CI.DRIVABLE_GEARS) or CS.doorOpen or CS.seatbeltUnlatched or
+        not CS.canValid or CS.canTimeout or CS.accFaulted or not CS.cruiseState.available or CS.cruiseState.nonAdaptive or
+        CS.buttonEvents or not sm.all_checks(['carControl', 'pandaStates']) or
+        not 0 < sm.logMonoTime['carControl'] <= now <= sm.logMonoTime['carControl'] + AXIS_MAX_AGE_NS):
+      return False
+
+    # controlsd requests PCM cancel whenever the engine reports active on non-PCM
+    # cruise. Always respect the physical Cancel, MAIN and driver disengagement.
+    buttons = self.CI.CS.gra_stock_values
+    if (not buttons["GRA_Hauptschalter"] or buttons["GRA_Abbrechen"] or
+        (CC.cruiseControl.cancel and not CS.cruiseState.enabled)):
+      return False
+    # selfdrived publishes events on change and once per second.
+    events = sm['onroadEvents']
+    event_ns = sm.logMonoTime['onroadEvents']
+    if (not sm.seen['onroadEvents'] or not sm.valid['onroadEvents'] or not sm.alive['onroadEvents'] or
+        not 0 < event_ns <= now <= event_ns + 1_500_000_000 or any(e.userDisable or e.softDisable or e.immediateDisable for e in events) or
+        [e.name for e in events if e.overrideLongitudinal] != [EventName.gasPressedOverride]):
+      return False
+    cam = self.CI.can_parsers[Bus.cam]
+    stamp = cam.ts_nanos["ACC_06"]["ACC_Status_ACC"]
+    if (not 0 < stamp <= now < stamp + 40_000_000 or cam.vl["ACC_06"]["ACC_Status_ACC"] not in (3, 4) or
+        not self.startup_panda_configured() or not sm['pandaStates'][-1].controlsAllowed or any(p.faults for p in sm['pandaStates'])):
+      return False
+    if not qualified(self.CP, marked_only=True):
+      return True
+    axis = current_axis(sm, now_ns=now)
+    if (axis is None or not axis.nativeAcknowledged or not axis.desiredLongitudinal or not axis.longitudinalActive or
+        axis.faultEventMonoTime != event_ns or not 0 < axis.sourceCarStateMonoTime <= axis.observedMonoTime or
+        now - axis.sourceCarStateMonoTime > AXIS_MAX_AGE_NS):
+      return False
+    native = current_native(sm, self.CP, now_ns=now, axis_session_id=axis.sessionId)
+    return bool(native is not None and native.requestedLongitudinal and native.longitudinalAllowed)
+
+  def refresh_mqb_engagement(self, CS):
+    # A native grant can arrive between the last standby command and the next
+    # 50 Hz ACC slot. Pick up a queued controlsd command without waiting a cycle.
+    from opendbc.car.volkswagen.long_aol import qualified
+    from opendbc.car.volkswagen.values import CarControllerParams
+    sm = self.sm
+    cc = sm['carControl']
+    if (not self.ci_initialized or not cc.enabled or cc.longActive or cc.cruiseControl.cancel or
+        not CS.canValid or CS.canTimeout or CS.accFaulted or CS.gasPressed or CS.brakePressed or CS.parkingBrake or
+        not CS.cruiseState.available or CS.cruiseState.enabled or CS.buttonEvents or
+        not qualified(self.CP, marked_only=True) or self.CI.CC.frame % CarControllerParams.ACC_CONTROL_STEP or
+        not sm.all_checks(['carControl'])):
+      return
+
+    now = time.monotonic_ns()
+    axis = current_axis(sm, now_ns=now)
+    if (axis is None or not axis.nativeAcknowledged or not axis.desiredLongitudinal or not axis.longitudinalActive or
+        not 0 < sm.logMonoTime['carControl'] < axis.observedMonoTime or now - sm.logMonoTime['carControl'] > AXIS_MAX_AGE_NS):
+      return
+    native = current_native(sm, self.CP, now_ns=now, axis_session_id=axis.sessionId)
+    if native is None or not native.requestedLongitudinal or not native.longitudinalAllowed:
+      return
+    msg = messaging.recv_one_or_none(sm.sock['carControl'])
+    if msg is not None:
+      received = time.monotonic_ns()
+      sm.update_msgs(received * 1e-9, [msg], same_frame=True)
+      # Never extend an expired grant or use a command from before the acknowledgment.
+      control = sm['carControl']
+      if (control.longActive and
+          (not control.enabled or control.cruiseControl.cancel or control.cruiseControl.override or
+           not axis.observedMonoTime <= msg.logMonoTime <= received <= min(axis.validUntilMonoTime, native.validUntilMonoTime))):
+        sm.valid['carControl'] = False
+
   def _step(self):
     radar_hold = getattr(self, 'prius_radar_stop', None)
     CS, RD = self.state_update(defer_radar=radar_hold is None)
@@ -1914,6 +2036,8 @@ class Car(VehicleKeepalive):
     if self.vehicle_startup.owner is not None:
       self.vehicle_startup.maintain(configured=self.startup_panda_configured())
       owner = self.vehicle_startup.owner
+      if getattr(owner, 'carnival_can', None) is not None:
+        owner.observe_carnival_can(self._deferred_radar_can, time.clock_gettime_ns(time.CLOCK_BOOTTIME), CS)
       if not self.ci_initialized and getattr(owner, 'stock_monitor', None) is not None:
         if (owner.stock_restart_ready(self._deferred_radar_can, time.clock_gettime_ns(time.CLOCK_BOOTTIME)) and
             self.startup_diagnostic_admission()):
@@ -1922,9 +2046,18 @@ class Car(VehicleKeepalive):
           try:
             carnival_stock_hold().touch(mode=0o600)
           except OSError:
-            cloudlog.exception("Cannot hold Carnival on stock cruise for this ignition")
+            cloudlog.exception("Cannot hold HDA II on stock cruise for this ignition")
             owner.stock_monitor = None
           else:
+            if getattr(owner, "carnival_failure", None):
+              self.carnival_request = json.dumps(owner.carnival_failure)
+            if getattr(self, "carnival_request", None):
+              try:
+                with carnival_stock_hold().open("r+") as hold:
+                  hold.write(self.carnival_request)
+                  hold.truncate()
+              except OSError:
+                cloudlog.exception("Cannot record Carnival refusal context")
             self.params.put_bool("OnroadCycleRequested", True, block=True)
             owner.stock_monitor = None
     self.state_publish(CS, RD)
@@ -1938,6 +2071,8 @@ class Car(VehicleKeepalive):
                    self.sm.seen['onroadEvents'])
     if not getattr(self, 'kona_radar_capture', False):
       if not self.CP.passive and initialized:
+        if not REPLAY and self.CP.brand == 'volkswagen' and self.CP.openpilotLongitudinalControl and self.aol_replay:
+          self.refresh_mqb_engagement(CS)
         self.controls_update(CS, self.sm['carControl'])
       elif self.ioniq6_startup_keepalive():
         self.controls_update(CS, self.sm['carControl'], initialize_only=True)
@@ -1981,19 +2116,29 @@ class Car(VehicleKeepalive):
     return 0.
 
   def params_thread(self, evt):
+    # Stays on card's core 4 at its RT priority: this thread shares card's GIL, so on a slower or preemptible core it
+    # stalls the 100 Hz loop past AOL's 30 ms carState lease (commIssue, routes 97/98). Handoff 0.43
     next_cruise_read = 0.0
+    takeover_fallback = None
+    if not REPLAY and getattr(getattr(getattr(self, 'CI', None), 'CS', None), 'canfd_radar', None) is not None:
+      from openpilot.starpilot.car.honda.takeover_fallback import TakeoverFallback
+      takeover_fallback = TakeoverFallback(self.params)
     while not evt.is_set():
+      if takeover_fallback is not None:
+        takeover_fallback.update(self.CI.CS)
       settings_worker = getattr(self, 'conditional_settings_worker', None)
       if settings_worker is not None:
         settings_worker.refresh(time.monotonic_ns())
-      self.is_metric = self.params.get_bool("IsMetric")
       self.experimental_mode = self.params.get_bool("ExperimentalMode") and self.CP.openpilotLongitudinalControl
-      self.initial_cruise_speed = self.params.get("InitialCruiseSpeedKph", return_default=True)
       if self.aol_card_intent is not None:
         self.aol_card_intent.settings = read_settings(self.params)
       subaru_aol.sync_legacy_card_aol(self)
       now = time.monotonic()
       if now >= next_cruise_read:
+        if getattr(self, "volvo_plan", None) is not None:
+          self.volvo_plan.signals.reload(now)
+        self.is_metric = self.params.get_bool("IsMetric")  # display units and the set speed's start: 1 s is plenty
+        self.initial_cruise_speed = self.params.get("InitialCruiseSpeedKph", return_default=True)
         self.v_cruise_helper.low_speed_on_set = self.params.get_bool(LOW_SPEED_CRUISE_ON_SET)
         self.slc_requested_configuration = self.read_slc_configuration()
         if getattr(self, 'slc_transport_available', False):
@@ -2062,6 +2207,8 @@ def main():
           restored = False
         if not restored:
           cloudlog.error("Ioniq 6 Card exited; stock SCC restoration unverified")
+    if getattr(car, "zerog_radar", None) is not None:
+      car.zerog_radar.close()
 
 
 if __name__ == "__main__":

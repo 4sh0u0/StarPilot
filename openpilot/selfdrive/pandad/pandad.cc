@@ -322,8 +322,34 @@ void send_peripheral_state(Panda *panda, PubMaster *pm) {
   pm->send("peripheralState", msg);
 }
 
+static bool parked_for_shutdown(cereal::CarState::Reader car, uint64_t timestamp, uint64_t now) {
+  const auto wheels = car.getWheelSpeeds();
+  return timestamp > 0 && timestamp <= now && now - timestamp <= 100000000ULL &&
+         car.getCanValid() && car.getGearShifter() == cereal::CarState::GearShifter::PARK &&
+         car.getStandstill() && car.getVEgoRaw() == 0.0f && car.getBrakePressed() && !car.getGasPressed() &&
+         wheels.getFl() == 0.0f && wheels.getFr() == 0.0f && wheels.getRl() == 0.0f && wheels.getRr() == 0.0f;
+}
+
+// State 4 reports a braked lateral request with steering still active.
+// It requires a powered ignition-off handoff, never just a power cut.
+static uint16_t idle_shutdown_state(cereal::CarState::Reader car, cereal::CarControl::Reader control,
+                                    uint64_t car_ns, uint64_t control_ns, uint64_t now, uint8_t mask) {
+  if (!car.getCanValid() || car_ns == 0 || car_ns > now || now - car_ns > 100000000ULL ||
+      control_ns == 0 || control_ns > now || now - control_ns > 100000000ULL ||
+      control.getEnabled() || control.getLongActive()) return 0;
+  if (mask == 0) {
+    if (control.getLatActive()) return 0;
+    return car.getGearShifter() == cereal::CarState::GearShifter::PARK ||
+           car.getGearShifter() == cereal::CarState::GearShifter::UNKNOWN ? 0 : 3;
+  }
+  constexpr float one_mph = 0.44704f;
+  return mask == 1 && car.getBrakePressed() && !car.getGasPressed() &&
+         car.getVEgo() > -one_mph && car.getVEgo() < one_mph &&
+         car.getVEgoRaw() > -one_mph && car.getVEgoRaw() < one_mph ? (control.getLatActive() ? 4 : 2) : 0;
+}
+
 void process_panda_state(std::vector<Panda *> &pandas, PubMaster *pm, bool engaged, bool is_onroad,
-                         bool spoofing_started, AolPandaStateSnapshot *snapshot = nullptr) {
+                         bool spoofing_started, uint16_t shutdown_state, AolPandaStateSnapshot *snapshot = nullptr) {
   if (snapshot) *snapshot = {};
   std::vector<std::string> connected_serials;
   for (Panda *p : pandas) {
@@ -361,7 +387,7 @@ void process_panda_state(std::vector<Panda *> &pandas, PubMaster *pm, bool engag
     }
 
     for (const auto &panda : pandas) {
-      panda->send_heartbeat(engaged);
+      panda->send_heartbeat(engaged, shutdown_state);
     }
   }
 }
@@ -458,12 +484,15 @@ void pandad_run(std::vector<Panda *> &pandas) {
   std::thread send_thread(can_send_thread, pandas, fake_send);
   hwmon_power.store(0);
   std::thread hardware_thread;
-  if (Hardware::get_device_type() == cereal::InitData::DeviceType::TICI) {
+  const bool comma_three = Hardware::get_device_type() == cereal::InitData::DeviceType::TICI;
+  if (comma_three) {
     hardware_thread = std::thread(hwmon_thread);
   }
 
   RateKeeper rk("pandad", 100);
-  SubMaster sm({"selfdriveState", "deviceState", "aolAxisState", "aolIntentWire"});
+  SubMaster sm({"selfdriveState", "deviceState", "carState", "carControl", "aolIntentWire"});
+  SubMaster axis_sm({"aolAxisState"});
+  bool watch_vw_long = false;
   PubMaster pm({"can", "pandaStates", "peripheralState", "aolSafetyWire"});
   PandaSafety panda_safety(pandas);
   Panda *peripheral_panda = pandas[0];
@@ -497,8 +526,14 @@ void pandad_run(std::vector<Panda *> &pandas) {
       { process_peripheral_state(peripheral_panda, &pm, no_fan_control, is_onroad); }
     }
 
-    // Process Panda state at 10 Hz, with one midpoint confirmation for pending manual MQB startup.
-    if (rk.frame() % 10 == 0 || vw_startup_poll.due(rk.frame()) || retry_lightning_axis) {
+    // A 10 Hz poll can miss SET release by one CAN tick and leave the gateway
+    // radar regulating alone. Only wake on a new MQB longitudinal request.
+    const bool scheduled_poll = rk.frame() % 10 == 0 || vw_startup_poll.due(rk.frame()) || retry_lightning_axis;
+    if (scheduled_poll || watch_vw_long) axis_sm.update(0);
+    const bool vw_long_wakeup = watch_vw_long && !scheduled_poll && axis_sm.updated("aolAxisState") &&
+        axis_sm.allAliveAndValid({"aolAxisState"}) && axis_sm["aolAxisState"].getAolAxisState().getQualified() &&
+        axis_sm["aolAxisState"].getAolAxisState().getDesiredLongitudinal();
+    if (scheduled_poll || vw_long_wakeup) {
       const bool retrying_lightning_axis = std::exchange(retry_lightning_axis, false);
       sm.update(0);
       const bool ordinary_engaged = sm.allAliveAndValid({"selfdriveState"}) && sm["selfdriveState"].getSelfdriveState().getEnabled();
@@ -506,7 +541,7 @@ void pandad_run(std::vector<Panda *> &pandas) {
       // AOL axis and intent timestamps come from Python CLOCK_MONOTONIC.
       // Keep the ordinary pandad/CAN BOOTTIME clock unchanged.
       uint64_t now_ns = aol_monotonic_ns();
-      const bool axis_received = sm.allAliveAndValid({"aolAxisState"});
+      const bool axis_received = axis_sm.allAliveAndValid({"aolAxisState"});
       Panda *panda = panda_safety.aolOwner();
       if (panda != previous_aol_owner) {
         aol_negotiator = AolAxisNegotiator(aol_registry);
@@ -521,7 +556,7 @@ void pandad_run(std::vector<Panda *> &pandas) {
       }
       AolAxisInput axis_input;
       if (axis_received) {
-        auto axis_event = sm["aolAxisState"];
+        auto axis_event = axis_sm["aolAxisState"];
         auto axis = axis_event.getAolAxisState();
         axis_input = {true, axis.getQualified(), axis.getSessionId().cStr(), axis.getObservedMonoTime(),
                       axis.getValidUntilMonoTime(), axis_event.getLogMonoTime(),
@@ -545,7 +580,19 @@ void pandad_run(std::vector<Panda *> &pandas) {
         engaged = engaged || (plan.request_mask & 0x3U) != 0U || plan.retain_lateral_arm;
       }
       AolPandaStateSnapshot inventory;
-      { process_panda_state(pandas, &pm, engaged, is_onroad, spoofing_started, &inventory); }
+      const bool parked = !engaged && is_onroad && !spoofing_started && sm.updated("carState") &&
+                          sm.allAliveAndValid({"carState", "selfdriveState", "deviceState"}) &&
+                          parked_for_shutdown(sm["carState"].getCarState(), sm["carState"].getLogMonoTime(), now_ns);
+      uint16_t shutdown_state = parked ? 1 : 0;
+      if (!parked && aol_write_ok && is_onroad && !spoofing_started && !ordinary_engaged &&
+          axis_received && axis_input.qualified && axis_input.observed_ns <= now_ns && now_ns < axis_input.valid_until_ns &&
+          sm.updated("carState") && sm.updated("carControl") &&
+          sm.allAliveAndValid({"carState", "carControl", "selfdriveState", "deviceState"})) {
+        shutdown_state = idle_shutdown_state(sm["carState"].getCarState(), sm["carControl"].getCarControl(),
+                                             sm["carState"].getLogMonoTime(), sm["carControl"].getLogMonoTime(),
+                                             now_ns, plan.request_mask);
+      }
+      { process_panda_state(pandas, &pm, engaged, is_onroad, spoofing_started, shutdown_state, &inventory); }
       std::optional<aol_safety_health_t> aol_after;
       { aol_after = (aol_write_ok && panda_safety.aolOwner() == panda) ? panda->get_aol_safety_state() : std::nullopt; }
       if (aol_after && !panda_safety.aolStatusMatches(panda, *aol_after)) aol_after.reset();
@@ -554,6 +601,7 @@ void pandad_run(std::vector<Panda *> &pandas) {
         std::all_of(inventory.slots.begin(), inventory.slots.end(), [](const AolPandaSlot &slot) {
           return !slot.safety_rx_checks_invalid && !slot.heartbeat_lost && slot.faults == 0U;
         });
+      watch_vw_long = !vw_long_wakeup && volkswagen_watch_long_request(is_onroad, healthy_inventory, plan, outcome);
       vw_startup_poll.observe(is_onroad, ordinary_engaged, healthy_inventory, plan, outcome);
       // Keep the expired request withdrawn. Sample once on the next CAN tick
       // so an already-arrived successor can negotiate without the 10 Hz wait.
@@ -601,7 +649,7 @@ void pandad_run(std::vector<Panda *> &pandas) {
     const double debug_deadline_ms = std::min(debug_started_ms + 2., rk.nextFrameTime() * 1000.);
     for (auto *panda : pandas) {
       if (millis_since_boot() >= debug_deadline_ms) break;
-      const std::string log = panda->serial_read(debug_deadline_ms);
+      const std::string log = panda->serial_read(debug_deadline_ms, comma_three);
       if (!log.empty()) {
         if (log.find("Register 0x") != std::string::npos) {
           // Log register divergent faults as errors

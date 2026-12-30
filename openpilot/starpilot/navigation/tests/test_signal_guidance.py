@@ -8,6 +8,7 @@ from opendbc.car import structs
 from openpilot.cereal import log
 from openpilot.common.params import Params
 from openpilot.starpilot.lateral.lane_change_preferences import KEY, LaneChangePolicy, decode, to_value
+from openpilot.starpilot.lateral.tests.test_signal_turn import matching_forecast
 from openpilot.starpilot.lateral.turn_initiation_preferences import KEY as TURN_KEY
 from openpilot.starpilot.navigation.intent import TurnIntent
 from openpilot.starpilot.ui.feature_settings_owner import FeatureSettingsOwner
@@ -26,18 +27,22 @@ def case(tmp_path):
   class SM(dict):
     valid = dict.fromkeys(('carState', 'carControl', 'deviceState', 'longitudinalPlan'), True)
     alive = dict(valid)
+    recv_time = dict.fromkeys(valid, NOW / 1e9)
     logMonoTime = dict.fromkeys(valid, NOW)
-  sm = SM(carState=NS(canValid=True, canTimeout=False, gearShifter='drive', vEgo=5., standstill=False,
+  sm = SM(carState=NS(canValid=True, canTimeout=False, gearShifter='drive', vEgo=5., aEgo=0., standstill=False,
+                     steeringPressed=False, steerFaultTemporary=False, steerFaultPermanent=False,
                      leftBlinker=True, rightBlinker=False, leftBlindspot=False, rightBlindspot=False),
           carControl=NS(latActive=True), deviceState=NS(started=True, startedMonoTime=1),
-          longitudinalPlan=NS(shouldStop=False, modelMonoTime=NOW))
+          longitudinalPlan=NS(shouldStop=False, speeds=[5.], modelMonoTime=NOW))
   return params, cp, sm
 
 
 def select(owner, sm, desire=log.Desire.none, **kwargs):
   if owner.guidance.last_read_ns is None:
     owner.guidance.sample(NOW - 1)  # Observe a neutral sample before the test maneuver.
-  return owner.select(sm, NOW, desire, supported=kwargs.get('supported', True), model_stop=kwargs.get('model_stop', False))
+  with matching_forecast(owner, sm, NOW):
+    return owner.select(sm, NOW, desire, supported=kwargs.get('supported', True), model_stop=kwargs.get('model_stop', False),
+                        side_turn=kwargs.get('side_turn', False))
 
 
 @pytest.mark.parametrize('brand', ['toyota', 'hyundai', 'honda', 'gm', 'ford'])
@@ -149,6 +154,8 @@ def test_actual_helper_turning_and_lane_change_regimes(case, speed, expected):
   assert helper.lane_change_state == expected
   result = select(TurnIntent(params, cp), sm, helper.desire)
   assert result == (log.Desire.turnLeft if speed < 20 else log.Desire.none)
+  sm['carState'].steeringPressed = False
+  assert select(TurnIntent(params, cp), sm, helper.desire, side_turn=True) == log.Desire.turnLeft
 
 
 def test_explicit_off_preserves_existing_low_speed_lane_change(case):
@@ -189,3 +196,35 @@ def test_missing_defaults_off_and_old_guidance_is_independent(case):
   params.put_bool(TURN_KEY, True, block=True)
   assert select(TurnIntent(params, cp), sm) == log.Desire.turnLeft
   assert not params.get(KEY)['turnSignalGuidance']
+
+
+@pytest.mark.parametrize('status', ['noDestination', 'disabled'])
+def test_idle_auto_drive_keeps_driver_signal_guidance(case, status):
+  params, cp, sm = case
+  params.put_bool('NavAutoDrive', True, block=True)
+  service = 'starpilotNavigation'
+  sm[service] = NS(navigation=NS(version=2, status=status, controlValid=False, startedMonoTime=1, frameMonoTime=NOW))
+  sm.valid[service] = sm.alive[service] = True
+  sm.logMonoTime[service] = NOW
+  owner = TurnIntent(params, cp)
+  cs = sm['carState']
+  owner.guidance.sample(NOW - 1)
+  assert owner.select(sm, NOW, log.Desire.none, supported=True, model_stop=False, side_turn=True) == log.Desire.none
+  cs.vEgo, cs.aEgo = 1.8, -1.1
+  assert select(owner, sm) == log.Desire.none
+  cs.vEgo, cs.aEgo = 5., -1.1
+  assert select(owner, sm) == log.Desire.turnLeft
+  assert select(owner, sm, model_stop=True) == log.Desire.none
+  params.put_bool(TURN_KEY, False, block=True)
+  assert select(TurnIntent(params, cp), sm) == log.Desire.none
+
+
+@pytest.mark.parametrize('status,stamp', [('guiding', NOW), ('routing', NOW), ('noDestination', 1)])
+def test_route_gap_does_not_enable_signal_fallback(case, status, stamp):
+  params, cp, sm = case
+  params.put_bool('NavAutoDrive', True, block=True)
+  service = 'starpilotNavigation'
+  sm[service] = NS(navigation=NS(version=2, status=status, controlValid=False, startedMonoTime=1, frameMonoTime=stamp))
+  sm.valid[service] = sm.alive[service] = True
+  sm.logMonoTime[service] = NOW
+  assert select(TurnIntent(params, cp), sm) == log.Desire.none

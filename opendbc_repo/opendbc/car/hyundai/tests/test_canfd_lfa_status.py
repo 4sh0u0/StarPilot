@@ -1302,3 +1302,57 @@ def test_sportage_standby_profile_keeps_display_and_native_authority(panda_type,
   assert policy_for(ci.CP).full_axis_runtime_required
   VehicleStartupOwner().finalize_aol_configuration(ci)
   assert ci.CS.stock_lfa_status.sportage_hybrid_handoff
+
+
+@pytest.mark.parametrize('delay_ms', (70, 80, 100, 110, 120, 140, 150, 160))
+@pytest.mark.parametrize('failure', (None, 'host', 'eps', 'camera', 'counter', 'crc', 'inactive', 'wrong_profile'))
+def test_ev6_stock_camera_release_requires_continuous_healthy_steering(clock, failure, delay_ms):
+  cp = params(CAR.KIA_EV6)
+  cp.flags = 0x2808
+  cp.alternativeExperience = 0
+  cp.safetyConfigs[0].safetyParam = 0x809 if failure == 'wrong_profile' else 9
+  ci = CarInterface(cp)
+  source = ci.CS.stock_lfa_status
+  assert source.ev6_stock == (failure != 'wrong_profile')
+  packer = CANPacker(DBC[cp.carFingerprint][Bus.pt])
+  end = 30 + delay_ms // 10
+  for tick in range(end + 3):
+    clock[0] += 10_000_000
+    warning = tick >= end
+    cam = packer.make_can_msg('LFA', 2, {
+      'COUNTER': tick + int(tick >= 35 and failure == 'counter'), 'ActToiSta': int(tick < 30), 'StrTqReqVal': 0,
+      'LKA_SysIndReq': 4 if warning else 0, 'LKA_SysWrn': 15 if warning else 0,
+      'ToiFltSta': int(warning and failure == 'camera')})
+    if tick == 35 and failure == 'crc':
+      cam = (cam[0], bytes([cam[1][0] ^ 1]) + cam[1][1:], cam[2])
+    mdps = packer.make_can_msg('MDPS', 0, {'COUNTER': tick, 'MDPS_LkaToiActvSta': 1,
+                                          'MDPS_LkaFailSta': int(failure == 'eps' and tick == 35)})
+    source.update([(clock[0], [mdps, cam])])
+    owned = source.owns_display_status(not (tick == 35 and failure == 'inactive'), clock[0],
+                                       healthy=not (tick == 35 and failure == 'host'))
+    assert owned == (warning and failure is None and 80 <= delay_ms <= 150)
+
+
+@pytest.mark.parametrize('enabled', (False, True))
+@pytest.mark.parametrize('popup', range(8))
+@pytest.mark.parametrize('factory_hda', (False, True, None))
+def test_ev6_stock_cruise_matches_sunnypilot_cluster(clock, popup, factory_hda, enabled):
+  cp = params(CAR.KIA_EV6)
+  cp.flags, cp.safetyConfigs[0].safetyParam = 0x2808, 9
+  ci = CarInterface(cp)
+  assert ci.CS.stock_lfa_status.ev6_stock
+  ci.update([])
+  packer = CANPacker(DBC[cp.carFingerprint][Bus.pt])
+  command = structs.CarControl.new_message(enabled=enabled, latActive=enabled)
+  reference = CANPacker(DBC[cp.carFingerprint][Bus.pt])
+  for tick in range(11):
+    clock[0] += 10_000_000
+    frames = physical_frames(ci, packer, tick, template(packer, ci.CC.CAN.CAM, tick))
+    if factory_hda is not None and tick % 5 == 0:
+      frames.append(packer.make_can_msg('LFAHDA_CLUSTER', ci.CC.CAN.CAM,
+                    {'COUNTER': tick // 5, 'HDA_ICON': int(factory_hda), 'NEW_SIGNAL_1': popup}))
+    ci.update([(clock[0], frames)])
+    _, packets = ci.apply(command.as_reader(), clock[0])
+    cluster = [packet for packet in packets if packet[0] == 0x1E0]
+    expected = {'HDA_ICON': int(enabled), 'LFA_ICON': 2 if enabled else 0}
+    assert cluster == ([reference.make_can_msg('LFAHDA_CLUSTER', ci.CC.CAN.ECAN, expected)] if tick % 5 == 0 else [])

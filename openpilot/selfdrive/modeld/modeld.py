@@ -8,8 +8,9 @@ from functools import cached_property
 import os
 os.environ['GMMU'] = '0' # for chestnut fast loading, noop for qcom
 os.environ.setdefault('AM_POWER_LIMIT', '100')
-from openpilot.starpilot.models.runtime_bridge.runtime import prepare as prepare_model_runtime, selected_legacy
-prepare_model_runtime('driving')
+from openpilot.starpilot.models.runtime_bridge.runtime import selected_legacy
+from openpilot.starpilot.models.runtime_bridge import native
+NATIVE_SMALL = native.prepare('driving')
 from tinygrad.device import Buffer, Device
 from tinygrad.dtype import DType, dtypes
 if selected_legacy():
@@ -17,10 +18,8 @@ if selected_legacy():
     from tinygrad_model_runtime.legacy9d.tinygrad_repo.tinygrad.engine.realize import lower_and_compile
   else:
     from tinygrad.engine.realize import lower_and_compile
-else:
-  from tinygrad.codegen.compile import lower_and_compile
 from tinygrad.tensor import Tensor
-from tinygrad.helpers import all_int, round_up
+from tinygrad.helpers import round_up
 from tinygrad.uop.ops import UOp
 if TYPE_CHECKING:
   from openpilot.starpilot.models.runtime_bridge.legacy_types import LegacyBuffer, LegacyUOpFactory
@@ -55,15 +54,23 @@ from openpilot.starpilot.lateral.lane_change_status_wire import (
   Direction as StatusDirection, LaneChangeStatus, Phase as StatusPhase, encode_optional as encode_lane_status,
 )
 from openpilot.starpilot.lateral.model_turn_assist import _plan_circle_curvature
+from openpilot.starpilot.models.personality_inputs import LivePersonalityInputs
 from openpilot.starpilot.models.receipt import ModelReceiptOwner
 from openpilot.starpilot.models.road_context import model_road_context
 from openpilot.starpilot.car.volkswagen.model_smoothing import seconds as volkswagen_smoothing
 from openpilot.starpilot.car.hyundai.model_smoothing import seconds as kona_smoothing
 from openpilot.starpilot.car.gm.model_smoothing import seconds as bolt_smoothing
+from openpilot.starpilot.car.tesla.model_smoothing import seconds as preap_smoothing
 from openpilot.starpilot.models.status import ModelVariant
 from openpilot.starpilot.models.startup import report_load_timeout, wait_for_chestnut_power
 from openpilot.starpilot.models.recovery import STARTUP_FALLBACK_EXIT
-from openpilot.starpilot.navigation.intent import TurnIntent, matching_turn_signal
+from openpilot.starpilot.navigation.nav_model_feed import ModelFeed
+from openpilot.starpilot.navigation.intent import TurnIntent, matching_turn_signal, oncoming_side, route_turn_signal
+from openpilot.starpilot.navigation.lane_change import divided_road, marked_lane, select_desire
+from openpilot.starpilot.lateral.signal_turn import forecast_turn, slowing_signal
+from openpilot.starpilot.navigation.signal_stop_ahead import StopAhead
+from openpilot.starpilot.navigation.signal_turn_side import SideTurn
+from openpilot.starpilot.navigation.turn_reminder import TurnReminder
 from openpilot.starpilot.models.catalog import BUNDLED_CURRENT, BY_ID, DEFAULT_SMALL, DEFAULT_SMALL_SHA256
 from openpilot.starpilot.models.runner import CatalogModelState, load_verified_model
 from openpilot.starpilot.models.chronos import ChronosModelState, light_warp_matrix
@@ -149,7 +156,8 @@ def creep_turn_correction(model, speed: float, previous: float, *, departure_fro
 def drop_chestnut() -> None:
   if "AMD" in Device._opened_devices:
     for d in Device._opened_devices:
-      Device[d].pending.pop(Device["AMD"], None)
+      if (pending := getattr(Device[d], "pending", None)) is not None:
+        pending.pop(Device["AMD"], None)
 
 
 class ChestnutGpuState:
@@ -218,18 +226,24 @@ def input_view(buffer: Buffer, shape: tuple[int, ...], dtype: DType, offset: int
 
 
 def compile_copy(tensor: Tensor) -> Callable[[], Tensor]:
-  from tinygrad.engine.jit import CapturedJit
   if selected_legacy():
     if TYPE_CHECKING:
       from tinygrad_model_runtime.legacy9d.tinygrad_repo.tinygrad.engine.jit import CapturedJit
       from tinygrad_model_runtime.legacy9d.tinygrad_repo.tinygrad.engine.realize import compile_linear
     else:
+      from tinygrad.engine.jit import CapturedJit
       from tinygrad.engine.realize import compile_linear
     jit = CapturedJit(tensor, compile_linear(tensor.schedule_linear()), [], [])
-  else:
-    fn, externs = Tensor.export(tensor)
-    jit = CapturedJit(tensor, Tensor.compile(fn), externs, [], [], {})
-  return lambda: jit([], {})
+    return lambda: jit([], {})
+
+  from tinygrad.engine.realize import run_linear
+  fn, externs = Tensor.export(tensor)
+  linked = Tensor.link(Tensor.compile(fn), externs)
+
+  def copy():
+    run_linear(linked, input_uops=externs, jit=True)
+    return tensor
+  return copy
 
 
 class ModelState:
@@ -241,7 +255,8 @@ class ModelState:
   def __init__(self, cam_w: int, cam_h: int, chestnut: bool):
     if not chestnut:
       raise ValueError("Small models require the verified catalog loader")
-    jits = load_oob(modeld_pkl_path(chestnut), chestnut)
+    from openpilot.selfdrive.modeld.helpers import load_model
+    jits = load_oob(modeld_pkl_path(chestnut), chestnut) if selected_legacy() else load_model('driving', chestnut)
     self.model_device = jits['input_specs']['new_img'][2]
     self.input_shapes = {name: (shape, np.dtype(dtype)) for name, (shape, dtype, _) in jits['input_specs'].items()}
     self.state_pairs = {name: f'next_{name}' for name in self.input_shapes if f'next_{name}' in jits['metadata']['output_shapes']}
@@ -255,16 +270,16 @@ class ModelState:
     stride, y_height, uv_height, _ = get_nv12_info(cam_w, cam_h)
     self.frame_copy_size = stride * (y_height + uv_height)
     self.pack_inputs()
-    with open(MODELS_DIR / f'{"big_" if chestnut else ""}driving_warp_{cam_w}x{cam_h}_tinygrad.pkl', 'rb') as f:
-      self.run_warp = pickle.load(f)['run']
-    self.run_warp.captured._linear = lower_and_compile(self.run_warp.captured._linear)
-    self.run_model = jits['run']
-    self.run_model.captured._linear = lower_and_compile(self.run_model.captured._linear)
+    if selected_legacy():
+      with open(MODELS_DIR / f'{"big_" if chestnut else ""}driving_warp_{cam_w}x{cam_h}_tinygrad.pkl', 'rb') as f:
+        self.run_warp = pickle.load(f)['run']
+      self.run_warp.captured._linear = lower_and_compile(self.run_warp.captured._linear)
+      self.run_model = jits['run']
+      self.run_model.captured._linear = lower_and_compile(self.run_model.captured._linear)
+    else:
+      self.run_warp = load_model(f'driving_warp_{cam_w}x{cam_h}', chestnut)['run']
+      self.run_model = jits['run']
     self.outputs = {name: Tensor(np.zeros(shape, dtype=dtype), device=device).realize() for name, (shape, dtype, device) in jits['output_specs'].items()}
-    for name, next_name in self.state_pairs.items():
-      state = self.input_queues[name]
-      assert all_int(state.shape)
-      self.outputs[next_name] = input_view(state._buffer(), state.shape, state.dtype, 0)
     self.copy_outputs = None if selected_legacy() else compile_copy(self.outputs['outputs'].to('CPU'))
     self.parser = Parser()
 
@@ -328,6 +343,8 @@ class ModelState:
       model_output = self.copy_outputs().numpy()[0]
     if self.chestnut and not np.all(np.isfinite(model_output)):
       raise RuntimeError("model output not finite")
+    for name, next_name in self.state_pairs.items():
+      self.input_queues[name], self.outputs[next_name] = self.outputs[next_name], self.input_queues[name]
     outputs_dict = self.parser.parse_outputs(self.slice_outputs(model_output, self.output_slices))
 
     if SEND_RAW_PRED:
@@ -341,7 +358,11 @@ class ModelState:
     self.run(dummy_frames, dict.fromkeys(self.vision_input_names, eye), {k: np.zeros(v, dtype=np.float32) for k, v in dims.items()})
     self.packed_input[:] = 0
     for key in self.state_pairs:
-      self.input_queues[key].assign(0).realize()
+      if selected_legacy():
+        self.input_queues[key].assign(0).realize()
+      else:
+        buf = self.input_queues[key]._buffer()
+        buf.copy_from(Tensor(np.zeros(buf.nbytes, dtype=np.uint8), device='NPY')._buffer())
     self.prev_desire[:] = 0
 
 
@@ -370,14 +391,18 @@ def main(demo=False):
   # a Jetson, PC or phone on the port looks like a chestnut to cable_connected(): the cable counts with Jetlink off only
   chestnut_available = chestnut_present() or (cable_connected() and not jetlink_adapter.link_on() and not usb_host_connected())
   recovery_small_only = os.getenv("STARPILOT_MODELD_RECOVERY_SMALL_ONLY") == "1"
-  selection = resolve_runtime(chestnut_available=chestnut_available and not recovery_small_only, randomize=not recovery_small_only)
+  if NATIVE_SMALL:
+    from openpilot.starpilot.models.manager import RuntimeSelection
+    selection = RuntimeSelection(small_id=DEFAULT_SMALL, small_version='v16', big_id='', allow_big=False)
+  else:
+    selection = resolve_runtime(chestnut_available=chestnut_available and not recovery_small_only, randomize=not recovery_small_only)
   requested_model_id = requested_runtime_id(chestnut_available)
   from openpilot.starpilot.models.laboratory import freeze_request
   from openpilot.starpilot.models.laboratory_runner import LaboratoryPair, load_laboratory_pair
   from openpilot.starpilot.models.runtime_bridge.runtime import bind_laboratory_request
   from openpilot.starpilot.models.manager import ROOT as MODEL_ROOT
   laboratory_request = None
-  if chestnut_available and not recovery_small_only:
+  if chestnut_available and not recovery_small_only and not NATIVE_SMALL:
     try:
       laboratory_request = freeze_request(MODEL_ROOT)
       if laboratory_request is not None:
@@ -431,6 +456,7 @@ def main(demo=False):
   subaru_smoothing = read_frozen(CP, params)
   kona_tau = kona_smoothing(CP)
   bolt_tau = bolt_smoothing(CP)
+  preap_tau = preap_smoothing(CP)
 
   st = time.monotonic()
   cloudlog.warning("loading model")
@@ -441,6 +467,9 @@ def main(demo=False):
   coherent_warp = jetlink_adapter.coherent_warp()
 
   def load_small():
+    if NATIVE_SMALL:
+      from openpilot.starpilot.models.runtime_bridge.baked import driving
+      return (*driving(cam_w, cam_h), False)
     if selection.small_path is not None:
       try:
         selected, prepared = load_verified_model(cam_w, cam_h,
@@ -545,11 +574,19 @@ def main(demo=False):
   road_context_services = ["slcState", "radarTracks"] if any(
     isinstance(running, ChronosModelState) and running.has_road_context for running in (model, small_model)
   ) else []
+  navigation_turn = TurnIntent(params, CP)
+  experimental_nav = navigation_turn.auto_drive is not None and navigation_turn.auto_drive.sample(time.monotonic_ns())
+  if experimental_nav:
+    road_context_services.append('mapdOut')
+  personality_services = ["selfdriveState", "slcState"] if any(
+    getattr(running, "personality_inputs", ()) for running in (model, small_model)) else []
   sm = SubMaster(["deviceState", "carState", "narrowRoadCameraState", "extrinsicsCalibration", "driverMonitoringState",
-                  "carControl", "controlsState", "lateralDelay", "starpilotNavigation", "longitudinalPlan", *road_context_services])
+                  "carControl", "controlsState", "lateralDelay", "starpilotNavigation", "longitudinalPlan",
+                  *dict.fromkeys(road_context_services + personality_services)])
 
   publish_state = PublishState()
   params = Params()
+  nav_inputs = ModelFeed.open(params, model)
   chestnut_state = ChestnutGpuState(pm, model.chestnut) if CHESTNUT else None
 
   # setup filter to track dropped frames
@@ -581,7 +618,13 @@ def main(demo=False):
   initial_mono_ns, initial_boot_ns, initial_skew_ns = paired_clocks_ns()
   lane_clock_guard = ClockEpochGuard(initial_mono_ns, initial_boot_ns, initial_skew_ns)
   DH = DesireHelper(runtime_lane_policy)
-  navigation_turn = TurnIntent(params, CP)
+  signal_stop = StopAhead() if experimental_nav else None
+  stop_ahead = False
+  signal_side = SideTurn() if experimental_nav else None
+  side_turn = False
+  turn_reminder = TurnReminder(CP.steerRatio, CP.wheelbase) if experimental_nav else None
+  turn_probs = (0.0, 0.0)
+  live_personality_inputs = LivePersonalityInputs(params)
   lane_status_session = uuid.uuid4().hex
   lane_status_sequence = 0
   loop_timing = ModelLoopTiming(cloudlog.event)
@@ -625,15 +668,18 @@ def main(demo=False):
     sm.update(0)
     turn_models = (model.lateral, model.longitudinal) if isinstance(model, LaboratoryPair) else (model,)
     turn_supported = all(state.npy.get('desire') is not None and state.npy['desire'].shape[-1] == 8 for state in turn_models)
-    desire = navigation_turn.select(sm, time.monotonic_ns(), DH.desire,
-                                     supported=turn_supported, model_stop=bool(prev_action.shouldStop),
-                                     waiting_for_lane=DH.waiting_for_lane(sm["carState"]))
+    desire = select_desire(sm, navigation_turn, DH, time.monotonic_ns(), supported=turn_supported,
+                           model_stop=bool(prev_action.shouldStop), stop_ahead=stop_ahead, side_turn=side_turn)
+    if turn_reminder is not None:
+      cs = sm['carState']
+      turn_dir = -1 if cs.leftBlinker and not cs.rightBlinker else (1 if cs.rightBlinker and not cs.leftBlinker else 0)
+      desire = turn_reminder.update(desire, turn_dir, turn_probs[0 if turn_dir < 0 else 1], float(cs.vEgo), float(cs.steeringAngleDeg))
     is_rhd = sm["driverMonitoringState"].isRHD
     frame_id = sm["narrowRoadCameraState"].frameId
     v_ego = max(sm["carState"].vEgo, 0.)
     subaru_tau = subaru_smooth_seconds(v_ego, subaru_smoothing)
     volkswagen_tau = volkswagen_smoothing(CP, receipt_owner.load)
-    steering_smoothing = subaru_tau + volkswagen_tau + kona_tau + bolt_tau
+    steering_smoothing = subaru_tau + volkswagen_tau + kona_tau + bolt_tau + preap_tau
     lat_delay = sm["lateralDelay"].lateralDelay + LAT_SMOOTH_SECONDS + steering_smoothing
     if sm.updated["extrinsicsCalibration"] and sm.seen['narrowRoadCameraState'] and sm.seen['deviceState']:
       device_from_calib_euler = np.array(sm["extrinsicsCalibration"].rpyCalib, dtype=np.float32)
@@ -677,6 +723,9 @@ def main(demo=False):
       'action_t': np.array([lat_action_t, long_action_t], dtype=np.float32),
     }
 
+    if nav_inputs is not None:
+      nav_inputs.fill(model, inputs, vec_desire)
+
     if not sm['carControl'].latActive:
       prev_action.desiredCurvature = sm['controlsState'].curvature
 
@@ -687,6 +736,7 @@ def main(demo=False):
 
     if isinstance(model, ChronosModelState) and model.has_road_context:
       inputs["speed_limit"] = model_road_context(sm, time.monotonic_ns(), SERVICE_LIST)
+    inputs.update(live_personality_inputs.select(small_model if model is jetlink_model else model, sm, time.monotonic_ns()))
 
     model.lat_delay = lat_delay
     model.frame_drop_ratio = frame_drop_ratio
@@ -730,7 +780,7 @@ def main(demo=False):
       frame_dropped_filter.x = 0.
       frame_drop_ratio = 0.
       if model.chestnut:
-        receipt_owner.loaded(None, ModelVariant.CHESTNUT)
+        receipt_owner.loaded_jetlink(getattr(getattr(model, "spec", None), "sha256", None))
       else:
         receipt_owner.loaded(small_prepared, ModelVariant.SMALL, model_id=small_model.model_id)
       cloudlog.event("jetlinkHandover", state=HOOKS.state(model), handovers=model.handovers)
@@ -753,6 +803,12 @@ def main(demo=False):
                      publish_state, meta_main.frame_id, meta_extra.frame_id, frame_id,
                      frame_drop_ratio, meta_main.timestamp_eof, model_execution_time, extrinsics_calibration_seen)
       modelv2_send.modelV2.big = model.chestnut
+      if signal_side is not None:
+        cs = sm['carState']
+        side_turn = signal_side.update(modelv2_send.modelV2, v_ego, float(cs.aEgo), cs.leftBlinker, cs.rightBlinker, cs.standstill)
+      if signal_stop is not None and len(modelv2_send.modelV2.velocity.x):
+        stop_ahead = signal_stop.update(float(modelv2_send.modelV2.velocity.x[-1]), v_ego,
+                                        float(sm['carState'].steeringAngleDeg))
 
       if MIN_LAT_CONTROL_SPEED < v_ego < 2.5:
         cs = sm['carState']
@@ -778,6 +834,8 @@ def main(demo=False):
         creep_departure = False
 
       desire_state = modelv2_send.modelV2.meta.desireState
+      if len(desire_state) > log.Desire.turnRight:
+        turn_probs = (float(desire_state[log.Desire.turnLeft]), float(desire_state[log.Desire.turnRight]))
       l_lane_change_prob = desire_state[log.Desire.laneChangeLeft]
       r_lane_change_prob = desire_state[log.Desire.laneChangeRight]
       lane_change_prob = l_lane_change_prob + r_lane_change_prob
@@ -785,23 +843,41 @@ def main(demo=False):
       direction = -1 if car_state.leftBlinker and not car_state.rightBlinker else (1 if car_state.rightBlinker and not car_state.leftBlinker else 0)
       mono_now_ns, boot_now_ns, clock_skew_ns = paired_clocks_ns()
       runtime_lane_policy = refresh_lane_change_policy(lane_preferences, DH, car_state, mono_now_ns, auto_vehicle_capable)
+      request = navigation_turn.lane_request if DH.nav_direction or direction == navigation_turn.lane_request else 0
+      if request and not divided_road(sm, boot_now_ns):
+        request = 0
       evidence = LaneEvidence.UNAVAILABLE
-      if (runtime_lane_policy.auto_lane_change and direction != 0 and
+      if ((request != 0 or (runtime_lane_policy.auto_lane_change and direction != 0)) and
           lane_clock_guard.ready(sm, mono_now_ns, boot_now_ns, clock_skew_ns)):
-        evidence = auto_evidence(sm, modelv2_send.modelV2, direction, runtime_lane_policy.minimum_lane_width_m,
+        evidence = auto_evidence(sm, modelv2_send.modelV2, request or direction, runtime_lane_policy.minimum_lane_width_m,
                                  now_mono_ns=mono_now_ns, now_boot_ns=boot_now_ns,
                                  model_valid=bool(modelv2_send.valid), vehicle_capable=auto_vehicle_capable)
+      if request and evidence == LaneEvidence.AVAILABLE and not marked_lane(modelv2_send.modelV2, request,
+                                                                          runtime_lane_policy.minimum_lane_width_m):
+        evidence = LaneEvidence.UNAVAILABLE
+      turn_ahead = not request and forecast_turn(modelv2_send.modelV2, direction)
+      if turn_ahead:
+        evidence = LaneEvidence.UNAVAILABLE
+      oncoming = oncoming_side(is_rhd)
+      if (evidence != LaneEvidence.UNAVAILABLE and not request and direction == oncoming and
+          slowing_signal(car_state)):
+        evidence = LaneEvidence.UNAVAILABLE
       signal_turn = navigation_turn.signal_model.observe(
         sm, modelv2_send.modelV2, model_ns=int(modelv2_send.logMonoTime), now_ns=mono_now_ns, now_boot_ns=boot_now_ns,
         valid=bool(modelv2_send.valid), enabled=bool(turn_supported and navigation_turn.steering_capable and
                                                   navigation_turn.automatic_turn_enabled),
         clock_skew_ns=clock_skew_ns, lane_change_state=DH.lane_change_state)
       engaged = bool(sm['carControl'].latActive)
+      following_route = navigation_turn.route_desire != log.Desire.none
       DH.update(car_state, lane_change_available and sm['carControl'].latActive, lane_change_prob,
+                nav_request=request, now_ns=mono_now_ns,
                 auto_evidence=evidence == LaneEvidence.AVAILABLE, width_dip=evidence == LaneEvidence.WIDTH_DIP,
                 engaged=auto_trigger_engaged(sm, runtime_lane_policy,
                   openpilot_longitudinal=bool(CP.openpilotLongitudinalControl), now_mono_ns=mono_now_ns),
-                navigation_turn=signal_turn, route_turn=matching_turn_signal(sm, mono_now_ns, supported=navigation_turn.automatic_turn_enabled))
+                navigation_turn=signal_turn or following_route or (turn_ahead and navigation_turn.automatic_turn_enabled),
+                route_turn=not following_route and matching_turn_signal(sm, mono_now_ns, supported=navigation_turn.automatic_turn_enabled),
+                turn_signal=experimental_nav and route_turn_signal(sm, mono_now_ns, oncoming=oncoming,
+                                              model_guided=nav_inputs is not None and nav_inputs.map_given))
       modelv2_send.modelV2.meta.laneChangeState = DH.lane_change_state
       modelv2_send.modelV2.meta.laneChangeDirection = DH.lane_change_direction
 
@@ -812,7 +888,7 @@ def main(demo=False):
       lane_status = LaneChangeStatus(lane_status_session, lane_status_sequence,
                                      int(modelv2_send.modelV2.frameId), int(modelv2_send.modelV2.timestampEof),
                                      mono_now_ns, mono_now_ns + 150_000_000, phase, status_direction,
-                                     runtime_lane_policy.auto_lane_change, engaged)
+                                     runtime_lane_policy.auto_lane_change or bool(DH.nav_direction), engaged)
       lane_status_sequence += 1
       lane_status_msg = None
       status_bytes = encode_lane_status(lane_status)
@@ -824,6 +900,8 @@ def main(demo=False):
       fill_driving_model_data(drivingdata_send, modelv2_send)
       fill_pose_msg(posenet_send, model_output, meta_main.frame_id, vipc_dropped_frames, meta_main.timestamp_eof, extrinsics_calibration_seen)
       receipt_owner.publish(pm, time.monotonic_ns())
+      if model is not jetlink_model or not model.chestnut:
+        live_personality_inputs.publish(pm, time.monotonic_ns())
       pm.send('modelV2', modelv2_send)
       if lane_status_msg is not None:
         pm.send('laneChangeAssistWire', lane_status_msg)

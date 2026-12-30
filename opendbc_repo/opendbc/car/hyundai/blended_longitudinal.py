@@ -3,6 +3,7 @@
 A caller must finish this transaction before publishing/construing active CP.
 Shared Ioniq and generic Hyundai initialization are intentionally independent.
 """
+import math
 from dataclasses import dataclass
 from enum import Enum
 from functools import lru_cache
@@ -169,22 +170,33 @@ class BlendedLongitudinalController:
     from opendbc.car import make_tester_present_msg
     return [make_tester_present_msg(self.owner.address, self.owner.bus, suppress_response=True)]
 
-  def commands(self, frame, CC, CS, accel, stopping, set_speed):
+  def commands(self, frame, CC, CS, accel, stopping, set_speed, *, lead_inputs=None):
     if not self.owner.active():
       return []
     from opendbc.car.hyundai import blended_longitudinal_can as can
     cp = self.owner.cp
     hda2 = bool(cp.flags & HyundaiFlags.CANFD_LKA_STEER_MSG)
-    messages = can.create_blended_adrv_messages(self.packer, self.CAN, frame) if hda2 else []
-    messages.extend(can.create_radar_aux_messages(self.packer, self.CAN, frame, hda2=hda2))
+    messages = can.create_blended_adrv_messages(self.packer, self.CAN, frame, CS, CC.enabled) if hda2 else []
+    sides = None
+    bars = 0
+    if hda2 and getattr(CS, "adrv_current", False):
+      bars = CC.hudControl.leadDistanceBars
+      stamp, tracks = CS.adrv_tracks
+      if frame % 5 == 0:
+        sides = (0., 0.)
+        if stamp and 0 <= CS.adrv_now - stamp <= 100_000_000 and CS.out.gearShifter in can.ADRV_0x51_FORWARD_GEARS:
+          sides = can.side_distances(tracks, math.radians(CS.adrv_radius_yaw_rate) / max(CS.adrv_speed, 1.))
+    messages.extend(can.create_radar_aux_messages(self.packer, self.CAN, frame, hda2=hda2, bars=bars, sides=sides))
     if frame % 2 == 0:
       from opendbc.car import structs
       jerk = 3.0 if CC.actuators.longControlState == structs.CarControl.Actuators.LongControlState.pid else 1.0
       use_fca = cp.flags & HyundaiFlags.USE_FCA.value
       if hda2:
+        context = lead_inputs.update() if lead_inputs is not None else None
         messages.extend(can.create_acc_commands_can_canfd_blended_hda2(
           self.packer, CC.enabled, accel, self.accel_last, jerk, frame // 2, CC.hudControl,
-          set_speed, stopping and CS.out.vEgoRaw < .1, CC.cruiseControl.override, use_fca, cp))
+          set_speed, stopping and CS.out.vEgoRaw < .1, CC.cruiseControl.override, use_fca, cp,
+          lead=context.radar if context is not None else None))
         self.accel_last = accel
       else:
         messages.extend(can.create_acc_commands_can_canfd_blended(

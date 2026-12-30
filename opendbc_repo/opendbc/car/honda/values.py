@@ -116,9 +116,11 @@ class HondaSafetyFlags(IntFlag):
   RADARLESS = 8
   BOSCH_CANFD = 16
   BOSCH_CANFD_MVL = 64
+  NIDEC_HYBRID = 64  # Model 1 only, separate brake command and pump fields.
   ACCORD_ANGLE = 4096
   CLASSIC_LONG_AOL = 2048  # Exact marked DEBUG classic Bosch alpha owner.
   ALT_RADAR_AOL = 1024  # Exact marked DEBUG alpha owner; physical EPS/gear token.
+  NIDEC_MANUAL = 1024  # Model1 only, marked AOL on a manual (stock_aol.MANUAL_AOL): no gearbox message, reverse from 0x1A6
   NIDEC_PEDAL_AOL = 512  # Model1 only; distinct from model20 STOCK_TJA.
   STOCK_TJA = 512  # Marked MDX4G AOL; EPS status1 is healthy TJA lockout.
 
@@ -579,7 +581,7 @@ MODIFIED_EPS_FW = {
   CAR.HONDA_ODYSSEY: (b'39990-THR,A020\x00\x00',),
 }
 
-MANUAL_TRANS_CARS = frozenset((CAR.HONDA_ACCORD, CAR.HONDA_CIVIC_2022, CAR.ACURA_INTEGRA))
+MANUAL_TRANS_CARS = frozenset((CAR.HONDA_ACCORD, CAR.HONDA_CIVIC_2022, CAR.ACURA_INTEGRA, CAR.HONDA_FIT))
 
 DBC = CAR.create_dbc_map()
 
@@ -611,8 +613,7 @@ HONDA_ALT_VERSION_RESPONSE = bytes([uds.SERVICE_TYPE.READ_DATA_BY_IDENTIFIER + 0
 
 FW_QUERY_CONFIG = FwQueryConfig(
   validate_fw_match=validate_fw_match,
-  # Modified EPS firmware may replace either dash with a comma (MODIFIED_EPS_FW).
-  fw_version_regex=br"[A-Z0-9]{5}(-|,)[A-Z0-9]{3}(-|,)[A-Z0-9]{4}(\x00){2}$",
+  fw_version_regex=br"(?:[A-Z0-9]{5}-[A-Z0-9]{3}[-,][A-Z0-9]{4}|39990,TRW,A020)(\x00){2}$",
   requests=[
     # Currently used to fingerprint
     Request(

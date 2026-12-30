@@ -91,6 +91,25 @@ class ForceStopRuntimeTests(ForceStopRuntimeFixture):
           self.assertIsNotNone(result.model_sign_accel)
           self.assertFalse(result.should_stop)
 
+  def test_v40_offset_preserves_experimental_model_handoff(self):
+    from unittest.mock import patch
+
+    self.cp.carFingerprint = 'VOLVO_V40'
+    self.cp.openpilotLongitudinalControl = True
+    for offset in (-4, 0, 4):
+      self.params.put('ForceStopDistanceOffset', offset, block=True)
+      self.owner = EnhancedStopRuntime(self.params)
+      self.sample(Frame(0))
+      with patch.object(self.owner.policy, 'step', wraps=self.owner.policy.step) as step:
+        for tick, experimental in enumerate((False, True), 1):
+          sm = Frame(tick)
+          sm['selfdriveState'].experimentalMode = experimental
+          self.sample(sm)
+          frame, tune, applied = step.call_args.args
+          self.assertEqual(frame.follow_model_stop, experimental)
+          self.assertEqual(applied, offset)
+          self.assertFalse(tune.distance_control or tune.distance_handoff)
+
   def test_launch_trough_cannot_acquire_a_new_waypoint(self):
     from unittest.mock import patch
 
@@ -158,6 +177,30 @@ class ForceStopRuntimeTests(ForceStopRuntimeFixture):
       self.params.put('ForceStopDistanceOffset', 4, block=True)
       self.sample(Frame(70))
       self.assertEqual(step.call_args.args[2], 4)
+
+  def test_sign_release_is_opt_in_and_frozen_for_the_drive(self):
+    self.prime()
+    self.assertFalse(self.owner.auto_resume_signs)
+    self.params.put_bool('AutoResumeStopSigns', True, block=True)
+    self.sample(Frame(40))
+    self.assertFalse(self.owner.auto_resume_signs)
+    self.sample(Frame(41), drive_id=DRIVE + 1)
+    self.assertTrue(self.owner.auto_resume_signs)
+
+  def test_handoff_does_not_override_a_red_light_model_stop(self):
+    self.prime()
+    planner = LongitudinalPlanner(self.cp)
+    for tick in range(40, 70):
+      sm = Frame(tick, stopped=True, horizon=30.)
+      sm['selfdriveState'].experimentalMode = True
+      sm['modelV2'].action.shouldStop = True
+      sm['modelV2'].action.desiredAcceleration = 0.
+      planner.update(sm, now_ns=sm.stamp + 1_000_000, drive_id=DRIVE,
+                     force_stop_provider=lambda follow, source=sm: self.sample(source, follow_seconds=follow))
+      self.assertEqual(planner.force_stop_plan.manual_hold, tick < 60)
+      self.assertFalse(planner.force_stop_plan.resume_override)
+      self.assertTrue(planner.output_should_stop)
+      self.assertLessEqual(planner.output_a_target, 0.)
 
   def test_always_hold_selection_is_next_drive_and_preserves_hold(self):
     from openpilot.starpilot.longitudinal.enhanced_stop_hold import KEY
@@ -476,11 +519,11 @@ class ForceStopRuntimeTests(ForceStopRuntimeFixture):
     self.assertTrue(output.forcing)
     self.assertTrue(output.should_stop)
     self.assertEqual(output.speed_ceiling_mps, 0.)
-    for tick in range(41, 80):
+    for tick in range(41, 60):
       output = self.sample(Frame(tick, stopped=True, horizon=30.))
       self.assertTrue(output.should_stop)
       self.assertTrue(output.manual_hold)
-    for tick in range(80, 200):
+    for tick in range(60, 200):
       output = self.sample(Frame(tick, stopped=True, horizon=30.))
       self.assertFalse(output.forcing)
       self.assertFalse(output.manual_hold)

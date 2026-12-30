@@ -9,6 +9,7 @@ RouteCount (loggerd counts every drive start) for the car. A car setting changed
 restart (a switch turned Off, say) is kept quietly until then, so the value the drive started with is not forgotten.
 """
 
+from openpilot.starpilot.car.hyundai.settings import AEB_ICON_KEYS
 import hashlib
 import json
 import os
@@ -25,8 +26,8 @@ KINDS = (CAR, COMMA, QUIET)
 # When the restart is needed. ALWAYS: every change. TURNING_ON: only turning the switch On (turning it Off is
 # live). STARTUP_ACTIONS: a button moved to or from an action that card fixes at startup.
 ALWAYS, TURNING_ON, STARTUP_ACTIONS = "always", "on", "startup-actions"
-# Wheel pause/AOL actions (wheel_actions.ACTIONS 3, 4, 9) and the Tesla three-finger tap's AOL choice (TeslaAOLScreenTap).
-STARTUP_ACTION_LABELS = frozenset(("Pause steering", "Pause longitudinal", "Toggle AOL", "Always On Lateral on/off"))
+# Wheel pause/AOL actions (wheel_actions.ACTIONS 3, 4, 9, 17) and the Tesla three-finger tap's AOL choice (TeslaAOLScreenTap).
+STARTUP_ACTION_LABELS = frozenset(("Cruise Only", "Pause steering", "Pause longitudinal", "Toggle AOL", "Always On Lateral on/off"))
 # Action rows save the same word every time; each press is a change.
 ACTION_VALUES = frozenset(("Reset", "confirm"))
 
@@ -45,7 +46,6 @@ NEEDS: dict[str, tuple[str, str]] = {
   "torque_reset": (CAR, ALWAYS),
   "torque_reset_profile": (CAR, ALWAYS),
   "LatSmoothSeconds": (CAR, ALWAYS),          # Subaru smoothing snapshot, frozen by card
-  "SafeMode": (CAR, ALWAYS),
   "DeveloperUI": (CAR, ALWAYS),               # Subaru smoothing controls switch, same snapshot
   "AlwaysOnLateral": (CAR, TURNING_ON),
   "tesla_input:screen_three_finger_tap": (CAR, STARTUP_ACTIONS),
@@ -56,13 +56,17 @@ NEEDS: dict[str, tuple[str, str]] = {
   "UseVOACC": (CAR, ALWAYS),
   "DisableOpenpilotLongitudinal": (CAR, ALWAYS),
   "RedneckCruise": (CAR, ALWAYS),
+  "AutoResumeStopSigns": (CAR, ALWAYS),
   "AlwaysHoldEnhancedStops": (CAR, ALWAYS),
+  **dict.fromkeys(AEB_ICON_KEYS.values(), (CAR, ALWAYS)),
   "SLCCruiseAdjustments": (CAR, ALWAYS),      # Hyundai CAN-FD factory ACC speed-limit marker
   "CurveSpeedController": (CAR, TURNING_ON),
   # Vehicle: CarParams, panda safety or controller setup at card start; hardwared at ignition on.
   "VoltSNG": (CAR, ALWAYS),
   "ToyotaAutoHold": (CAR, ALWAYS),
   "ToyotaDashDistanceSync": (CAR, ALWAYS),
+  "ToyotaFarRadarLead": (CAR, ALWAYS),
+  "EarlyRadarLead": (CAR, ALWAYS),
   "VolkswagenMuteClusterTakeover": (CAR, ALWAYS),
   "AggressiveCoolingEnabled": (CAR, ALWAYS),
   "RemapCancelToDistance": (CAR, ALWAYS),

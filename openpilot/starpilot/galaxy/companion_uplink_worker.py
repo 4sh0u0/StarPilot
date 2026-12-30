@@ -19,6 +19,7 @@ import subprocess
 import sys
 import time
 
+from openpilot.starpilot.bluetooth.pan import pan_interface_unhealthy
 from openpilot.starpilot.galaxy.companion import STATUS_PATH, fresh, validate_lease
 from openpilot.starpilot.galaxy.hotspot import atomic_json
 
@@ -43,7 +44,7 @@ def command(args, check=True):
   return subprocess.run(args, check=check, capture_output=True, text=True, timeout=3)
 
 
-def other_internet(routes, probe=None):
+def other_internet(routes, probe=None, pan_status_path=None):
   def tcp_probe(interface):
     # Numeric probes bypass mapped DNS and bind to the original interface.
     for address in ('1.1.1.1', '8.8.8.8'):
@@ -57,7 +58,11 @@ def other_internet(routes, probe=None):
         pass
     return False
   probe = probe or tcp_probe
-  devices = {r['dev'] for r in routes if r.get('dst', 'default') == 'default' and r.get('dev') not in (None, INTERFACE, 'galaxy0')}
+  devices = {
+    r['dev'] for r in routes
+    if r.get('dst', 'default') == 'default' and r.get('dev') not in (None, INTERFACE, 'galaxy0', 'aa0') and
+    not pan_interface_unhealthy(r['dev'], pan_status_path)
+  }
   return any(probe(device) for device in sorted(devices))
 
 
@@ -130,7 +135,6 @@ class Backend:
       if self.child.poll() is not None or time.monotonic() > deadline:
         raise RuntimeError('Tunnel failed to start')
       time.sleep(0.05)
-    command(['nmcli', 'device', 'set', INTERFACE, 'managed', 'no'])
     command(['ip', 'link', 'set', INTERFACE, 'up'])
     command(['ip', 'route', 'add', '198.18.0.0/15', 'dev', INTERFACE])
     command(['ip', 'route', 'add', 'default', 'dev', INTERFACE, 'metric', '2000', 'table', TABLE])

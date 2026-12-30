@@ -32,7 +32,7 @@ class CarState(CarStateBase):
       self.engagement = self.preap.engagement
       self.preap_lateral_authorized = False
       return
-    if CP.carFingerprint == CAR.TESLA_MODEL_S_HW1:
+    if CP.carFingerprint in (CAR.TESLA_MODEL_S_HW1, CAR.TESLA_MODEL_S_HW3):
       self.hw1 = HW1CarState(CP)
       self.hands_on_level = 0
       self.das_control = {}
@@ -77,7 +77,7 @@ class CarState(CarStateBase):
       self.hands_on_level = self.preap.hands_on_level
       self.di_cruise_state = self.preap.di_cruise_state
       return ret
-    if self.CP.carFingerprint == CAR.TESLA_MODEL_S_HW1:
+    if self.CP.carFingerprint in (CAR.TESLA_MODEL_S_HW1, CAR.TESLA_MODEL_S_HW3):
       ret = self.hw1.update(can_parsers)
       self.hands_on_level = self.hw1.hands_on_level
       self.das_control = self.hw1.das_control
@@ -203,6 +203,9 @@ class CarState(CarStateBase):
     if self.CP.carFingerprint == CAR.TESLA_MODEL_S_PREAP and self.CP.openpilotLongitudinalControl:
       if not self.preap.enableLongControl:
         return False
+      if self.preap.engagement.no_pedal_acc:
+        # DI can engage before the second pull is released. Request host enable on that pull.
+        return any(event.type == structs.CarState.ButtonEvent.Type.setCruise and event.pressed for event in buttonEvents)
       if any(event.type == structs.CarState.ButtonEvent.Type.setCruise and not event.pressed for event in buttonEvents):
         return True
     return super().update_button_enable(buttonEvents)
@@ -211,7 +214,7 @@ class CarState(CarStateBase):
   def get_can_parsers(CP):
     if CP.carFingerprint == CAR.TESLA_MODEL_S_PREAP:
       return get_stock_parsers(CP)
-    if CP.carFingerprint == CAR.TESLA_MODEL_S_HW1:
+    if CP.carFingerprint in (CAR.TESLA_MODEL_S_HW1, CAR.TESLA_MODEL_S_HW3):
       return get_hw1_can_parsers(CP)
     return {
       Bus.party: CANParser(DBC[CP.carFingerprint][Bus.party], [], CANBUS.party),

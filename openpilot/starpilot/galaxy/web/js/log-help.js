@@ -2,7 +2,7 @@ import { WikiHelp } from "./wiki-help.js"
 import { GxState } from "./state.js"
 import { GxNotice } from "./notice.js"
 import { BluetoothNotice, bluetoothConnection } from "./bluetooth-notice.js"
-import { StarPortLogsFeed, LogJobClient, BUNDLE_URL, fileUrl, outcomeLabel } from "./starport-logs.js"
+import { StarPortLogsFeed, LogJobClient, BUNDLE_URL, fileUrl, outcomeLabel, navLogTitle } from "./starport-logs.js"
 import { requestJson } from "./startup.js"
 import { connectionError } from "./polling.js"
 
@@ -206,7 +206,7 @@ export const LogHelp = {
     return {
       selected: KINDS.includes(this.topic) ? this.topic : "starport",
       stage: { state: "idle", message: "", claimUrl: "", kind: "", available: true, fork: false, repo: "", noteLimit: NOTE_LIMIT, modelLimit: MODEL_LIMIT, error: "" },
-      starportLogs: { sessions: [], others: [], status: "idle", error: "" },
+      starportLogs: { sessions: [], others: [], navModel: [], status: "idle", error: "" },
       sessionsOpen: false,
       bluetooth: bluetoothConnection(),
       notes: { starport: "", connection: "", controller: "" },
@@ -285,6 +285,7 @@ export const LogHelp = {
     outcomeLabel,
     reportDate(seconds) { return new Date(seconds * 1000).toLocaleString() },
     reportSize(bytes) { return `${(bytes / 1024).toFixed(1)} KiB` },
+    navLogTitle,
     selectTopic(id) {
       this.selected = id
     },
@@ -330,7 +331,7 @@ export const LogHelp = {
     <section class="gx-settings gx-log-help" aria-labelledby="gx-log-help-title">
       <header class="gx-settings__header gx-page-header">
         <div>
-          <h2 id="gx-log-help-title">Send logs &amp; get help</h2>
+          <h1 id="gx-log-help-title">Send logs &amp; get help</h1>
           <p>Choose what you're sending logs for. Your comma prepares the logs and hands off once to Discord.</p>
         </div>
         <WikiHelp path="/logs/help" />
@@ -395,8 +396,8 @@ export const LogHelp = {
             <div v-if="selected === 'connection'" class="gx-log-help__group" role="group" aria-label="Phone type">
               <label class="gx-log-help__label">Phone</label>
               <div class="gx-log-help__pills">
-                <button type="button" class="gx-chip" :class="{ 'gx-chip--selected': phone === 'ios' }" :aria-pressed="phone === 'ios'" @click="phone = 'ios'">iPhone</button>
-                <button type="button" class="gx-chip" :class="{ 'gx-chip--selected': phone === 'android' }" :aria-pressed="phone === 'android'" @click="phone = 'android'">Android</button>
+                <button type="button" class="gx-chip" :aria-pressed="phone === 'ios'" @click="phone = 'ios'">iPhone</button>
+                <button type="button" class="gx-chip" :aria-pressed="phone === 'android'" @click="phone = 'android'">Android</button>
               </div>
             </div>
 
@@ -409,9 +410,9 @@ export const LogHelp = {
             <div class="gx-log-help__group">
               <label class="gx-log-help__label" for="gx-log-help-note">What happened?</label>
               <div class="gx-starport-send__field">
-                <input id="gx-log-help-note" class="gx-field" type="text" :value="currentNote" :maxlength="stage.noteLimit"
+                <textarea id="gx-log-help-note" class="gx-field" rows="2" :value="currentNote" :maxlength="stage.noteLimit"
                   :placeholder="currentTopic.placeholder" :disabled="stage.state === 'staging'"
-                  @input="updateNote($event.target.value)" @keydown.enter="submitReport">
+                  @input="updateNote($event.target.value)" @keydown.enter.exact.prevent="submitReport"></textarea>
                 <span class="gx-starport-send__count" aria-live="polite">{{ currentNote.length }}/{{ stage.noteLimit }}</span>
               </div>
             </div>
@@ -467,6 +468,15 @@ export const LogHelp = {
                 <div class="gx-starport-log-list">
                   <article v-for="log in starportLogs.others" :key="log.name" class="gx-card gx-starport-log gx-list-row">
                     <div class="gx-starport-log__body"><strong>{{ log.name }}</strong><span>{{ reportDate(log.modifiedAt) }} · {{ reportSize(log.size) }}</span></div>
+                    <a v-if="!bluetooth" class="gx-icon-btn gx-starport-log__download" :href="fileUrl(log.name)" :download="log.name" :aria-label="'Download ' + log.name" :title="'Download ' + log.name"><i class="bi bi-download" aria-hidden="true"></i></a>
+                  </article>
+                </div>
+              </template>
+              <template v-if="starportLogs.status === 'ready' && starportLogs.navModel.length">
+                <h4 class="gx-starport-logs__section-title">Nav model logs</h4>
+                <div class="gx-starport-log-list">
+                  <article v-for="log in starportLogs.navModel" :key="log.name" class="gx-card gx-starport-log">
+                    <div class="gx-starport-log__body"><strong>{{ navLogTitle(log.name) }}</strong><span>{{ log.name }}</span><span>{{ reportDate(log.modifiedAt) }} · {{ reportSize(log.size) }}</span></div>
                     <a v-if="!bluetooth" class="gx-icon-btn gx-starport-log__download" :href="fileUrl(log.name)" :download="log.name" :aria-label="'Download ' + log.name" :title="'Download ' + log.name"><i class="bi bi-download" aria-hidden="true"></i></a>
                   </article>
                 </div>

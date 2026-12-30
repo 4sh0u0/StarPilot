@@ -163,6 +163,13 @@ cancelled_uploads: set[str] = set()
 cur_upload_items: dict[int, UploadItem | None] = {}
 
 send_seq = itertools.count()
+if os.getenv("STARPILOT_ZEROG_SLOT"):
+  from openpilot.starpilot.software.zerog_policy import transfer_guard
+  defer_upload = transfer_guard()
+else:
+  defer_upload = None
+
+
 def send_queue_push(data: str, priority: int) -> None:
   assert priority is not None, "send queue priority must be specified"
   send_queue.put_nowait((priority, next(send_seq), data)) # tie-break with a monotonic counter
@@ -303,7 +310,7 @@ def network_metered() -> bool:
 
 def cb(sm, item, tid, end_event: threading.Event, sz: int, cur: int) -> None:
   # Abort transfer if connection changed to metered after starting upload
-  if phone_uplink_active() or end_event.is_set():
+  if phone_uplink_active() or (defer_upload and defer_upload()) or end_event.is_set():
     raise AbortTransferException
   if not item.allow_cellular:
     if (time.monotonic() - sm.recv_time['deviceState']) > DEVICE_STATE_UPDATE_INTERVAL:
@@ -344,7 +351,7 @@ def upload_handler(end_event: threading.Event) -> None:
       sm.update(0)
       metered = network_metered()
       network_type = sm['deviceState'].networkType.raw
-      if phone_uplink_active() or (metered and not item.allow_cellular and not Params().get_bool("AlwaysAllowUploads")):
+      if phone_uplink_active() or (defer_upload and defer_upload()) or (metered and not item.allow_cellular and not Params().get_bool("AlwaysAllowUploads")):
         retry_upload(tid, end_event, False)
         continue
 
@@ -474,6 +481,9 @@ class VideoClips:
     self.clip_path = os.path.join(Paths.log_root(), "clips" if self.clip_provider == "comma" else "clips-" + self.clip_provider)
     self.queue_path = os.path.join(self.clip_path, ".queue")
 
+  def _offroad(self) -> bool:
+    return PC or Params().get_bool("IsOffroad")
+
   @contextmanager
   def _locked(self):
     # requests are created and deleted by the session process, finished by the worker process
@@ -528,7 +538,7 @@ class VideoClips:
           process.stdin.write(f"file 'file:{escaped_path}'\noption framerate {CAMERA_FPS}\nduration {SEGMENT_LENGTH}\n")
         process.stdin.close()
       while process.poll() is None:
-        if self._request(clip.filename) != clip:  # deleted or replaced
+        if self._request(clip.filename) != clip or not self._offroad():  # deleted or replaced, or a drive needs the encoder
           process.kill()  # encoderd ignores SIGTERM
         time.sleep(0.5)
       if process.returncode != 0:
@@ -548,7 +558,7 @@ class VideoClips:
         if entry.name.startswith(".") and not entry.name.startswith(".cloud-") and entry.name != ROUTE_MARKER and entry.is_file():
           os.unlink(entry.path)  # left over from a killed encode, including encoderd's lock that blocks the deleter
     while True:
-      if not (queued := self._requests()):
+      if not self._offroad() or not (queued := self._requests()):
         time.sleep(1)
         continue
       clip = queued[0]
@@ -568,7 +578,7 @@ class VideoClips:
             os.unlink(self._request_path(clip.filename))
       except Exception:
         with self._locked():
-          if self._request(clip.filename) == clip:
+          if self._request(clip.filename) == clip and self._offroad():  # stopped by a drive: try again after it
             os.unlink(self._request_path(clip.filename))
             cloudlog.exception("athena.video_clip.failed")
       finally:
@@ -639,8 +649,6 @@ class VideoClips:
     return inputs
 
   def createClip(self, route: str, source_start_time: float, source_end_time: float, clip: dict):
-    if not PC and not Params().get_bool("IsOffroad"):
-      raise RuntimeError("video clips can only be created while offroad")
     route_match = re.fullmatch(RE.ROUTE_NAME, route)
     assert route_match is not None, "invalid route"
     route_name = route_match.group("log_id")

@@ -163,6 +163,34 @@ class TestHyundaiBlendedAlpha(unittest.TestCase):
     return self.packer.make_can_msg_safety('CLU11', self.bus,
       {'CF_Clu_CruiseSwState': value, 'CF_Clu_AliveCnt1': counter})
 
+  def test_gas_override_speed_adjustment_requires_existing_engagement(self):
+    for hda2 in (False, True):
+      for button in (1, 2):
+        for inhibit in ('none', 'inactive', 'no_request', 'stale', 'cancel', 'brake', 'relay'):
+          with self.subTest(hda2=hda2, button=button, inhibit=inhibit):
+            self.select(hda2)
+            self.assertTrue(self.safety.safety_rx_hook(self.tcs(False)))
+            if inhibit != 'inactive':
+              self.assertTrue(self.safety.safety_rx_hook(self.button(2, 0)))
+              self.assertTrue(self.safety.safety_rx_hook(self.button(0, 1)))
+              self.assertTrue(self.safety.get_controls_allowed())
+            self.assertTrue(self.safety.safety_rx_hook(self.tcs(inhibit != 'no_request', 1)))
+            gas = self.packer.make_can_msg_safety('EMS16', self.bus, {'CF_Ems_AclAct': 1}, fix_checksum=checksum)
+            self.assertTrue(self.safety.safety_rx_hook(gas))
+            self.assertTrue(self.safety.safety_rx_hook(self.button(button, 2)))
+            if inhibit == 'stale':
+              self.safety.set_timer(100001)
+            elif inhibit == 'brake':
+              brake = self.packer.make_can_msg_safety('TCS13', self.bus, {'DriverOverride': 2, 'AliveCounterTCS': 2}, fix_checksum=checksum)
+              self.assertTrue(self.safety.safety_rx_hook(brake))
+            elif inhibit == 'relay':
+              self.safety.set_relay_malfunction(True)
+            self.assertTrue(self.safety.safety_rx_hook(self.button(4 if inhibit == 'cancel' else 0, 3)))
+            self.assertEqual(self.safety.get_controls_allowed(), inhibit == 'none')
+            for accel in (-0.1, 0.1):
+              packet = self.packer.make_can_msg_safety('SCC11', self.bus, {'aReqRaw': accel, 'aReqValue': accel})
+              self.assertFalse(self.safety.safety_tx_hook(packet))
+
   def test_cancel_enable_pair_and_active_stop_do_not_use_stale_stock_flag(self):
     for hda2 in (False, True):
       self.select(hda2)
@@ -231,6 +259,34 @@ class TestHyundaiBlendedAlphaAol(unittest.TestCase):
     self.assertEqual(self.safety.set_safety_hooks(CarParams.SafetyModel.hyundai, word), 0)
     self.safety.set_timer(self.now)
     self.safety.set_aol_test_heartbeat(True)
+
+  def test_motion_and_side_displays_do_not_grant_control(self):
+    from opendbc.car.hyundai import blended_longitudinal_can as can
+    from opendbc.car.hyundai.hyundaicanfd import hkg_can_fd_checksum
+    from types import SimpleNamespace
+
+    for ae in (0, 32):
+      self.reset(0x2014, ae)
+      for counter, speed in enumerate((0., 0.29, 0.30, 24.5, 31.)):
+        data = can.adrv_0x51_can_canfd_blended_data(counter, True, False, speed, 1.85, -4.3, counter > 0)
+        self.assertEqual(self.safety.safety_tx_hook(common.make_msg(0, 0x51, dat=data)), not self.release)
+      for bars in range(1, 5):
+        for address, data, bus in can.create_radar_aux_messages(self.packer, SimpleNamespace(ECAN=1), bars * 5,
+                                                               hda2=True, bars=bars, sides=(10.5, 69.)):
+          if address in (0x398, 0x399, 0x39A):
+            self.assertEqual(self.safety.safety_tx_hook(common.make_msg(bus, address, dat=data)), not self.release)
+            bad = bytearray(data)
+            bad[0] ^= 1
+            if address != 0x398 or bars != 3:
+              self.assertFalse(self.safety.safety_tx_hook(common.make_msg(bus, address, dat=bytes(bad))))
+      self.assertFalse(self.safety.get_controls_allowed())
+      self.assertEqual(self.safety.aol_get_permission_mask(), 0)
+      for index in (3, 10, 11, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31):
+        self.reset(0x2014, ae)
+        bad = bytearray(can.adrv_0x51_can_canfd_blended_data(0, True, False, 23., 0., 0., True))
+        bad[index] ^= 4
+        bad[:2] = hkg_can_fd_checksum(0x51, None, bad).to_bytes(2, 'little')
+        self.assertFalse(self.safety.safety_tx_hook(common.make_msg(0, 0x51, dat=bytes(bad))))
 
   def request(self, mask):
     self.safety.aol_set_host_request(mask)

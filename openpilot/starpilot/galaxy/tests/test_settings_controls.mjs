@@ -1,6 +1,8 @@
 import assert from "node:assert/strict"
 import { GalaxySettingRow, settingControl, numericBounds, snapNumeric, FINE_SCRUB_HOLD_MS, FINE_SCRUB_FACTOR } from "../web/js/galaxy-setting-row.js"
 import { SettingsPage, SETTINGS_SECTIONS } from "../web/js/settings.js"
+import { route } from "../web/js/route-state.js"
+import { StarBoardPreview, ZeroGPage } from "../web/js/zerog.js"
 import { saveFeedback } from "../web/js/save-feedback.js"
 import { reactive, computed, watch, nextTick } from "../web/vendor/vue/vue.esm-browser.js"
 
@@ -115,6 +117,24 @@ unconfirmed.vm.saveValue = async () => undefined
 await unconfirmed.vm.onSwitch({ target: { checked: true } })
 assert.equal(saveFeedback.message, "Could not save", "an unchanged value cannot claim a saved preference")
 
+const sliderSave = control()
+sliderSave.vm.feedback = "saved"
+sliderSave.vm.$nextTick = async () => {}
+sliderSave.vm.saveValue = async () => true
+saveFeedback.message = ""
+await sliderSave.vm.commit(2)
+assert.equal(saveFeedback.message, "Saved", "sliders report saves like switches")
+
+for (const [readback, message] of [["5.0", "Saved"], ["0.0", "Could not save"]]) {
+  const whole = control({ ...numeric, value: "0.0", minimum: -20, maximum: 20, step: 1 })
+  whole.vm.feedback = "saved"
+  whole.vm.$nextTick = async () => {}
+  whole.vm.saveValue = async () => { whole.vm.row = { ...whole.vm.row, value: readback } }
+  saveFeedback.message = ""
+  await whole.vm.commit(5)
+  assert.equal(saveFeedback.message, message, "whole numbers match the comma's decimal readback")
+}
+
 // Exercise Vue's actual watcher scheduling: plain method mocks cannot catch a
 // save locking its own control and erasing the pending value on the next tick.
 for (const [row, next] of [
@@ -218,7 +238,7 @@ for (const id of ["wheel", "sounds"]) {
 }
 
 const deviceData = SETTINGS_SECTIONS.find((item) => item.id === "device")
-assert.deepEqual(deviceData.pages, ["power", "browser_preferences", "localization", "developer"])
+assert.deepEqual(deviceData.pages, ["power", "recording", "browser_preferences", "localization", "developer"])
 assert.equal(SettingsPage.computed.atSectionRoot.call({ activeSection: deviceData,
   state: { data: { page: "hub" } } }), true)
 assert.equal(SettingsPage.computed.atSectionRoot.call({ activeSection: deviceData,
@@ -226,12 +246,14 @@ assert.equal(SettingsPage.computed.atSectionRoot.call({ activeSection: deviceDat
 
 const dataLinks = SettingsPage.computed.visibleRows.call({ initialPage: "hub", activeSection: deviceData,
   state: { query: "", data: { page: "hub", rows: [] } } })
-assert.deepEqual(dataLinks.map(({ row }) => row.page), ["power", "browser_preferences", "localization", "developer"])
-assert.equal(dataLinks[2].row.label, "Localization")
+assert.deepEqual(dataLinks.map(({ row }) => row.page), ["power", "recording", "browser_preferences", "localization", "developer"])
+assert.equal(dataLinks[1].row.label, "Recording & Uploads")
+assert.equal(dataLinks[3].row.label, "Localization")
 const coolingLinks = SettingsPage.computed.visibleRows.call({ initialPage: "hub", activeSection: deviceData,
   state: { query: "", data: { page: "hub", rows: [], coolingAvailable: true } } })
-assert.deepEqual(coolingLinks.map(({ row }) => row.page), ["power", "browser_preferences", "localization", "developer"])
-assert.equal(coolingLinks[2].row.label, "Localization")
+assert.deepEqual(coolingLinks.map(({ row }) => row.page), ["power", "recording", "browser_preferences", "localization", "developer"])
+assert.equal(coolingLinks[1].row.label, "Recording & Uploads")
+assert.equal(coolingLinks[3].row.label, "Localization")
 assert.equal(dataLinks[0].row.label, "Power & Cooling")
 assert.equal(coolingLinks[0].row.label, "Power & Cooling")
 
@@ -300,3 +322,24 @@ assert(!deviceData.pages.includes("display"))
 const visualLinks = SettingsPage.computed.visibleRows.call({ initialPage: "hub", activeSection: visualSection,
   state: { query: "", data: { page: "hub", rows: [] } } })
 assert.equal(visualLinks.find(({row}) => row.page === "display").row.label, "Display")
+
+// A store shortcut targets the installed copy even if two sources use the same package ID.
+{
+  const styles = [{ name: "Nebula" }, { name: "Aurora" }]
+  const pkg = { id: "starboard", source: "second", version: "1.0.0", starboard: { styles }, settingValues: { sbStyle: "Aurora" } }
+  const installed = [{ ...pkg, source: "first" }, pkg]
+  const store = { ...ZeroGPage.methods, state: { sources: [], installed } }
+  for (const [key, get] of Object.entries(ZeroGPage.computed)) Object.defineProperty(store, key, { get })
+  const previous = route.path
+  try {
+    route.path = store.settingsPath(pkg)
+    const modules = ZeroGPage.computed.configurable.call(store)
+    assert.equal(modules[0].source, "second")
+    assert.equal(installed[0].source, "first")
+    assert.equal(store.expanded.call({ ...store, configurable: modules, expandedKey: null }, pkg), true)
+  } finally { route.path = previous }
+  const listing = { ...pkg, settingValues: undefined }
+  const selected = item => StarBoardPreview.computed.selected.call({ pkg: store.preview(item), styles })
+  assert.equal(selected(listing).name, "Aurora")
+  assert.equal(selected({ ...listing, version: "2.0.0" }).name, "Nebula")
+}

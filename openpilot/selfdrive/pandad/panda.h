@@ -66,7 +66,7 @@ public:
   cereal::PandaState::PandaType get_hw_type();
   void set_safety_model(cereal::CarParams::SafetyModel safety_model, uint16_t safety_param=0U);
   void set_alternative_experience(uint16_t alternative_experience);
-  std::string serial_read(double deadline_ms);
+  std::string serial_read(double deadline_ms, bool comma_three = false);
   void set_uart_baud(int uart, int rate);
   void set_fan_speed(uint16_t fan_speed);
   uint16_t get_fan_speed();
@@ -80,7 +80,7 @@ public:
   std::optional<std::string> get_serial();
   void set_power_saving(bool power_saving);
   void enable_deepsleep();
-  void send_heartbeat(bool engaged);
+  void send_heartbeat(bool engaged, uint16_t shutdown_state);
   bool set_aol_axis_request(uint8_t axis_mask);
   bool stage_preap_pedal(const std::array<uint16_t, 24> &words);
   bool matches_preap_pedal(const std::array<uint16_t, 24> &words);

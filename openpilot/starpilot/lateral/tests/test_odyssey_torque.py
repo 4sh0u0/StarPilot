@@ -41,7 +41,7 @@ def test_modified_odyssey_unwind_and_tracking(direction):
   value = .2 * direction
   for speed, target, actual, scale in (
     (12., .1, .1, .5), (12., .1, .3, .5), (12., .1, -.2, 1.), (12., .1, .7, 1.),
-    (12., 1., 1., 1.), (6., .1, .1, 1.), (19., .1, .1, 1.), (17.5, .1, .1, .75),
+    (12., 1., 1., 1.), (3.5, .1, .1, 1.), (5., .1, .1, .75), (6., .1, .1, .6875), (19., .1, .1, 1.), (17.5, .1, .1, .75),
   ):
     assert policy.output_context(value, target * direction, 0., actual * direction, speed) == pytest.approx(value * scale)
 
@@ -74,3 +74,74 @@ def test_modified_odyssey_controller_scope_and_release():
   assert tick(demand=1.2) == pytest.approx(-control.pid.control / control.torque_params.latAccelFactor)
   assert tick(active=False) == 0.
   assert policy.odyssey_demand is None
+
+
+@pytest.mark.parametrize('speed', (2.7, 20., 23.))
+@pytest.mark.parametrize('direction', (-1., 1.))
+def test_modified_odyssey_rapid_corrections(speed, direction):
+  control, vm = controller(MODIFIED)
+  state = structs.CarState(vEgo=speed)
+  lp = log.VehicleParameters.new_message()
+  policy = selected_policy(control)
+
+  def tick(active=True, limited=False):
+    control.update(active, state, vm, lp, False, 0., limited, .1)
+
+  tick()
+  value = direction * .16
+  for _ in range(10):
+    for request in (value, -value):
+      output = policy.output_context(request, 0., 0., 0., speed)
+      assert 0. < output / request < 1.
+      assert abs(output - request) <= .12
+  assert policy.output_context(0., 0., 0., 0., speed) == 0.
+  assert policy.output_context(value, 0., 1., 0., speed) == value
+  assert policy.output_context(-value, 1.5, 0., 1.5, speed) == -value
+  assert policy.output_context(value, .4 * direction, 0., 0., speed) == value
+  for _ in range(100):
+    output = policy.output_context(value, 0., 0., 0., speed)
+  assert output == value
+  assert policy.output_context(value / 2., 0., 0., 0., speed) == value / 2.
+  for field in ('brakePressed', 'steeringPressed', 'rightBlinker'):
+    setattr(state, field, True)
+    tick()
+    assert policy.odyssey_previous is None
+    setattr(state, field, False)
+    tick()
+    tick()
+    assert policy.odyssey_activity.x == 0.
+  tick(limited=True)
+  assert policy.odyssey_previous is None
+  tick()
+  tick(active=False)
+  assert policy.odyssey_previous is None
+
+
+@pytest.mark.parametrize('direction', (-1., 1.))
+def test_modified_odyssey_highway_damping(direction):
+  control, vm = controller(MODIFIED)
+  state = structs.CarState(vEgo=32.)
+  control.update(True, state, vm, log.VehicleParameters.new_message(), False, 0., False, .1)
+  policy = selected_policy(control)
+  value = direction * .3
+
+  def correct(speed, activity=2., target=0., jerk=0.):
+    policy.odyssey_mean.x = 0.
+    policy.odyssey_previous = value
+    policy.odyssey_activity.x = activity
+    return policy.output_context(value, target, jerk, target, speed)
+
+  for speed, trim in ((24., .12), (25.5, .15), (27., .18), (32., .18), (36., .18), (37., .09), (38., 0.)):
+    assert correct(speed) == pytest.approx(value - direction * trim)
+  assert correct(32., activity=.9) == value
+  assert correct(30., activity=1.4, target=1.2) == pytest.approx(value - direction * .18)
+  assert correct(26., target=1.2) == pytest.approx(value - direction * .16)
+  assert correct(24., target=1.2) == pytest.approx(value - direction * .12 * .25 / .55)
+  assert correct(30., target=1.4) == pytest.approx(value - direction * .09)
+  assert correct(32., target=1.5) == value
+  assert correct(32., jerk=1.) == value
+  assert policy.output_context(value, .4 * direction, 0., 0., 32.) == value
+  assert policy.output_context(0., 0., 0., 0., 32.) == 0.
+  state.steeringPressed = True
+  control.update(True, state, vm, log.VehicleParameters.new_message(), False, 0., False, .1)
+  assert policy.output_context(value, 0., 0., 0., 32.) == value

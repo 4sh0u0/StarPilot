@@ -46,6 +46,10 @@ class TestAscmIntercept(unittest.TestCase):
                 packer.make_can_msg('ASCMLKASteeringCmd', 2, {}),
                 packer.make_can_msg('ASCMActiveCruiseControlStatus', 2, {}),
                 packer.make_can_msg('AEBCmd', 2, {})]
+    if ci.CP.safetyConfigs[0].safetyParam == 0xE403:
+      sensor = bytes([1, 55, 2, 88, tick % 16])
+      packets += [(0x201, sensor + bytes([gmcan.pedal_crc(sensor)]), 0), (0xF1, bytes(6), 0),
+                  (0x2FF, bytes([1, 0, 0, 0]), 0)]
     eps_packets = []
     if (tick % 10 == 0 if emit_eps is None else emit_eps) and not eps_missing:
       pscm = packer.make_can_msg('PSCMStatus', 0, {'LKATorqueDeliveredStatus': status,
@@ -72,6 +76,26 @@ class TestAscmIntercept(unittest.TestCase):
       self.assertEqual(bool((steering[-1][0] >> 3) & 1), active and not authority.latched and not authority.cancel_pause_ns, tick)
     return cs
 
+  def test_volt_ascm_cancel_during_driver_steering_across_command_phases(self):
+    from opendbc.car.gm.tests.test_volt_transitions import volt_ascm_pedal_params
+
+    for cp in (params(CAR.CHEVROLET_VOLT_ASCM, accelerator=False, sascm=True, radar=True, alpha=True),
+               volt_ascm_pedal_params(be=False, sascm=True)):
+      for press in range(37, 40):
+        for recovered in (True, False):
+          with self.subTest(word=cp.safetyConfigs[0].safetyParam, press=press, recovered=recovered):
+            ci, packer = CarInterface(cp), CANPacker(DBC[cp.carFingerprint][Bus.pt])
+            authority = ci.CS.steering_authority
+            for tick in range(120):
+              cs = self.authority_frame(ci, packer, tick, driver=-1.4 if 30 <= tick < 80 else 0.,
+                                        button=CruiseButtons.CANCEL if press <= tick < press + 20 else CruiseButtons.UNPRESS,
+                                        status=int(tick < 60 or recovered and tick >= 70))
+              if tick == press:
+                self.assertTrue(cs.steeringPressed)
+              self.assertEqual(bool(authority.cancel_pause_ns), press <= tick < 60, tick)
+            self.assertEqual(authority.latched, not recovered)
+            self.assertEqual(cs.steerFaultTemporary, not recovered)
+
   def test_volt_ascm_cancel_waits_for_inactive_eps_before_reacquiring(self):
     cp = params(CAR.CHEVROLET_VOLT_ASCM, accelerator=False, sascm=True, radar=True, alpha=True)
     self.assertEqual(cp.safetyConfigs[0].safetyParam, 0x4E07)
@@ -91,6 +115,31 @@ class TestAscmIntercept(unittest.TestCase):
       cs = self.authority_frame(ci, packer, tick, status=0)
     self.assertTrue(cs.steerFaultTemporary)
     self.assertTrue(authority.latched)
+
+  def test_volt_ascm_pedal_cancel_delayed_inactive_status(self):
+    from opendbc.car.gm.tests.test_volt_transitions import volt_ascm_pedal_params
+
+    cp = volt_ascm_pedal_params(be=False, sascm=True)
+    self.assertEqual(cp.safetyConfigs[0].safetyParam, 0xE403)
+    for recovered in (True, False):
+      with self.subTest(recovered=recovered):
+        ci, packer = CarInterface(cp), CANPacker(DBC[cp.carFingerprint][Bus.pt])
+        authority = ci.CS.steering_authority
+        for tick in range(30):
+          self.authority_frame(ci, packer, tick)
+        self.assertTrue(authority.seen_active)
+        # Cancel held for 180 ms. The EPS still reports active through the release.
+        for tick in range(30, 60):
+          self.authority_frame(ci, packer, tick, button=CruiseButtons.CANCEL if tick < 48 else CruiseButtons.UNPRESS,
+                               active=tick != 51)
+          self.assertTrue(authority.cancel_pause_ns)
+        for tick in range(60, 96):
+          status = 1 if tick < 70 or recovered and tick >= 80 else 0
+          cs = self.authority_frame(ci, packer, tick, status=status)
+          if tick < 90:
+            self.assertFalse(cs.steerFaultTemporary)
+        self.assertEqual(authority.latched, not recovered)
+        self.assertEqual(authority.seen_active, recovered)
 
   def test_volt_steering_loss_requires_driver_rearm(self):
     for reset in ('regen', 'brake', 'cancel', 'set', 'main'):

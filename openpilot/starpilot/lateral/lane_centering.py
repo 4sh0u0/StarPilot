@@ -24,6 +24,8 @@ STRENGTH_BASELINE = 1.5
 STRENGTH_MAX = 2 * STRENGTH_BASELINE
 
 MIN_SPEED = 5.0
+MAX_MIN_SPEED = 44.704  # 100 mph
+SPEED_RAMP_MPS = 2.0
 MIN_LANE_PROB = 0.6
 MAX_LANE_STD = 0.3
 MIN_LANE_WIDTH = 2.6
@@ -44,6 +46,8 @@ POSITION_GAIN = 0.5
 POSITION_MAX_JERK = 0.1
 POSITION_TRACKING_ERROR = 0.1
 POSITION_ACQUIRE_ERROR = 0.2
+POSITION_STEADY_RELEASE_JERK = 1.0
+POSITION_STEADY_OVERLAP = 0.5
 
 
 class ControlMode(StrEnum):
@@ -64,6 +68,7 @@ class LaneCenteringSettings:
   e2e_authority: float = 0.5
   pause_on_signal: bool = True
   strength: float = STRENGTH_BASELINE
+  minimum_speed_mps: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -284,7 +289,7 @@ def _damp_centering_reinforcement(correction: float, base: float, speed: float, 
 
 class LaneCenteringController:
   def __init__(self, *, body: BodyDimensions | None = None, body_required: bool = False,
-               damp_centered_highway: bool = False) -> None:
+               damp_centered_highway: bool = False, steady_position_trim: bool = False) -> None:
     self._correction = 0.0
     self._position_trim = 0.0
     self._position_age = 0.0
@@ -295,16 +300,24 @@ class LaneCenteringController:
     self._body = body
     self._body_required = body_required
     self._damp_centered_highway = damp_centered_highway
+    self._steady_position_trim = steady_position_trim
+    self._trim_floor = 0.0
     self._clearance_observation = None
 
   def reset(self) -> None:
     self._correction = 0.0
     self._position_trim = 0.0
     self._position_age = 0.0
+    self._trim_floor = 0.0
     self._position_clock = 0.0
     self._command_history.clear()
     self._geometry_cache = None
     self._tracker.reset()
+
+  def _limit_trim(self, limit: float) -> None:
+    if self._steady_position_trim:
+      limit = max(limit, self._trim_floor)
+    self._position_trim = clip_scalar(self._position_trim, -limit, limit)
 
   def _remember_command(self, curvature: float) -> None:
     source = self._clearance_observation
@@ -371,7 +384,7 @@ class LaneCenteringController:
       else:
         retained = max(0., abs(self._correction) - abs(delta - allowed))
         self._correction = math.copysign(retained, self._correction)
-      self._position_trim = clip_scalar(self._position_trim, -abs(allowed) * speed * speed, abs(allowed) * speed * speed)
+      self._limit_trim(abs(allowed) * speed * speed)
     final = base + allowed
     self._remember_command(final)
     return final
@@ -388,7 +401,9 @@ class LaneCenteringController:
     offset = _finite_number(settings.offset_m) if isinstance(settings, LaneCenteringSettings) else None
     authority = _finite_number(settings.e2e_authority) if isinstance(settings, LaneCenteringSettings) else None
     strength = _finite_number(settings.strength) if isinstance(settings, LaneCenteringSettings) else None
+    minimum = _finite_number(settings.minimum_speed_mps) if isinstance(settings, LaneCenteringSettings) else None
     if (base is None or speed is None or dt is None or dt <= 0 or
+        minimum is None or (minimum != 0 and not MIN_SPEED <= minimum <= MAX_MIN_SPEED) or
         offset is None or authority is None or strength is None or not 0.5 <= strength <= STRENGTH_MAX or type(observation.model_sample_id) is not int or
         observation.model_sample_id < 0 or not isinstance(observation.mode, ControlMode) or
         type(observation.model_valid) is not bool or type(observation.lateral_active) is not bool or
@@ -401,7 +416,7 @@ class LaneCenteringController:
       self.reset()
       return self._result(base, "time_discontinuity")
     if not observation.mode.lateral_authority or not settings.enabled or not observation.lateral_active or \
-       not observation.model_valid or speed < MIN_SPEED:
+       not observation.model_valid or speed < MIN_SPEED or speed <= minimum:
       self.reset()
       return self._result(base, "inactive")
     if observation.driver_override:
@@ -417,10 +432,17 @@ class LaneCenteringController:
     except (AttributeError, TypeError, ValueError):
       self.reset()
       return self._result(base, "invalid_model")
+    # Taper above the cutoff and bound any correction retained while slowing down.
+    speed_gain = min(1.0, (speed - minimum) / SPEED_RAMP_MPS) if minimum else 1.0
+    if speed_gain < 1.0:
+      limit = MAX_CORRECTION * speed_gain
+      self._correction = clip_scalar(self._correction, -limit, limit)
+      self._position_trim = clip_scalar(self._position_trim, -limit * speed * speed, limit * speed * speed)
     if settings.pause_on_signal and observation.turn_signal_active:
       self._tracker.reset()
       return self._fade(base, dt, "signal_release")
     self._position_clock += dt
+    self._trim_floor = abs(self._position_trim) - POSITION_STEADY_RELEASE_JERK * min(1., strength / STRENGTH_BASELINE) * dt
     # Filtering runs per control tick, including repeated model samples.
     geometry = _reader_geometry_key(observation.model)
     cache_key = (observation.model_sample_id, geometry)
@@ -461,14 +483,19 @@ class LaneCenteringController:
           error = math.copysign(max(0., abs(position_error) - CENTER_ERROR_DEADBAND), position_error)
           unattenuated = raw_correction(observation.model, speed, offset, 0., _paths=paths, _single_target=tracked.y)
           weight = 1. if unattenuated == 0. else abs(raw / unattenuated) if unattenuated is not None else 0.
-          if weight == 0. or raw * error < 0. or raw * self._position_trim < 0.:
-            self._position_trim = 0.
-            self._position_age = 0.
+          opposed = weight == 0. or raw * error < 0. or raw * self._position_trim < 0.
+          if opposed:
+            if weight == 0. or not self._steady_position_trim:
+              self._position_trim = 0.
+            else:
+              self._limit_trim(0.)
+            if self._position_trim == 0.:
+              self._position_age = 0.
           delayed = next(((command, nominal) for stamp, command, nominal in reversed(self._command_history)
                           if stamp <= self._position_clock - delay), None)
           tracking_error = ((clip_scalar(measured, min(delayed), max(delayed)) - measured) * speed * speed
                             if delayed is not None else None)
-          if (self._position_age >= POSITION_ACQUIRE_SECONDS and tracking_error is not None and
+          if (not opposed and self._position_age >= POSITION_ACQUIRE_SECONDS and tracking_error is not None and
               (error * tracking_error <= 0. or abs(tracking_error) <= POSITION_TRACKING_ERROR)):
             limit = MAX_CORRECTION * speed * speed
             rate = clip_scalar(error * POSITION_GAIN * weight * strength / STRENGTH_BASELINE, -POSITION_MAX_JERK, POSITION_MAX_JERK)
@@ -479,7 +506,12 @@ class LaneCenteringController:
             target *= 1.0 - 0.75 * highway * centered
           if self._tracker.side is None:
             target = _damp_centering_reinforcement(target, base, speed, position_error)
-          target = clip_scalar(target + self._position_trim / speed / speed, -MAX_CORRECTION, MAX_CORRECTION)
+          trim = self._position_trim / speed / speed
+          if self._steady_position_trim and target * trim > 0.:
+            target = math.copysign(max(abs(target), abs(trim)) + POSITION_STEADY_OVERLAP * min(abs(target), abs(trim)), trim)
+          else:
+            target += trim
+          target = clip_scalar(target, -MAX_CORRECTION, MAX_CORRECTION)
         else:
           self._position_trim = 0.
           self._position_age = 0.
@@ -488,12 +520,12 @@ class LaneCenteringController:
         self._position_age = 0.
       allowed = self._tracking_correction(base, target, measured, speed, delay, damp_recovery=True)
       if allowed != target and target != 0.:
-        self._position_trim = clip_scalar(self._position_trim, -abs(allowed) * speed * speed, abs(allowed) * speed * speed)
+        self._limit_trim(abs(allowed) * speed * speed)
       target = allowed
     else:
       self._position_trim = 0.
       self._position_age = 0.
-    step = (target - self._correction) * (1.0 - math.exp(-dt / ACQUIRE_TAU))
+    step = (target * speed_gain - self._correction) * (1.0 - math.exp(-dt / ACQUIRE_TAU))
     max_step = MAX_CORRECTION_JERK * dt / speed / speed
     self._correction += clip_scalar(step, -max_step, max_step)
     self._correction = clip_scalar(self._correction, -MAX_CORRECTION, MAX_CORRECTION)

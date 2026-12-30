@@ -1,0 +1,251 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase, mock
+
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from openpilot.starpilot import zerog as runtime
+from openpilot.starpilot.galaxy import zerog as zg, zerog_featured as featured, zerog_store as store, zerog_trust as trust
+
+
+class TestZeroGStore(TestCase):
+  def setUp(self):
+    self.root = Path(self.enterContext(TemporaryDirectory()))
+    self.key = Ed25519PrivateKey.generate()
+    public = self.key.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+    self.enterContext(mock.patch.object(store, "PUBLIC_KEY", public))
+    self.fetch = self.enterContext(mock.patch.object(store, "download"))
+    self.directory = self.enterContext(mock.patch.object(store, "resource", side_effect=OSError("No public directory")))
+    self.theme = zg.encode({"palette": {"text": "#FFFF00FF", "cardFill": "#974FD3FF", "cardBorder": "#101010FF"}})
+    self.pkg = {"id": "sample", "name": "Sample", "version": "1.0.0", "author": "Test", "description": "Test",
+                "files": [{"path": "theme.json", "size": len(self.theme), "sha256": zg.digest(self.theme)}]}
+    self.source = {"host": "gitlab", "project": "someone/ZeroG", "commit": "2" * 40, "branch": "main"}
+    self.sid = trust.key("gitlab", "someone/ZeroG", "main")
+
+  def release(self, revision, pkg=None):
+    pkg = self.pkg if pkg is None else pkg
+    entry = dict(self.source, packages={pkg["id"]: {"version": pkg["version"], "sha256": zg.digest(zg.encode(pkg))}})
+    index = zg.encode({"name": "Reviewed", "format": 1, "modules": [pkg, dict(pkg, id="unlisted")]})
+    return trust.signed_catalog([entry], lambda *_: index, self.key, revision)
+
+  def page(self, action=None, *, allowed=lambda: True, get=None, **args):
+    if action:
+      args.setdefault("revision", self.page()["revision"])
+    return zg.manage(dict(args, action=action) if action else None, allowed, lambda: None, self.root, fetch=get)
+
+  def test_add_update_remove_without_software_update(self):
+    old = self.page()
+    self.assertTrue(old["storeDue"])
+    self.fetch.assert_not_called()
+    self.fetch.return_value = self.release(1)
+    page = self.page("refreshStore")
+    self.assertFalse(page["storeDue"])
+    self.assertNotEqual(old["revision"], page["revision"])
+    self.assertFalse((self.root / "state.json").exists())
+    source, = page["sources"]
+    self.assertTrue(source["default"])
+    package, = source["packages"]
+    self.assertEqual(package["id"], "sample")
+    self.assertTrue(package["trusted"])
+    self.assertNotIn(b"unlisted", self.fetch.return_value)
+    args = {"id": "sample", "source": self.sid}
+    with self.assertRaisesRegex(zg.Invalid, "trust"):
+      self.page("install", **args)
+    get = mock.Mock(return_value=self.theme)
+    page = self.page("install", get=get, trust="gitlab.com/someone/ZeroG@" + "2" * 40 + "#sample", **args)
+    self.assertEqual(get.call_args.args[0], zg.raw_url(self.source, "modules/sample/files/theme.json"))
+    self.assertTrue(page["installed"][0]["trusted"])
+    self.source["commit"] = "3" * 40
+    self.fetch.return_value = self.release(2, dict(self.pkg, version="1.1.0"))
+    updated = self.page("refreshStore")
+    self.assertEqual(updated["sources"][0]["packages"][0]["version"], "1.1.0")
+    self.assertFalse(updated["installed"][0]["trusted"])
+    self.assertEqual(updated["installed"][0]["version"], "1.0.0")
+    with self.assertRaisesRegex(zg.Invalid, "Catalog changed"):
+      self.page("disable", revision=page["revision"], **args)
+    self.fetch.return_value = trust.signed_catalog([], None, self.key, 3)
+    retired = self.page("refreshStore")
+    self.assertFalse(retired["sources"][0]["packages"])
+    self.assertTrue(retired["installed"][0]["enabled"])
+    self.assertFalse(self.page("uninstall", **args)["installed"])
+
+  def test_reviewed_package_overlays_manual_repo_without_trusting_other_packages(self):
+    head = "a" * 40
+    index = {"format": 1, "name": "Test", "modules": [dict(self.pkg, version="2.0.0"), dict(self.pkg, id="other")]}
+    get = mock.Mock(side_effect=[zg.NotFound("No such repo"), zg.encode({"commit": {"id": head}}), zg.encode(index)])
+    self.page("add", host="gitlab", ref="someone/main", trust=f"gitlab.com/someone/ZeroG@{head}#", get=get)
+    self.fetch.return_value = self.release(1)
+    source, = self.page("refreshStore")["sources"]
+    self.assertFalse(source["default"])
+    self.assertEqual(source["commit"], head)
+    reviewed, other = source["packages"]
+    self.assertEqual((reviewed["trusted"], reviewed["version"], reviewed["commit"]), (True, "1.0.0", self.source["commit"]))
+    self.assertFalse(other["trusted"])
+    self.fetch.return_value = trust.signed_catalog([], None, self.key, 2)
+    manual, = self.page("refreshStore")["sources"]
+    self.assertEqual(manual["packages"][0]["version"], "2.0.0")
+    self.assertFalse(any(p["trusted"] for p in manual["packages"]))
+
+  def test_offline_tampered_replayed_and_damaged_cache(self):
+    raw = self.release(10)
+    self.fetch.return_value = raw
+    good = self.page("refreshStore")
+    cache = self.root / store.CACHE
+    self.assertEqual(self.page("refreshStore")["revision"], good["revision"])
+    for response in (OSError(), raw.replace(b"Sample", b"Broken"), self.release(9),
+                     self.release(10, dict(self.pkg, version="1.1.0")), b"x" * (store.MAX_SIZE + 1), b"{}"):
+      self.fetch.side_effect = [response]
+      with self.assertRaisesRegex(zg.Invalid, "saved packages"):
+        self.page("refreshStore")
+      self.assertEqual(cache.read_bytes(), raw)
+      self.assertEqual(self.page()["sources"], good["sources"])
+    with mock.patch.object(store.time, "time", return_value=cache.stat().st_mtime + store.REFRESH_SECONDS):
+      self.assertTrue(self.page()["storeDue"])
+    cache.write_bytes(b"bad")
+    self.assertTrue(self.page()["storeDue"])
+    self.assertEqual(self.page()["sources"][0]["project"], "firestar5683/ZeroG")
+
+  def test_parked_session_required_and_hidden_sources_stay_hidden(self):
+    raw = self.release(1)
+    self.fetch.return_value = raw
+    with self.assertRaises(zg.Invalid):
+      self.page("refreshStore", allowed=lambda: False)
+    self.fetch.assert_not_called()
+    with self.assertRaises(zg.Invalid):
+      self.page("refreshStore", allowed=mock.Mock(side_effect=[True, False]))
+    self.assertFalse((self.root / store.CACHE).exists())
+    self.page("refreshStore")
+    self.page("remove", source=self.sid)
+    self.fetch.return_value = self.release(2)
+    self.assertFalse(self.page("refreshStore")["sources"])
+    runtime.request_safe_mode(self.root)
+    self.fetch.reset_mock()
+    with self.assertRaises(zg.Invalid):
+      self.page("refreshStore")
+    self.fetch.assert_not_called()
+
+  def test_signed_listing_cannot_grant_native_access(self):
+    source = dict(self.pkg, base="a" * 40, files=[dict(self.pkg["files"][0], path="opendbc_repo/opendbc/car/values.py")])
+    row = dict(self.source, index={"format": 1, "name": "Sample", "modules": [source]}, pictures={}, native={"dashcam": True})
+    body = {"schema": 1, "revision": 1, "sources": [row]}
+    self.fetch.return_value = zg.encode(dict(body, signature=self.key.sign(zg.encode(body)).hex()))
+    package, = self.page("refreshStore")["sources"][0]["packages"]
+    self.assertEqual(package["kind"], "Source")
+    with self.assertRaisesRegex(zg.Invalid, "tracked"):
+      self.page("install", id="sample", source=self.sid)
+
+  def feature(self, repos=(), packages=()):
+    self.directory.side_effect = None
+    self.directory.return_value = zg.encode({"Whitelisted Repos": list(repos), "Whitelisted Packages": list(packages)})
+
+  def repository(self, commit="a", name="First", extra=()):
+    return mock.Mock(side_effect=[zg.encode({"default_branch": "main"}), zg.encode({"commit": {"sha": commit * 40}}),
+                                  zg.encode({"name": name, "format": 1, "modules": [self.pkg, dict(self.pkg, id="other"), *extra]})])
+
+  def test_whitelist_syntax(self):
+    self.feature(["someone/ZeroG", "gitlab:group/team/ports@beta"],
+                 ["someone/ignored", "developer/one", "developer/ZeroG#two", "owner/repo/one", "https://gitlab.com/org/other#addon"])
+    self.assertEqual(featured.selections(self.directory.return_value), {
+      ("github", "someone/ZeroG", ""): None, ("gitlab", "group/team/ports", "beta"): None,
+      ("github", "developer/ZeroG", ""): {"one", "two"}, ("github", "owner/repo", ""): {"one"},
+      ("gitlab", "org/other", ""): {"addon"},
+    })
+    for bad in ("../secret", "https://example.org/owner/project#package", "owner/repo#../file", "owner", "owner/repo#"):
+      self.feature(packages=[bad])
+      with self.assertRaises(zg.Invalid):
+        featured.selections(self.directory.return_value)
+
+  def test_feature_entire_repo_then_one_package_without_installer_privileges(self):
+    self.fetch.return_value = self.release(1)
+    self.feature(["owner/ZeroG"])
+    get = self.repository()
+    page = self.page("refreshStore", get=get)
+    self.directory.assert_called_once_with(featured.URL, 64 * 1024)
+    self.assertEqual(get.call_args_list[0].args[0], "https://api.github.com/repos/owner/ZeroG")
+    self.assertTrue(all(not call.kwargs for call in get.call_args_list))
+    source, = page["sources"]
+    self.assertTrue(source["default"])
+    self.assertEqual([p["id"] for p in source["packages"]], ["sample", "other"])
+    self.assertFalse(any(p["trusted"] for p in source["packages"]))
+    self.assertEqual(self.page()["revision"], page["revision"])
+    self.assertFalse(page["installed"])
+    args = {"id": "sample", "source": source["id"]}
+    with self.assertRaisesRegex(zg.Invalid, "trust"):
+      self.page("install", **args)
+    page = self.page("install", get=mock.Mock(return_value=self.theme), trust="github.com/owner/ZeroG@" + "a" * 40 + "#sample", **args)
+    self.feature(packages=["owner/other"])
+    narrowed = self.page("refreshStore", get=mock.Mock(side_effect=OSError()))
+    self.assertNotEqual(narrowed["revision"], page["revision"])
+    self.assertEqual([p["id"] for p in self.page()["sources"][0]["packages"]], ["other"])
+    self.assertEqual(narrowed["installed"][0]["id"], "sample")
+    self.assertTrue(narrowed["installed"][0]["enabled"])
+    with self.assertRaisesRegex(zg.Invalid, "Catalog changed"):
+      self.page("uninstall", revision=page["revision"], **args)
+    self.feature()
+    retired = self.page("refreshStore", get=mock.Mock(side_effect=AssertionError()))
+    self.assertFalse(retired["sources"][0]["packages"])
+    self.assertFalse(self.page("uninstall", **args)["installed"])
+
+  def test_feature_filters_before_previews_and_reuses_unchanged_commits(self):
+    self.fetch.return_value = self.release(1)
+    self.feature(packages=["owner/sample", "owner/sample"])
+    get = self.repository(extra=[{"id": "broken"}])
+    page = self.page("refreshStore", get=get)
+    self.assertEqual([p["id"] for p in page["sources"][0]["packages"]], ["sample"])
+    self.assertEqual(get.call_count, 3)
+    again = self.repository()
+    same = self.page("refreshStore", get=again)
+    self.assertEqual(again.call_count, 2)
+    self.assertEqual(same["revision"], page["revision"])
+    changed = self.page("refreshStore", get=self.repository("b"))
+    self.assertNotEqual(page["revision"], changed["revision"])
+    self.assertEqual(changed["sources"][0]["commit"], "b" * 40)
+    self.page("remove", source=changed["sources"][0]["id"])
+    self.assertFalse(self.page("refreshStore", get=self.repository())["sources"])
+
+  def test_bad_whitelist_cannot_replace_good_list_or_override_trust(self):
+    self.fetch.return_value = self.release(1)
+    self.feature(["gitlab:someone/ZeroG@main"])
+    get = mock.Mock(side_effect=[zg.encode({"commit": {"id": "c" * 40}}),
+                                 zg.encode({"format": 1, "name": "Repo", "modules": [self.pkg, dict(self.pkg, id="extra")]})])
+    page = self.page("refreshStore", get=get)
+    self.assertEqual([p["trusted"] for p in page["sources"][0]["packages"]], [True, False])
+    for raw in (b"{}", b"bad", b'{"Whitelisted Repos":[],"Whitelisted Packages":[],"trusted":true}'):
+      self.directory.return_value = raw
+      with self.assertRaisesRegex(zg.Invalid, "saved listings"):
+        self.page("refreshStore", get=get)
+      self.assertEqual(page["sources"], self.page()["sources"])
+    self.feature(["gitlab:someone/ZeroG@main"])
+    get = mock.Mock(side_effect=[zg.encode({"commit": {"id": "d" * 40}}),
+                                 zg.encode({"format": 1, "name": "Repo", "modules": [dict(self.pkg, version="2.0.0")]})])
+    changed = self.page("refreshStore", get=get)
+    self.assertFalse(changed["sources"][0]["packages"][0]["trusted"])
+
+
+  def test_first_refresh_limits_offline_starters_and_continues_other_repos(self):
+    self.fetch.return_value = self.release(1)
+    self.feature(packages=["gitlab:someone/ZeroG#other", "owner/sample"])
+    get = self.repository()
+
+    def partial(url, *args):
+      if "gitlab.com" in url:
+        raise OSError()
+      return get(url, *args)
+
+    data = self.page("refreshStore", get=partial)
+    self.assertEqual(data["featuredFailures"], ["someone/ZeroG"])
+    self.assertEqual([s["project"] for s in data["sources"]], ["owner/ZeroG"])
+    self.assertEqual([p["id"] for p in data["sources"][0]["packages"]], ["sample"])
+    self.assertEqual(data["sources"], self.page()["sources"])
+
+  def test_first_refresh_offline_retains_only_selected_starters(self):
+    self.fetch.return_value = self.release(1)
+    self.feature(packages=["gitlab:someone/ZeroG#sample"])
+    offline = mock.Mock(side_effect=OSError())
+    data = self.page("refreshStore", get=offline)
+    source, = data["sources"]
+    self.assertEqual([p["id"] for p in source["packages"]], ["sample"])
+    self.assertTrue(source["packages"][0]["trusted"])
+    self.assertEqual(data["revision"], self.page("refreshStore", get=offline)["revision"])
+    self.assertEqual(data["sources"], self.page()["sources"])

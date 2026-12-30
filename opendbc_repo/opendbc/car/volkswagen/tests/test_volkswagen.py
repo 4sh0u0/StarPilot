@@ -38,8 +38,57 @@ class TestVolkswagenHCAMitigation(unittest.TestCase):
         expected_torque = actuator_value - (1, -1)[actuator_value < 0] if should_nudge else actuator_value
         assert hca_mitigation.update(actuator_value, actuator_value) == expected_torque, f"{frame=}"
 
+class TestMqbHold(unittest.TestCase):
+  def test_gateway_electronic_parking_brake(self):
+    fingerprint = {bus: {} for bus in range(8)}
+    fingerprint[0][0xAD] = fingerprint[1][0xFD] = 8
+    packer = CANPacker("vw_mqb")
+    for alpha in (True, False):
+      cp = CarInterface.get_params(CAR.SKODA_KODIAQ_MK1, fingerprint, [], alpha, False, False)
+      state = CarState(cp)
+      parsers = state.get_can_parsers(cp)
+      state.update(parsers)
+      for tick, (status, force, handbrake, expected) in enumerate(((0, 0, 0, False), (1, 17, 0, alpha), (2, 17, 0, False),
+                                                                  (1, 0, 0, False), (0, 0, 1, True)), 1):
+        frames = [packer.make_can_msg("EPB_01", 0, {"EPB_Status": status, "EPB_Spannkraft": force}),
+                  packer.make_can_msg("Kombi_01", 0, {"KBI_Handbremse": handbrake})]
+        parsers[Bus.pt].update((tick * 20_000_000, frames))
+        self.assertEqual(state.update(parsers).parkingBrake, expected)
+
+  def test_gateway_override_and_hold(self):
+    fingerprint = {bus: {} for bus in range(8)}
+    fingerprint[0][0xAD] = fingerprint[1][0xFD] = 8
+    cp = CarInterface.get_params(CAR.SKODA_KODIAQ_MK1, fingerprint, [], True, False, False)
+    state = CarState(cp)
+    state.out = state.update(state.get_can_parsers(cp))
+    state.out.cruiseState.available = True
+    control = structs.CarControl(longActive=True)
+    control.actuators.accel = -0.8
+    controller = CarController(DBC[cp.carFingerprint], cp)
+    for mode, hold, expected in (("stopping", False, 1), ("stopping", True, 3), ("pid", True, 4)):
+      for veto in ("gas", "park", "brake", "inactive", None):
+        state.out.brakePressed = veto == "brake"
+        state.out.standstill = veto != "brake"
+        state.esp_hold_confirmation = hold
+        state.out.gasPressed = veto == "gas"
+        state.out.parkingBrake = veto == "park"
+        control.longActive = veto != "inactive"
+        control.actuators.longControlState = mode
+        controller.frame = 0
+        _, sent = controller.update(control.as_reader(), state, 1_000_000_000)
+        observed = CANParser("vw_mqb", [("ACC_06", 0), ("ACC_07", 0), ("ACC_02", 0)], 0)
+        self.assertEqual(observed.update((1_000_000_000, sent)), {290, 302, 780})
+        self.assertEqual(observed.vl["ACC_02"]["ACC_Status_Anzeige"], 2 if veto else 3)
+        self.assertEqual(observed.vl["ACC_06"]["ACC_Status_ACC"], 2 if veto else 3)
+        self.assertEqual(observed.vl["ACC_07"]["ACC_Anforderung_HMS"], (3 if hold else 0) if veto else expected)
+        for msg in ("ACC_06", "ACC_07"):
+          self.assertAlmostEqual(observed.vl[msg]["ACC_Sollbeschleunigung_02"], 3.01 if veto else -.8)
+          self.assertEqual(observed.vl[msg]["ACC_Anhalten"], not veto and mode == "stopping")
+          self.assertEqual(observed.vl[msg]["ACC_Anfahren"], not veto and mode == "pid")
+
+
 class TestMqbRadarAccFault(unittest.TestCase):
-  def test_gateway_alpha_long_requires_live_cluster_confirmation(self):
+  def test_gateway_acc_fault_follows_drivetrain(self):
     for alpha in (False, True):
       with self.subTest(alpha=alpha):
         self.check_gateway_radar_fault(alpha)
@@ -55,8 +104,8 @@ class TestMqbRadarAccFault(unittest.TestCase):
     state.update(parsers)
     packer = CANPacker(dbc[Bus.pt])
 
-    def update(seconds, status, text=None, corrupt=False, display=None, bus=2):
-      frames = [packer.make_can_msg("TSK_06", 0, {"TSK_Status": 3}),
+    def update(seconds, status, text=None, corrupt=False, display=None, bus=2, tsk=3):
+      frames = [packer.make_can_msg("TSK_06", 0, {"TSK_Status": tsk}),
                 packer.make_can_msg("ACC_06", 2, {"ACC_Status_ACC": status, "ACC_Typ": 2})]
       if text is not None:
         address, payload, bus = packer.make_can_msg("ACC_04", 2, {"ACC_Texte": text})
@@ -76,10 +125,15 @@ class TestMqbRadarAccFault(unittest.TestCase):
     update(1.22, 7, 1, corrupt=True)
     self.assertFalse(state.out.accFaulted)
     update(1.24, 7, 1)
-    self.assertEqual(state.out.accFaulted, alpha)
+    self.assertFalse(state.out.accFaulted)
     update(1.26, 7, 0)
-    self.assertEqual(state.out.accFaulted, alpha)
+    self.assertFalse(state.out.accFaulted)
 
+    # A drivetrain fault must still inhibit output with a healthy factory radar.
+    update(1.27, 2, 0, tsk=6)
+    self.assertTrue(state.out.accFaulted)
+    update(1.28, 2, 0, tsk=7)
+    self.assertTrue(state.out.accFaulted)
     if alpha:
       control = structs.CarControl(latActive=True, longActive=True)
       control.actuators.torque = 0.3
@@ -113,9 +167,9 @@ class TestMqbRadarAccFault(unittest.TestCase):
     update(2.26, 7, display=6)
     self.assertFalse(state.out.accFaulted)
     update(2.28, 7, 0, display=7)
-    self.assertEqual(state.out.accFaulted, alpha)
+    self.assertFalse(state.out.accFaulted)
     update(2.40, 7, 0, display=0)
-    self.assertEqual(state.out.accFaulted, alpha)
+    self.assertFalse(state.out.accFaulted)
     update(2.42, 2, 0, display=2)
     self.assertFalse(state.out.accFaulted)
     update(2.44, 3, 0, display=3)
@@ -315,7 +369,127 @@ class TestVolkswagenPlatformConfigs(unittest.TestCase):
                 assert expected_matches == matches, "Bad match"
 
 
+class TestMqbAccHudHandoff(unittest.TestCase):
+  @staticmethod
+  def interface(offset=0, alpha=True, gateway=True):
+    fingerprint = {bus: {} for bus in range(8)}
+    fingerprint[offset][0xAD] = fingerprint[offset + 2][0x126] = 8
+    if gateway:
+      fingerprint[offset + 1][0xFD] = 8
+    return CarInterface(CarInterface.get_params(CAR.SKODA_KODIAQ_MK1, fingerprint, [], alpha, False, False))
+
+  @staticmethod
+  def send(ci, ms, frames):
+    now = ms * 1_000_000
+    ci.update([(now, frames)])
+    ci.CC.frame = (ms - 1000) // 10
+    _, sent = ci.apply(structs.CarControl().as_reader(), now)
+    return next(data for addr, data, bus in sent if addr == 0x30C and bus == ci.CC.CAN.pt)
+
+  def test_takeover_after_rejected_frames(self):
+    packer = CANPacker("vw_mqb")
+    for offset in (0, 4):
+      for aol in (False, True):
+        ci = self.interface(offset)
+        if aol:
+          ci.CP.safetyConfigs[-1].safetyParam |= 8
+          ci.CP.alternativeExperience = 32
+
+        def mirrored(counter, offset=offset):
+          return [packer.make_can_msg("ACC_02", bus, {"COUNTER": counter}) for bus in (offset + 2, offset)]
+
+        first = self.send(ci, 1000, mirrored(14))
+        self.assertEqual(first[1] & 15, 15)
+        second = self.send(ci, 1060, [*mirrored(15), (0x30C, first, offset + 192)])
+        self.assertEqual(second[1] & 15, 0)
+        third = self.send(ci, 1120, [(0x30C, second, offset + 192), mirrored(0)[0]])
+        self.assertEqual(third, second)
+        fourth = self.send(ci, 1180, [(0x30C, third, offset + 128), *mirrored(8)])
+        self.assertEqual(fourth[1] & 15, 1)
+        self.assertEqual(self.send(ci, 1240, mirrored(9))[1] & 15, 2)
+
+  def test_no_resync_from_untrusted_or_stale_frames(self):
+    addr, data, _ = CANPacker("vw_mqb").make_can_msg("ACC_02", 0, {"COUNTER": 9})
+    bad = bytes([data[0] ^ 1]) + data[1:]
+    for src, dst, ms in ((data, None, 1000), (None, data, 1000), (bad, bad, 1000), (data, bad, 1000), (data, data, 1120)):
+      ci = self.interface()
+      ci.update([(1_000_000_000, [(addr, d, b) for b, d in ((2, src), (0, dst)) if d is not None])])
+      self.assertEqual(self.send(ci, ms, [])[1] & 15, 0)
+    ci = self.interface()
+    frames = [(addr, data, bus) for bus in (0, 2)]
+    self.assertEqual(self.send(ci, 1000, frames)[1] & 15, 10)
+    self.assertEqual(self.send(ci, 1060, [(addr, data, 192), *frames])[1] & 15, 11)
+    self.assertFalse(self.interface(alpha=False).CC.acc_hud_handoff)
+    self.assertFalse(self.interface(gateway=False).CC.acc_hud_handoff)
+
+
 class TestMqbEpsForwarding(unittest.TestCase):
+  def test_gateway_lane_warning_handoff(self):
+    for offset in (0, 4):
+      for alpha, aol in ((True, True), (False, True), (True, False)):
+        with self.subTest(offset=offset, alpha=alpha, aol=aol):
+          self.check_gateway_lane_warning_handoff(offset, alpha, aol)
+
+  def check_gateway_lane_warning_handoff(self, offset, alpha, aol):
+    fingerprint = {bus: {} for bus in range(8)}
+    fingerprint[offset][0xAD] = fingerprint[offset + 1][0xFD] = fingerprint[offset + 2][0x126] = 8
+    cp = CarInterface.get_params(CAR.SKODA_KODIAQ_MK1, fingerprint, [], alpha, False, False)
+    ci = CarInterface(cp)
+    if aol:
+      cp.safetyConfigs[-1].safetyParam |= 8
+      cp.alternativeExperience = 32
+    packer = CANPacker("vw_mqb")
+    control = structs.CarControl(latActive=True)
+    control.actuators.torque = .05
+
+    def hud(ms, camera, echo, alert="none", radar=7):
+      now = ms * 1_000_000
+      packets = [packer.make_can_msg("ACC_06", offset + 2, {"ACC_Status_ACC": radar})]
+      for bus, text in ((offset + 2, camera), (offset + 128, echo)):
+        if text is not None:
+          packets.append(packer.make_can_msg("LDW_02", bus, {"LDW_Texte": text}))
+      state = ci.update([(now, packets)])
+      self.assertFalse(state.accFaulted)
+      control.hudControl.visualAlert = alert
+      ci.CC.frame = ms // 10
+      _, sent = ci.apply(control.as_reader(), now)
+      return next(dat[2] & 15 for addr, dat, bus in sent if addr == 0x397 and bus == offset)
+
+    self.assertEqual(hud(1000, 1, 0), 0)
+    self.assertEqual(hud(1100, 1, 1), int(alpha and aol))
+    self.assertEqual(hud(1200, 1, 1, "steerRequired"), 8)
+    self.assertEqual(hud(1300, 0, 1), 0)
+    self.assertEqual(hud(1400, 1, 1, radar=2), 0)
+    self.assertEqual(hud(1500, 1, 1), int(alpha and aol))
+    self.assertEqual(hud(1700, None, 1), 0)
+    self.assertEqual(hud(1900, 1, None), 0)
+
+  def test_mqb_hud_resumes_on_first_owned_steering_frame(self):
+    for alpha in (False, True):
+      for aol in (False, True):
+        fingerprint = {bus: {} for bus in range(8)}
+        fingerprint[0][0xAD] = fingerprint[1][0xFD] = fingerprint[2][0x126] = 8
+        cp = CarInterface.get_params(CAR.SKODA_KODIAQ_MK1, fingerprint, [], alpha, False, False)
+        controller = CarController(DBC[cp.carFingerprint], cp)
+        if aol:
+          cp.safetyConfigs[-1].safetyParam |= 8
+          cp.alternativeExperience = 32
+        state = CarState(cp)
+        state.out = state.update(state.get_can_parsers(cp)).as_reader()
+        control = structs.CarControl()
+        hud_frames = []
+        for frame in range(51):
+          control.latActive = frame < 30
+          control.actuators.torque = 0. if 8 <= frame < 16 else .01
+          _, sent = controller.update(control.as_reader(), state, frame * 10_000_000)
+          if any(addr == 0x397 for addr, _, _ in sent):
+            hud_frames.append(frame)
+            if aol:
+              hca = next(data for addr, data, _ in sent if addr == 0x126)
+              self.assertTrue(int.from_bytes(hca, "little") >> 16 & 511)
+              self.assertTrue(hca[3] & 0x40)
+        self.assertEqual(hud_frames, [0, 16, 26] if aol else [0, 10, 20, 30, 40, 50])
+
   def test_gateway_eps_source_follows_steering_ownership(self):
     for alpha in (False, True):
       for aol in (False, True):
@@ -336,8 +510,9 @@ class TestMqbEpsForwarding(unittest.TestCase):
             state.out = cs.as_reader()
             control = structs.CarControl(latActive=active)
             control.actuators.torque = torque
-            controller.frame = 0
-            _, sent = controller.update(control.as_reader(), state, 1_000_000_000)
+            # Advance to the next HUD slot so each case exercises a due transmission.
+            controller.frame = ((controller.frame + controller.CCP.LDW_STEP - 1) // controller.CCP.LDW_STEP) * controller.CCP.LDW_STEP
+            _, sent = controller.update(control.as_reader(), state, 1_000_000_000 + controller.frame * 10_000_000)
             owns = active and torque != 0 and not (alpha and fault)
             self.assertEqual(sum(addr == 0x9F and bus == 2 for addr, _, bus in sent), int(not aol or owns))
             self.assertEqual(sum(addr == 0x397 and bus == 0 for addr, _, bus in sent), int(not aol or owns))
@@ -379,7 +554,8 @@ class TestVolkswagenMqbLeadIcon(unittest.TestCase):
     CP = CarInterface.get_params(CAR.VOLKSWAGEN_GOLF_MK7, {bus: {} for bus in range(8)}, [], True, False, False)
     controller = CarController(DBC[CP.carFingerprint], CP)
     controller.frame = controller.CCP.ACC_HUD_STEP * 200  # a frame that sends ACC_02, after the 1 s display delay
-    CS = SimpleNamespace(out=SimpleNamespace(gasPressed=False, standstill=False, cruiseState=SimpleNamespace(available=True),
+    CS = SimpleNamespace(out=SimpleNamespace(gasPressed=False, parkingBrake=False, brakePressed=False, standstill=False,
+                                             cruiseState=SimpleNamespace(available=True),
                                              accFaulted=False, steeringPressed=False, steeringTorque=0.0, vEgo=10.0, vEgoRaw=10.0),
                          upscale_lead_car_signal=upscale, ldw_stock_values={}, gra_stock_values={"COUNTER": 0},
                          acc_type=0, esp_hold_confirmation=False, eps_stock_values={}, stock_acc_lead_index=0)

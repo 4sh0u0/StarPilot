@@ -116,6 +116,24 @@ class TestModelPage(unittest.TestCase):
       self.assertEqual(session.model_snapshot.call_count, 2)
 
 
+class TestNavAwareFamily(unittest.TestCase):
+  def test_nav_models_get_their_own_family_and_lead_the_big_list(self):
+    from openpilot.starpilot.ui.umbra.model_family import family
+
+    nav = {"value": "n16-nav", "label": "N16 Nav", "requiresGpu": True, "selectable": True, "navAware": True, "released": "2026-10-15"}
+    newer = {"value": "newer", "label": "Newer", "requiresGpu": True, "selectable": True, "released": "2026-12-01"}
+    small = {"value": "small", "label": "Small", "requiresGpu": False, "selectable": True, "released": "2026-12-10"}
+    self.assertEqual(family(nav), "nav")
+    self.assertIsNone(family(newer))
+    self.assertEqual(family(nav | {"series": "Polaris Series"}), "polaris")
+    data = {"models": [newer, small, nav]}
+    self.assertEqual([m["value"] for m in model_catalog_rows(data, "date", "big")], ["n16-nav", "newer"])
+    self.assertEqual([m["value"] for m in model_catalog_rows(data, "date_oldest", "big")], ["n16-nav", "newer"])
+    best = nav | {"value": "n16t", "label": "N16 Nav T", "navRecommended": True, "released": "2026-12-20"}
+    self.assertEqual([m["value"] for m in model_catalog_rows({"models": [newer, nav, best]}, "date_oldest", "big")], ["n16t", "n16-nav", "newer"])
+    self.assertEqual([m["value"] for m in model_catalog_rows(data, "date", "")], ["small", "newer", "n16-nav"])
+
+
 class TestModelManager(unittest.TestCase):
   def setUp(self):
     self.small = {"value": "small", "label": "Small", "installed": True, "selectable": True, "requiresGpu": False}
@@ -141,6 +159,11 @@ class TestModelManager(unittest.TestCase):
     self.assertTrue(model_action_allowed(self.data, "download", self.missing))
     self.assertEqual([m["value"] for m in model_catalog_rows(self.data, "community")], ["pending"])
     self.assertEqual([m["value"] for m in model_catalog_rows(self.data, "favorites")], ["big"])
+
+  def test_zerog_models_carry_a_warning(self):
+    data = {**self.data, "models": [self.small, {**self.small, "value": "test", "label": "Test", "zerog": "Example"}]}
+    rows = model_list_rows(data, "small", "installed", "name")
+    self.assertEqual([(row.label, "Potentially unsafe" in row.reason) for row in rows], [("Small", False), ("Test", True)])
 
   def test_jetlink_chooses_active_big_by_its_onnx(self):
     # under Jetlink the manager marks the big models with an ONNX selectable, downloaded or not, and words none

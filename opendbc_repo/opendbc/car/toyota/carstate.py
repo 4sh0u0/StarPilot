@@ -43,7 +43,9 @@ class CarState(CarStateBase):
     self.pcs_fcw_cnt = 0
     can_define = CANDefine(DBC[CP.carFingerprint][Bus.pt])
     original_prius = prius_sdsu.configured(CP) or prius_advert_filter.configured(CP)
-    self.eps_torque_scale = ((CP.safetyConfigs[0].safetyParam & 0xFF) / 100. if prius_advert_filter.configured(CP) else
+    self.eps_torque_scale = ((CP.safetyConfigs[0].safetyParam & 0xFF) / 100.
+                             if prius_advert_filter.configured(CP) or CP.carFingerprint == CAR.TOYOTA_PRIUS_RETROFIT else
+                             .54 if prius_longitudinal.eps73_status_configured(CP) else
                              .73 if prius_filter_configured(CP) and not original_prius else EPS_SCALE[CP.carFingerprint] / 100.)
     self.cluster_speed_hyst_gap = CV.KPH_TO_MS / 2.
     self.cluster_min_speed = CV.KPH_TO_MS / 2.
@@ -60,7 +62,8 @@ class CarState(CarStateBase):
     self.angle_offset = FirstOrderFilter(None, 60.0, DT_CTRL, initialized=False)
     self.dashboard_limit = LimitTracker()
 
-    self.independent_pedal_driver_input = pedal.supports_standstill_resume(CP)
+    # Match Panda: the Corolla composite still requires both PCM and interceptor gas checks.
+    self.independent_pedal_driver_input = CP.carFingerprint in (CAR.TOYOTA_RAV4, CAR.TOYOTA_AVALON) and pedal.supports_standstill_resume(CP)
     self.pedal_ready = False
     self.lkas_button = 0
     self.distance_button = 0

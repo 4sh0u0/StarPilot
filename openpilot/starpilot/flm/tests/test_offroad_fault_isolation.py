@@ -75,6 +75,19 @@ def zstd_recording(root, counter, *, fault=None, **kwargs):
 
 
 class TestRouteFaultIsolation(unittest.TestCase):
+  def test_completion_clock_requires_consistent_original_pair_for_scheduling_jitter(self):
+    from openpilot.starpilot.flm.offroad_route import completion_clock_valid
+
+    clock = (20_000_000_000, 1_800_000_000_000_000_000)
+    prior = (10_000_000_000, clock[1] - 10_000_000_000)
+    self.assertTrue(completion_clock_valid(30_000_000_000, clock, None))
+    self.assertTrue(completion_clock_valid(30_320_000_000, clock, prior))
+    self.assertFalse(completion_clock_valid(30_320_000_000, clock, None))
+    self.assertFalse(completion_clock_valid(30_320_000_000, clock, (prior[0], prior[1] + 500_000_000)))
+    self.assertFalse(completion_clock_valid(30_320_000_000, clock, clock))
+    self.assertFalse(completion_clock_valid(32_000_000_001, clock, prior))
+    self.assertFalse(completion_clock_valid(19_999_999_999, clock, prior))
+
   def test_short_verified_windows_survive_a_later_bookended_baseline(self):
     from openpilot.starpilot.flm import offroad_processor as processor
     from openpilot.starpilot.flm.offroad_evidence import RoutePoint
@@ -199,6 +212,38 @@ class TestRouteFaultIsolation(unittest.TestCase):
         self.assertEqual(report.current['completed_route'], bad)
         self.assertEqual(report.current['analysis_counts']['recorded_lateral_request_rows'], 100)
         self.assertIsNone(params.get(KEY))
+
+  def test_parked_controller_mismatch_settles_and_matching_configuration_wakes_review(self):
+    from dataclasses import replace
+
+    from openpilot.starpilot.schema_cache import put_cache
+
+    with tempfile.TemporaryDirectory() as directory:
+      root = Path(directory) / 'logs'
+      name, _, raw = recording(root, 18)
+      params, worker = self.setup_worker(directory, name)
+      events = log.Event.read_multiple_bytes(bz2.decompress(raw))
+      parked_cp = next(event.carParams.as_builder() for event in events if event.which() == 'carParams')
+      parked_cp.mass = 1730
+      put_cache(params, 'CarParamsPersistent', parked_cp, block=True)
+      worker.scope_for = lambda cp, _: replace(scope(), controller_revision='different-parked-controller') if cp.mass == 1730 else scope()
+      with patch.object(worker, 'checker', side_effect=AssertionError('An incompatible recording must not reach automatic fitting')):
+        result = worker.run_once()
+      self.assertEqual(result['reason'], 'review_controller_changed')
+      self.assertEqual(result['recommendations'], [])
+      self.assertFalse(result['configuration_changed'])
+      self.assertIsNone(params.get(KEY))
+      with patch.object(worker, 'assessor', side_effect=AssertionError('The rejected recording must not be read again')):
+        self.assertEqual(worker.run_once()['reason'], 'review_controller_changed')
+      self.assertFalse(worker.parked_analysis_due())
+
+      parked_cp = next(event.carParams.as_builder() for event in log.Event.read_multiple_bytes(bz2.decompress(raw)) if event.which() == 'carParams')
+      put_cache(params, 'CarParamsPersistent', parked_cp, block=True)
+      self.assertTrue(worker.parked_analysis_due())
+      result = worker.run_once()
+      self.assertNotEqual(result['reason'], 'review_controller_changed')
+      self.assertEqual(result['completed_route'], name)
+      self.assertIsNone(params.get(KEY))
 
   def test_finished_parked_work_stops_reopening_assessments_and_wakes_on_changes(self):
     from openpilot.starpilot.flm.offroad_worker import IDLE_RESCAN_SECONDS
