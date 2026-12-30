@@ -62,6 +62,11 @@ class TestOffroadConfigurationPages(unittest.TestCase):
               self.assertEqual([row[1] for row in expected[:2]], [False, False])
               self.assertEqual([row[1] for row in current[:2]], [True, True])
               expected = [(row[0], True, *row[2:]) for row in expected[:2]] + expected[2:]
+            if name == 'recording':
+              # gated by Park, not by the vehicle
+              self.assertEqual([row[:2] for row in expected],
+                               [('Microphone Recording', False), ('Cabin Camera Recording & Uploads', False)])
+              expected = [(row[0], True, *row[2:]) for row in expected]
             if name == 'profiles':
               # Saved configuration uses the native catalog; this preference is Galaxy-only.
               label = 'Disengage on Accelerator Pedal'
