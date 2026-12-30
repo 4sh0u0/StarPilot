@@ -623,7 +623,7 @@ def test_ev6_hda1_tracking_taper_only_relaxes_for_persistent_understeer(directio
     return direction * policy.output_context(direction * torque, request, 0., actual, speed)
 
   baseline = step(target)
-  for reset in (dict(active=False), dict(pressed=True), dict(signal=True), dict(limited=True), dict(request=1.)):
+  for reset in ({'active': False}, {'pressed': True}, {'signal': True}, {'limited': True}, {'request': 1.}):
     first = step()
     for _ in range(50):
       held = step()
