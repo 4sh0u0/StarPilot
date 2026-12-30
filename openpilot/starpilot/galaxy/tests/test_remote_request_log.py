@@ -282,8 +282,9 @@ def test_turned_away_requests_are_logged_by_outcome(remote):
   line = lines_with(path, 'busy_active')[0]
   assert 'POST /api/settings/confirm - busy_active' in line and 'in=-' in line and 'act=0/8' in line
   assert int(line.split('wait=')[1].split()[0]) >= 250
+  # The line is written just before the turned-away connection gives its slot back.
   for _ in range(listener.MAX_CONNECTIONS):
-    assert listener._slots.acquire(blocking=False)
+    assert listener._slots.acquire(timeout=3)
   try:
     assert raw(listener.server_port, b'GET /api/system/monitor HTTP/1.1\r\nHost: h\r\n\r\n') == b''
   finally:
