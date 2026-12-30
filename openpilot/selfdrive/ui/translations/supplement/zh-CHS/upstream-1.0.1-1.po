@@ -1,0 +1,2422 @@
+# StarPilot fork supplement for zh-CHS: strings added upstream through openpilot 1.0.1 (StarPilot testing, 2026-12-30).
+# Upstream translations win; keep each file under 120 KiB.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh-CHS\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: openpilot/starpilot/galaxy/web/js/phone-notifications.js
+msgid ") or over Wi-Fi (the comma's hotspot or the same network). Music pairing isn't needed."
+msgstr "）或通过 Wi-Fi（comma 的热点或同一网络）进行连接。无需音乐配对。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "+ accepts and − declines within 30 seconds. Accepting a higher limit still respects your cruise SET ceiling."
+msgstr "30 秒内按 + 接受、按 − 拒绝。接受更高的限速时，仍不会超过您的巡航 SET 上限。"
+
+#: openpilot/starpilot/galaxy/web/js/phone-notifications.js
+msgid ", and follow the pairing steps."
+msgstr "，然后按配对步骤操作。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid ", and turn on"
+msgstr "，并开启"
+
+#: openpilot/starpilot/galaxy/web/js/phone-notifications.js
+msgid ", set up the app's Bluetooth pairing."
+msgstr "中设置 App 的蓝牙配对。"
+
+#: openpilot/starpilot/galaxy/web/js/phone-notifications.js
+msgid ", tap"
+msgstr "，点按"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+#: openpilot/starpilot/galaxy/web/js/phone-notifications.js
+msgid ", then tap"
+msgstr "，然后点按"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid ". Both are needed."
+msgstr "。两项都需要开启。"
+
+#: openpilot/starpilot/galaxy/web/js/phone-notifications.js
+msgid ". It's a separate switch."
+msgstr "。这是一个单独的开关。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "1 styles"
+msgstr "1 种样式"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "10 styles"
+msgstr "10 种样式"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "11 styles"
+msgstr "11 种样式"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "12 styles"
+msgstr "12 种样式"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "2 styles"
+msgstr "2 种样式"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "3 styles"
+msgstr "3 种样式"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "4 styles"
+msgstr "4 种样式"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "5 styles"
+msgstr "5 种样式"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "6 styles"
+msgstr "6 种样式"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "7 styles"
+msgstr "7 种样式"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "8 styles"
+msgstr "8 种样式"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "9 styles"
+msgstr "9 种样式"
+
+#: openpilot/starpilot/galaxy_bluetooth/bridge/bond.py
+msgid "A Bluetooth device is required"
+msgstr "需要一台蓝牙设备"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "A backup already exists. Check ZeroG storage."
+msgstr "备份已存在。请检查 ZeroG 存储。"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "A higher-ranked connection is in use."
+msgstr "正在使用优先级更高的连接。"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "A hook needs no release pin, replacements or firmware"
+msgstr "钩子不需要固定发行版本、替换文件或固件"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "A new safety mode requires Panda firmware"
+msgstr "新的安全策略模式需要 panda 固件"
+
+#: openpilot/starpilot/software/zerog_registry.py
+msgid "A safety test needs a new safety mode"
+msgstr "安全测试需要搭配新的安全模式"
+
+#: openpilot/starpilot/galaxy/zerog_history.py
+msgid "A saved asset is missing or changed."
+msgstr "某个已保存的资源缺失或已更改。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "A saved source is missing or damaged. Add it again to restore its listings."
+msgstr "某个已保存的来源缺失或已损坏。请重新添加以恢复其列表。"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "A standalone extension requires no base or vehicle changes"
+msgstr "独立扩展不需要基础版本，也不能更改车型"
+
+#: openpilot/starpilot/galaxy/web/js/home.js
+msgid "AOL not measured"
+msgstr "AOL 未测量"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "About navigation aware models"
+msgstr "关于导航感知模型"
+
+#: openpilot/starpilot/galaxy/web/js/driving.js
+msgid "Acceleration, braking, and following profiles"
+msgstr "加速、制动与跟车配置"
+
+#: openpilot/starpilot/favorites/actions.py
+#: openpilot/starpilot/ui/slc_prompt_actions.py
+msgid "Accept Speed Limit"
+msgstr "接受限速"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Action queued."
+msgstr "操作已加入队列。"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Actions need a Galaxy view and a parked action subscription"
+msgstr "操作需要 Galaxy 视图，以及驻车时的 action 事件订阅"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Activation"
+msgstr "生效方式"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Active Big model"
+msgstr "当前大模型"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Active · Android companion · {} MB of the phone's mobile data today"
+msgstr "使用中 · Android 配套 App · 今日已用手机移动数据 {} MB"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Active · Android companion · {} MB of the phone's mobile data today · Bluetooth hotspot is not supported on this comma."
+msgstr "使用中 · Android 配套 App · 今日已用手机移动数据 {} MB · 此 comma 不支持蓝牙热点。"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Active · Android companion · {} MB of the phone's mobile data today · Connecting to iPhone Bluetooth hotspot…"
+msgstr "使用中 · Android 配套 App · 今日已用手机移动数据 {} MB · 正在连接 iPhone 蓝牙热点…"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Active · Android companion · {} MB of the phone's mobile data today · Waiting for hotspot"
+msgstr "使用中 · Android 配套 App · 今日已用手机移动数据 {} MB · 正在等待热点"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Active · Android companion · {} MB of the phone's mobile data today · Waiting for hotspot · Address assignment failed."
+msgstr "使用中 · Android 配套 App · 今日已用手机移动数据 {} MB · 正在等待热点 · 地址分配失败。"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Active · Android companion · {} MB of the phone's mobile data today · Waiting for hotspot · Turn Bluetooth on."
+msgstr "使用中 · Android 配套 App · 今日已用手机移动数据 {} MB · 正在等待热点 · 请打开蓝牙。"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Active · Android companion · {} MB of the phone's mobile data today · Waiting for hotspot · Turn on Allow Others to Join on your iPhone."
+msgstr "使用中 · Android 配套 App · 今日已用手机移动数据 {} MB · 正在等待热点 · 请在 iPhone 上打开“允许其他人加入”。"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Active · Android companion · {} MB of the phone's mobile data today · Waiting for hotspot · iPhone has no cellular internet or DNS."
+msgstr "使用中 · Android 配套 App · 今日已用手机移动数据 {} MB · 正在等待热点 · iPhone 没有蜂窝网络连接或 DNS。"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Active · iPhone Bluetooth hotspot"
+msgstr "使用中 · iPhone 蓝牙热点"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Active · iPhone Bluetooth hotspot (Android companion on standby)"
+msgstr "使用中 · iPhone 蓝牙热点（Android 配套 App 待机中）"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Add a GitHub or GitLab repository to browse its modules."
+msgstr "添加 GitHub 或 GitLab 仓库以浏览其中的模块。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Add a source"
+msgstr "添加来源"
+
+#: openpilot/starpilot/galaxy/web/js/offline-road-maps.js
+msgid "Add an offline area"
+msgstr "添加离线区域"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Add source"
+msgstr "添加来源"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Add the listed sources first and check the exact versions. Nothing was installed."
+msgstr "请先添加列出的来源并核对确切版本。未安装任何内容。"
+
+#: openpilot/starpilot/galaxy/zerog_history.py
+msgid "Add the original source again before restoring its modules."
+msgstr "请先重新添加原来源，再还原其模块。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Add this source?"
+msgstr "要添加此来源吗？"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Add to queue"
+msgstr "加入队列"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Adding a source lists its packages. Nothing is installed."
+msgstr "添加来源只会列出其软件包，不会安装任何内容。"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Address assignment failed · Toggle Personal Hotspot and retry"
+msgstr "地址分配失败 · 请关闭再打开个人热点后重试"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Address assignment failed."
+msgstr "地址分配失败。"
+
+#: openpilot/starpilot/ui/bluetooth_large.py
+msgid "Address assignment failed. Toggle Personal Hotspot and retry."
+msgstr "地址分配失败。请关闭再重新开启个人热点，然后重试。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Adds driving models from the author’s repository. Models run as code."
+msgstr "从作者的仓库添加驾驶模型。模型将以代码形式运行。"
+
+#: openpilot/starpilot/ui/vehicle_feature_rows.py
+msgid "Adds navigation driving models with an external GPU. Applies next drive."
+msgstr "连接外接 GPU 时会加入导航驾驶模型。下次行驶生效。"
+
+#: openpilot/starpilot/longitudinal/enhanced_stop_hold.py
+msgid "After one second stopped at a stop sign, let End to End decide when to move. Watch for cross traffic. Always Hold overrides this setting. Applies next drive."
+msgstr "在停车标志前停稳一秒后，由端到端模式决定何时起步。请留意横向来车。“始终保持增强停车”会覆盖此设置。下次行驶生效。"
+
+#: openpilot/starpilot/ui/preap_radar_feature.py
+msgid "After restart, pull the cruise stalk twice within 0.4 s for ACC. One pull steers only. Regen only. You must brake."
+msgstr "重启后，在 0.4 秒内拉动巡航拨杆两次即可启用 ACC。拉一次仅启用转向。仅通过能量回收减速，您必须自行制动。"
+
+#: openpilot/starpilot/galaxy/web/js/setting-groups.js
+msgid "Alert Volumes"
+msgstr "警报音量"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+msgid "Alerts on this phone"
+msgstr "此手机上的提醒"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+msgid "Alerts stop until you enroll again."
+msgstr "在您重新注册前，提醒将停止发送。"
+
+#: openpilot/starpilot/galaxy/web/js/controls-category-selector.js
+msgid "All Pages"
+msgstr "所有页面"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "All bindings unavailable"
+msgstr "所有绑定均不可用"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "All modules are disabled. Leaving Safe Mode keeps them off until you enable them individually."
+msgstr "所有模块均已停用。退出安全模式后，它们仍保持关闭，直到您逐个启用。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "All modules disabled."
+msgstr "已停用所有模块。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "All sources"
+msgstr "所有来源"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "All types"
+msgstr "所有类型"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "All vehicles"
+msgstr "所有车辆"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+#: openpilot/starpilot/galaxy/web/js/phone-notifications.js
+msgid "Allow notification access"
+msgstr "允许访问通知"
+
+#: openpilot/starpilot/galaxy/web/js/reverse-proxy.js
+msgid "Allow this proxy?"
+msgstr "允许此代理？"
+
+#: openpilot/starpilot/galaxy/web/js/phone-notifications.js
+msgid "Already set up Phone music?"
+msgstr "已设置过手机音乐？"
+
+#: openpilot/starpilot/car/volvo/vehicle_settings.py
+msgid "Always be ready to brake."
+msgstr "请随时准备制动。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "An active comma route overrides these updates."
+msgstr "正在进行的 comma 路线会覆盖这些更新。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "An enabled module already uses this theme or engage sound. Disable it first."
+msgstr "已有启用的模块使用了此主题或启用提示音。请先将其停用。"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Android companion"
+msgstr "Android 配套 App"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Android companion."
+msgstr "Android 配套 App。"
+
+#: openpilot/starpilot/bluetooth/pan.py
+msgid "Another Bluetooth connection is in use."
+msgstr "另一个蓝牙连接正在使用。"
+
+#: openpilot/starpilot/navigation/nav_maps.py
+msgid "Another map is downloading"
+msgstr "另一张地图正在下载"
+
+#: openpilot/starpilot/galaxy_bluetooth/bridge/bond.py
+msgid "Another phone is pairing for notifications"
+msgstr "另一部手机正在进行通知配对"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Anyone can publish a module or copy an author’s name. Check the repo and the changes. A malicious module could contain malware or put your vehicle at risk. StarPilot isn’t responsible for what you install."
+msgstr "任何人都可以发布模块或冒用作者的名字。请检查仓库和更改内容。恶意模块可能包含恶意软件，或使您的车辆面临风险。StarPilot 不对您安装的内容负责。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Apply changes"
+msgstr "应用更改"
+
+#: openpilot/starpilot/galaxy/web/js/phone-notifications.js
+msgid "Apps"
+msgstr "App"
+
+#: openpilot/starpilot/galaxy/web/js/phone-notifications.js
+msgid "Apps appear here after they send a notification. Messaging apps start on; others start off."
+msgstr "App 发送通知后会显示在这里。消息类 App 默认开启，其他 App 默认关闭。"
+
+#: openpilot/starpilot/galaxy/web/js/bluetooth.js
+msgid "Assign controller buttons to driving actions."
+msgstr "将控制器按键分配给驾驶操作。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Author tested on StarPilot {}"
+msgstr "作者已在 StarPilot {} 上测试"
+
+#: openpilot/starpilot/car/volvo/auto_hold_settings.py
+msgid "Auto Brake Hold (alpha)"
+msgstr "自动刹车保持（alpha）"
+
+#: openpilot/starpilot/galaxy/web/js/flm.js
+msgid "Auto Learn is waiting for a new drive before suggesting more changes to settings you accepted."
+msgstr "自动学习正在等待新的行程，之后才会对您已接受的设置提出更多更改建议。"
+
+#: openpilot/starpilot/ui/feature_settings_owner.py
+msgid "Auto Resume for stopsigns"
+msgstr "停车标志后自动恢复行驶"
+
+#: openpilot/starpilot/galaxy/web/js/setting-groups.js
+msgid "Auto starts from a 50% baseline and follows cabin noise."
+msgstr "“自动”以 50% 为基准，并随车内噪音调整。"
+
+#: openpilot/starpilot/car/volvo/auto_hold_settings.py
+msgid "Automatically holds the brake at 0 km/h in D after 0.4 s with your foot on the brake (requires ACC main switch on). Releases on gas or brake tap. Volvo hardware max hold is ~4 min (240-250 s); a warning alert sounds at 200 s."
+msgstr "在 D 挡以 0 km/h 踩住制动踏板 0.4 秒后自动保持制动（需开启 ACC 主开关）。踩油门或轻点制动即可解除。Volvo 硬件最长保持约 4 分钟（240-250 秒）；200 秒时会响起警告提示。"
+
+#: openpilot/starpilot/ui/drive_recap.py
+msgid "Average"
+msgstr "平均"
+
+#: openpilot/starpilot/galaxy/web/js/home.js
+msgid "Avg {}"
+msgstr "平均 {}"
+
+#: openpilot/starpilot/ui/onroad_signal.py
+msgid "BT Hotspot"
+msgstr "蓝牙热点"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Background worker · {} ({})"
+msgstr "后台任务 · {}（{}）"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Background workers require catalog format 14"
+msgstr "后台任务需要目录格式 14"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Backup (Active Small)"
+msgstr "备用（当前小模型）"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Backup model"
+msgstr "备用模型"
+
+#: openpilot/starpilot/galaxy/web/js/phone-notifications.js
+msgid "Battery optimization"
+msgstr "电池优化"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Beta"
+msgstr "测试版"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Beta release."
+msgstr "测试版。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Binds {}"
+msgstr "绑定 {}"
+
+#: openpilot/starpilot/ui/onroad_navigation.py
+msgid "Blind spot"
+msgstr "盲区"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Bluetooth hotspot"
+msgstr "蓝牙热点"
+
+#: openpilot/starpilot/bluetooth/native_owner.py
+#: openpilot/starpilot/galaxy/server.py
+msgid "Bluetooth hotspot change was not accepted"
+msgstr "蓝牙热点更改未被接受"
+
+#: openpilot/starpilot/galaxy/web/js/bluetooth.js
+msgid "Bluetooth hotspot is currently off."
+msgstr "蓝牙热点当前已关闭。"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Bluetooth hotspot is not supported on this comma."
+msgstr "此 comma 不支持蓝牙热点。"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Bluetooth hotspot service could not complete the request"
+msgstr "蓝牙热点服务无法完成该请求"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Bluetooth hotspot status is unavailable"
+msgstr "蓝牙热点状态不可用"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+msgid "Bluetooth is off. Turn on StarPort to enable it when prompted, or use Connections → Bluetooth."
+msgstr "蓝牙已关闭。请开启 StarPort 并在提示时启用蓝牙，或前往“连接”→“蓝牙”。"
+
+#: openpilot/starpilot/ui/bluetooth_large.py
+msgid "Bluetooth or NetworkManager is starting."
+msgstr "蓝牙或 NetworkManager 正在启动。"
+
+#: openpilot/starpilot/galaxy_bluetooth/bridge/bond.py
+msgid "Bluetooth pairing is unavailable"
+msgstr "蓝牙配对不可用"
+
+#: openpilot/starpilot/galaxy/web/js/setting-groups.js
+msgid "Border & Motion"
+msgstr "边框与动画"
+
+#: openpilot/starpilot/galaxy/web/js/app.js
+msgid "Breadcrumb"
+msgstr "面包屑导航"
+
+#: openpilot/starpilot/galaxy/web/js/setting-groups.js
+msgid "Brightness & Timeouts"
+msgstr "亮度与超时"
+
+#: openpilot/starpilot/galaxy/web/js/hotspot.js
+msgid "Broadcasting"
+msgstr "正在广播"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Browse"
+msgstr "浏览"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Browse all packages"
+msgstr "浏览所有软件包"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Browse packages"
+msgstr "浏览软件包"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Build and install Panda firmware"
+msgstr "构建并安装 Panda 固件"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Build stopped. Check parked state and sign-in."
+msgstr "构建已停止。请检查驻车状态和登录状态。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Build verified. Reboot with the vehicle off. Keep power connected while Panda updates."
+msgstr "构建已验证。请在车辆熄火后重启。panda 更新期间请保持供电。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Building Panda and checking the port… Stay parked."
+msgstr "正在构建 panda 并检查车型移植… 请保持驻车。"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Building ZeroG modules for the new release. Keep the device powered and parked."
+msgstr "正在为新版本构建 ZeroG 模块。请保持设备通电并驻车。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Building and checking the full system. Stay parked and keep power connected. This can take a while."
+msgstr "正在构建并检查完整系统。请保持驻车并连接电源。这可能需要一些时间。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Builds a separate copy of StarPilot. Leave over 6 GiB free. This code can access your data and affect every vehicle."
+msgstr "将构建一份独立的 StarPilot 副本。请保留 6 GiB 以上的可用空间。此代码可以访问您的数据，并影响所有车辆。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Builds together with {} and {} more. If the build fails, your current setup stays in place."
+msgstr "将与 {} 及另外 {} 个模块一起构建。如果构建失败，将保留您当前的配置。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Builds together with {}. If the build fails, your current setup stays in place."
+msgstr "将与 {} 一起构建。如果构建失败，将保留您当前的配置。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Built from StarPilot {} · All vehicles"
+msgstr "基于 StarPilot {} 构建 · 所有车辆"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Built from StarPilot {} · {}"
+msgstr "基于 StarPilot {} 构建 · {}"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Bundle"
+msgstr "组合包"
+
+#: openpilot/starpilot/galaxy/web/js/controllers.js
+msgid "Buttons learned for {label}"
+msgstr "{label} 已学习的按键"
+
+#: openpilot/starpilot/software/zerog_services.py
+msgid "CPU limit"
+msgstr "CPU 超限"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+msgid "Cabin Camera Recording & Uploads"
+msgstr "车内摄像头录制与上传"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+msgid "Cabin camera recording is locked by device policy."
+msgstr "车内摄像头录制已被设备策略锁定。"
+
+#: openpilot/starpilot/car/volvo/auto_hold_settings.py
+msgid "Can be turned on only while parked"
+msgstr "仅可在驻车时开启"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Can change startup, services, settings and driving behavior for every vehicle"
+msgstr "可更改所有车辆的启动流程、服务、设置和驾驶行为"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Cannot merge {} for {} with StarPilot."
+msgstr "无法将 {1} 的 {0} 与 StarPilot 合并。"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Cannot merge {} for {}. Disable one module or use compatible versions."
+msgstr "无法为 {1} 合并 {0}。请停用其中一个模块，或使用兼容的版本。"
+
+#: openpilot/starpilot/system/starport/network.py
+msgid "Cannot read the comma's addresses"
+msgstr "无法读取 comma 的地址"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Cannot verify the original StarPilot file for {}"
+msgstr "无法验证 {} 的 StarPilot 原始文件"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Carrying internet now."
+msgstr "正在提供网络连接。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Catalog changed. Reload ZeroG."
+msgstr "目录已更改。请重新加载 ZeroG。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Catalog preview budget exceeded"
+msgstr "目录预览图超出大小上限"
+
+#: openpilot/starpilot/galaxy/zerog.py
+#: openpilot/starpilot/galaxy/zerog_store.py
+msgid "Catalog too large"
+msgstr "目录过大"
+
+#: openpilot/starpilot/models/manager.py
+msgid "Catalog updated The native build failed for {}, so the ordinary one will run."
+msgstr "模型目录已更新。{} 的原生构建失败，将改为运行普通版本。"
+
+#: openpilot/starpilot/favorites/actions.py
+msgid "Change Limit Confirmation Mode"
+msgstr "更改限速确认模式"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Changes Panda board initialization or bus selection"
+msgstr "更改 Panda 主板初始化或总线选择"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Changes Panda board startup"
+msgstr "更改 Panda 主板启动流程"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Check ZeroG storage and stay parked."
+msgstr "请检查 ZeroG 存储空间并保持驻车。"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Check ZeroG storage before building."
+msgstr "构建前请检查 ZeroG 存储空间。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Check ZeroG storage before recovery."
+msgstr "恢复前请检查 ZeroG 存储。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Check all sources"
+msgstr "检查所有来源"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Check both sharing switches are on."
+msgstr "请确认两个共享开关都已开启。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Check during review"
+msgstr "审查时检查"
+
+#: openpilot/starpilot/galaxy/zerog_history.py
+msgid "Check restore point storage."
+msgstr "请检查还原点存储。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Check the access token."
+msgstr "请检查访问令牌。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Check the selected setup."
+msgstr "请检查所选配置。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Check the token provider."
+msgstr "请检查令牌所属平台。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Checked {} of {} sources. No updates available."
+msgstr "已检查 {} / {} 个来源。没有可用更新。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Checked {} of {} sources. Some sources couldn’t be checked."
+msgstr "已检查 {} / {} 个来源。部分来源无法检查。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Checked {} of {} sources. {} update available."
+msgstr "已检查 {} / {} 个来源。有 {} 个可用更新。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Checked {} of {} sources. {} updates available."
+msgstr "已检查 {} / {} 个来源。有 {} 个可用更新。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Checking for new packages…"
+msgstr "正在检查新软件包…"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Checking the new ZeroG build on this start."
+msgstr "正在本次启动时检查新的 ZeroG 构建。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Checking the new ZeroG build. Reload after startup."
+msgstr "正在检查新的 ZeroG 构建。请在启动完成后重新加载。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Checking {} of {} · ZeroG catalog"
+msgstr "正在检查 {}/{} · ZeroG 目录"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Checking {} of {} · {}"
+msgstr "正在检查 {}/{} · {}"
+
+#: openpilot/starpilot/galaxy/web/js/nav-model-maps.js
+msgid "Checking {}…"
+msgstr "正在检查 {}…"
+
+#: openpilot/starpilot/galaxy/zerog_history.py
+msgid "Choose a unique name. Keep up to eight named setups."
+msgstr "请选择一个不重复的名称。最多保留八个已命名的配置。"
+
+#: openpilot/starpilot/galaxy/web/js/software-status.js
+msgid "Choose a version below to change it."
+msgstr "在下方选择版本即可更改。"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Choose driving or parked for each worker"
+msgstr "请为每个工作进程选择 driving（行驶）或 parked（驻车）模式"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Choose one radar decoder per vehicle"
+msgstr "每个车型只能选择一个雷达解码器"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Choose style"
+msgstr "选择样式"
+
+#: openpilot/starpilot/galaxy/web/data/catalog.json
+msgid "Choose when the camera preview appears and adjust its crop."
+msgstr "选择摄像头预览何时显示，并调整其裁剪。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Choose which versions to install after checking."
+msgstr "检查后选择要安装的版本。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Chooses which version of the driving model this personality uses. Model default follows the model's own choice."
+msgstr "选择此驾驶风格使用的驾驶模型版本。“模型默认”遵循模型自身的选择。"
+
+#: openpilot/starpilot/software/zerog_plan.py
+msgid "Circular dependency · {}"
+msgstr "循环依赖 · {}"
+
+#: openpilot/starpilot/software/zerog_compat.py
+msgid "Circular module dependency"
+msgstr "模块存在循环依赖"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Clear Big"
+msgstr "清除大模型"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Clear filters"
+msgstr "清除筛选"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Clear history"
+msgstr "清除历史"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Clear restore points?"
+msgstr "清除还原点？"
+
+#: openpilot/starpilot/galaxy/web/js/customize-nav.js
+msgid "Close menu"
+msgstr "关闭菜单"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Cloud requirements need catalog format 2"
+msgstr "云服务要求需要目录格式 2"
+
+#: openpilot/starpilot/galaxy/web/js/setting-groups.js
+msgid "Colored border signals and how much they animate."
+msgstr "彩色边框信号及其动画程度。"
+
+#: openpilot/starpilot/galaxy_bluetooth/bridge/bond.py
+msgid "Comma is not ready to pair"
+msgstr "comma 尚未准备好配对"
+
+#: openpilot/starpilot/galaxy/web/js/home.js
+msgid "Common actions"
+msgstr "常用操作"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Complete StarPilot system build"
+msgstr "完整的 StarPilot 系统构建"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "Configure lane-change assistance, signal timing, steering pace and following gap. Changes apply during this drive. Pace and trigger changes wait until the current signal and maneuver end. Turning lane changes off cancels one in progress."
+msgstr "配置变道辅助、转向灯时机、转向节奏和跟车间距。更改在本次行驶中即生效。节奏和触发条件的更改会等到当前转向灯和变道动作结束后生效。关闭变道会取消正在进行的变道。"
+
+#: openpilot/starpilot/galaxy/web/js/nav-model-maps.js
+msgid "Confirm removing {}"
+msgstr "确认移除 {}"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Confirm this exact external port and its firmware changes."
+msgstr "请确认此外部移植及其固件更改。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Confirm you trust the repository owner and this revision."
+msgstr "请确认您信任该仓库所有者及此版本。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Confirm you want this beta release."
+msgstr "请确认您要使用此测试版。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Confirm you want this experimental package."
+msgstr "请确认您要使用此实验性软件包。"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Conflicting Dashcam Mode for {}"
+msgstr "{} 的行车记录仪模式设置相互冲突"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Conflicting Panda builds for {}. Use a package with a reviewed combined build."
+msgstr "{} 的 panda 构建相互冲突。请使用带有已审核合并构建的软件包。"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Conflicting SafetyModel numbers. Register the modes in a combined release."
+msgstr "SafetyModel 编号冲突。请在合并发行版中注册这些模式。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Conflicts with {}"
+msgstr "与 {} 冲突"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Conflicts with {} · Check during review"
+msgstr "与 {} 冲突 · 审核时检查"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Conflicts with {} · OK"
+msgstr "与 {} 冲突 · 正常"
+
+#: openpilot/starpilot/software/zerog_compat.py
+msgid "Conflicts with {}. Disable one of these packages first."
+msgstr "与 {} 冲突。请先停用其中一个软件包。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Connect directly after startup."
+msgstr "请在启动完成后直连。"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Connect directly to Galaxy"
+msgstr "请直接连接到 Galaxy"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Connect directly to Galaxy for development builds."
+msgstr "开发版本需要直连 Galaxy。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Connect directly to Galaxy to add a private repo."
+msgstr "请直接连接到 Galaxy 以添加私有仓库。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Connect directly to Galaxy to forget a token."
+msgstr "清除令牌需要直连 Galaxy。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Connect directly to Galaxy to use a token."
+msgstr "使用令牌需要直连 Galaxy。"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "Connect directly to the device to edit private fields."
+msgstr "请直接连接设备以编辑私密字段。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Connect directly to the device to recover ZeroG."
+msgstr "请直接连接到设备以恢复 ZeroG。"
+
+#: openpilot/starpilot/software/zerog_policy.py
+msgid "Connect to unmetered Wi-Fi or Ethernet and try again."
+msgstr "请连接到不限流量的 Wi-Fi 或以太网后重试。"
+
+#: openpilot/starpilot/galaxy/web/js/experimental-navigation.js
+msgid "Connect to your comma to set up Experimental Navigation."
+msgstr "请连接到您的 comma 以设置实验性导航。"
+
+#: openpilot/starpilot/galaxy/web/js/phone-notifications.js
+msgid "Connect with the Galaxy app's Bluetooth pairing ("
+msgstr "通过 Galaxy App 的蓝牙配对（"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Connected · Checking internet"
+msgstr "已连接 · 正在检查网络"
+
+#: openpilot/starpilot/ui/bluetooth_large.py
+msgid "Connected · Checking internet."
+msgstr "已连接 · 正在检查网络。"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Connected · Ready (Wi-Fi or cellular is currently primary)"
+msgstr "已连接 · 就绪（当前以 Wi-Fi 或蜂窝网络为主）"
+
+#: openpilot/starpilot/ui/bluetooth_large.py
+msgid "Connected · Ready (Wi-Fi or cellular is currently primary)."
+msgstr "已连接 · 就绪（当前以 Wi-Fi 或蜂窝网络为主）。"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Connected · Using this iPhone for comma internet"
+msgstr "已连接 · 正在通过此 iPhone 为 comma 提供网络"
+
+#: openpilot/starpilot/ui/bluetooth_large.py
+msgid "Connected · Using this iPhone for comma internet."
+msgstr "已连接 · 正在通过此 iPhone 为 comma 提供网络。"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Connecting to Personal Hotspot…"
+msgstr "正在连接个人热点…"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Connecting to iPhone Bluetooth hotspot…"
+msgstr "正在连接 iPhone 蓝牙热点…"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Connection lost. Refresh to check the result."
+msgstr "连接已断开。请刷新以查看结果。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Connection lost. Reload to check the result before trying again."
+msgstr "连接已断开。请重新加载以查看结果，然后再重试。"
+
+#: openpilot/starpilot/galaxy/web/js/phone-notifications.js
+msgid "Connection settings"
+msgstr "连接设置"
+
+#: openpilot/starpilot/galaxy/web/js/phone-notifications.js
+msgid "Connections → Add Bluetooth Phone Pairing"
+msgstr "连接 → 添加蓝牙手机配对"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Connections → Debugging options → Notification details"
+msgstr "“连接”→“调试选项”→“通知详情”"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+#: openpilot/starpilot/galaxy/web/js/phone-notifications.js
+msgid "Connections → Phone sharing"
+msgstr "“连接”→“手机共享”"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Connects over the Galaxy app's Bluetooth pairing or Wi-Fi."
+msgstr "通过 Galaxy App 的蓝牙配对或 Wi-Fi 连接。"
+
+#: openpilot/starpilot/galaxy/web/js/setting-groups.js
+msgid "Cooling"
+msgstr "散热"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Copy the link below and paste it into Add source."
+msgstr "请复制下方链接，并将其粘贴到“添加来源”中。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Copy this collection and paste it into Add source. Private packages and settings are excluded."
+msgstr "复制此合集并粘贴到“添加来源”中。私有软件包和设置不包含在内。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Corrupt ZeroG catalog"
+msgstr "ZeroG 目录已损坏"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Could not change cloud settings. Check Data & Connections."
+msgstr "无法更改云端设置。请检查“数据与连接”。"
+
+#: openpilot/starpilot/galaxy/web/js/bluetooth.js
+msgid "Could not get an IP address from your iPhone. Toggle Personal Hotspot off and on, then retry."
+msgstr "无法从您的 iPhone 获取 IP 地址。请关闭再重新打开个人热点，然后重试。"
+
+#: openpilot/starpilot/system/starport/network.py
+msgid "Could not join the projection network: networkd let go of it"
+msgstr "无法加入投屏网络：networkd 已释放该接口"
+
+#: openpilot/starpilot/system/starport/network.py
+msgid "Could not join the projection network: {}"
+msgstr "无法加入投屏网络：{}"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Could not reach the repository. Check the connection."
+msgstr "无法连接到仓库。请检查网络连接。"
+
+#: openpilot/starpilot/software/zerog_hooks.py
+msgid "Could not read hook target {}"
+msgstr "无法读取钩子目标 {}"
+
+#: openpilot/system/ui/text.py
+msgid "Could not save Safe Mode. Tap Disable & reboot to retry."
+msgstr "无法保存安全模式。请点按“停用并重启”重试。"
+
+#: openpilot/starpilot/software/fast_update.py
+msgid "Could not verify ZeroG compatibility. Update stopped."
+msgstr "无法验证 ZeroG 兼容性，更新已停止。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Couldn't check the installed StarPilot version."
+msgstr "无法检查已安装的 StarPilot 版本。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Couldn't remove old restore points."
+msgstr "无法删除旧的还原点。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+#: openpilot/starpilot/galaxy/zerog_featured.py
+msgid "Couldn’t check the featured list."
+msgstr "无法检查精选列表。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Couldn’t check {}."
+msgstr "无法检查 {}。"
+
+#: openpilot/starpilot/galaxy/zerog_featured.py
+msgid "Couldn’t refresh featured packages. Showing saved listings."
+msgstr "无法刷新精选软件包。正在显示已保存的列表。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Couldn’t refresh {}. Try again under Sources."
+msgstr "无法刷新 {}。请在“来源”中重试。"
+
+#: openpilot/starpilot/galaxy/zerog_store.py
+msgid "Couldn’t update the ZeroG catalog. Showing saved packages."
+msgstr "无法更新 ZeroG 目录，正在显示已保存的软件包。"
+
+#: openpilot/starpilot/galaxy/web/js/shortcuts.js
+msgid "Crashes"
+msgstr "崩溃报告"
+
+#: openpilot/starpilot/controllers/wheel_actions.py
+#: openpilot/starpilot/galaxy/restart_needs.py
+#: openpilot/starpilot/ui/wheel_feature.py
+msgid "Cruise Only"
+msgstr "仅巡航"
+
+#: openpilot/starpilot/ui/wheel_feature.py
+msgid "Cruise Only leaves steering on the LKAS button. Requires stock cruise, AOL enabled, LKAS set to Toggle AOL and a restart."
+msgstr "“仅巡航”会将转向保留在 LKAS 按钮上。需要原厂巡航、已启用 AOL、LKAS 设为“切换 AOL”并重启。"
+
+#: openpilot/starpilot/galaxy/web/js/setting-groups.js
+msgid "Curve Speed Control"
+msgstr "弯道速度控制"
+
+#: openpilot/starpilot/galaxy/web/js/driving.js
+msgid "Curve-speed choices"
+msgstr "弯道速度选项"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Dashcam Mode only"
+msgstr "仅行车记录仪模式"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Dashcam Mode only. Select the vehicle in Vehicle Settings after installing. Return to Auto before uninstalling."
+msgstr "仅限行车记录仪模式。安装后请在“车辆设置”中选择该车辆。卸载前请先切回“自动”。"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Declare access to {}"
+msgstr "请声明 {} 访问权限"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Declare at most eight snapshots with one writer per name"
+msgstr "最多声明 8 个快照，且每个名称只能有一个写入方"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Declare one to six workers"
+msgstr "请声明 1 到 6 个工作进程"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Declare service.events"
+msgstr "请声明 service.events"
+
+#: openpilot/starpilot/software/zerog_radar.py
+msgid "Decoder stopped or returned invalid data"
+msgstr "解码器已停止或返回了无效数据"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Define {} in extension/{}"
+msgstr "请在 extension/{1} 中定义 {0}"
+
+#: openpilot/starpilot/galaxy/web/js/sentry.js
+msgid "Delete all Sentry events?"
+msgstr "删除全部哨兵事件？"
+
+#: openpilot/starpilot/galaxy/web/js/logs.js
+msgid "Delete all crash reports?"
+msgstr "删除全部崩溃报告？"
+
+#: openpilot/starpilot/galaxy/web/js/sentry.js
+msgid "Delete this alarm event?"
+msgstr "删除此警报事件？"
+
+#: openpilot/starpilot/galaxy/web/js/sentry.js
+msgid "Delete this low battery event?"
+msgstr "删除此低电量事件？"
+
+#: openpilot/starpilot/galaxy/web/js/sentry.js
+msgid "Delete this motion event?"
+msgstr "删除此动作事件？"
+
+#: openpilot/starpilot/galaxy/web/js/sentry.js
+msgid "Delete this selfie event?"
+msgstr "删除此自拍事件？"
+
+#: openpilot/starpilot/galaxy/web/js/bluetooth.js
+msgid "Detector setup, alert colors, rules and lockouts."
+msgstr "探测器设置、警报颜色、规则与屏蔽点。"
+
+#: openpilot/starpilot/galaxy/zerog_development.py
+msgid "Development file exceeds its limit"
+msgstr "开发文件超出大小限制"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Development upload"
+msgstr "开发上传"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Development upload · Compare the SHA-256 digest with the one on your computer."
+msgstr "开发上传 · 请将 SHA-256 摘要与您电脑上的进行比对。"
+
+#: openpilot/starpilot/galaxy/web/js/device-picker.js
+msgid "Device Name"
+msgstr "设备名称"
+
+#: openpilot/starpilot/galaxy/web/js/device-picker.js
+msgid "Device name saved"
+msgstr "设备名称已保存"
+
+#: openpilot/starpilot/galaxy/web/js/device-picker.js
+msgid "Device name unavailable"
+msgstr "设备名称不可用"
+
+#: openpilot/starpilot/galaxy/web/js/bluetooth.js
+msgid "Device settings"
+msgstr "设备设置"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Different vehicle"
+msgstr "车辆不匹配"
+
+#: openpilot/starpilot/galaxy/web/js/reverse-proxy.js
+msgid "Direct IP access stays available."
+msgstr "仍可通过 IP 直接访问。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Directions and Intents"
+msgstr "路线规划与意图"
+
+#: openpilot/starpilot/galaxy/web/js/navigation-setup.js
+msgid "Directions and Intents details"
+msgstr "路线规划与意图详情"
+
+#: openpilot/starpilot/galaxy/web/js/navigation-setup.js
+msgid "Directions and Intents options"
+msgstr "路线规划与意图选项"
+
+#: openpilot/system/ui/text.py
+msgid "Disable & reboot"
+msgstr "停用并重启"
+
+#: openpilot/starpilot/ui/vehicle_bool.py
+msgid "Disable Alpha Longitudinal after the next startup? StarPilot will request speed control instead of factory ACC."
+msgstr "下次启动后停用 Alpha 纵向控制？StarPilot 将请求速度控制，取代原厂 ACC。"
+
+#: openpilot/starpilot/ui/vehicle_bool.py
+msgid "Disable Experimental Navigation next drive? With a route set, StarPilot steers through its turns, forks and exits."
+msgstr "下次行驶时停用实验性导航？设定路线后，StarPilot 会按路线转向通过转弯、岔路和出口。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Disable a background service first. Six services are already enabled."
+msgstr "请先停用一个后台服务。已启用六个服务。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Disable all modules"
+msgstr "停用所有模块"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Disable all modules?"
+msgstr "要停用所有模块吗？"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Disable and continue"
+msgstr "停用并继续"
+
+#: openpilot/starpilot/ui/vehicle_bool.py
+msgid "Disable early radar detection after the next startup? Incorrect detections may cause unexpected braking."
+msgstr "下次启动后停用雷达提前探测？错误的探测可能导致意外制动。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Disable incompatible modules and continue"
+msgstr "停用不兼容的模块并继续"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Disable incompatible modules and continue?"
+msgstr "要停用不兼容的模块并继续吗？"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Disable incompatible modules…"
+msgstr "停用不兼容的模块…"
+
+#: openpilot/starpilot/ui/appearance_owner.py
+msgid "Disable post drive stats"
+msgstr "停用行程结束统计"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Disable {} together. Save a named setup first. Restart if prompted. If the problem remains, repeat with the remaining modules. Otherwise restore and check the disabled group individually."
+msgstr "同时停用 {}。请先保存一个已命名的配置。如有提示，请重启。如果问题仍然存在，请对其余模块重复此操作；否则请恢复配置，再逐个检查已停用的这组模块。"
+
+#: openpilot/starpilot/galaxy/web/js/home.js
+msgid "Distance per day ({}) · {}"
+msgstr "每日里程（{}） · {}"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Do you trust this owner?"
+msgstr "您信任此所有者吗？"
+
+#: openpilot/starpilot/galaxy/web/js/controls-category-selector.js
+msgid "Dot = already in bottom bar"
+msgstr "圆点 = 已在底栏中"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Download exceeds its size limit"
+msgstr "下载内容超出大小限制"
+
+#: openpilot/starpilot/galaxy/web/js/experimental-navigation.js
+msgid "Download one, then select it."
+msgstr "请下载一个，然后选择它。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Download stopped. Check parked state and sign-in."
+msgstr "下载已停止。请检查是否已驻车并已登录。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Download your area here"
+msgstr "在此下载您所在的区域"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Downloads when you pick it"
+msgstr "选择后下载"
+
+#: openpilot/starpilot/galaxy/flm_acceptance.py
+msgid "Drive again after accepting this setting before using another finding for it."
+msgstr "接受此设置后，请先再行驶一次，才能对其使用其他发现。"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+msgid "Drive again so Auto Learn can review the settings you accepted."
+msgstr "请再行驶一次，以便自动学习评估您已接受的设置。"
+
+#: openpilot/starpilot/ui/drive_recap.py
+msgid "Drive complete"
+msgstr "行程结束"
+
+#: openpilot/starpilot/galaxy/web/js/setting-groups.js
+msgid "Drive this much above or below the accepted limit in each speed range."
+msgstr "在各速度区间内，按此值高于或低于采用的限速行驶。"
+
+#: openpilot/starpilot/galaxy/web/data/catalog.json
+msgid "Drive your route, with navigation models and their maps"
+msgstr "按您的路线行驶，使用导航模型及其地图"
+
+#: openpilot/starpilot/ui/vehicle_feature_rows.py
+msgid "Drive your route: steer through its turns, forks and exits, slow for them and prompt lanes and signals. Adds navigation driving models with an external GPU. Applies next drive."
+msgstr "按路线行驶：在转弯、岔路和出口处自动转向并减速，同时提示车道和转向灯。连接外接 GPU 时会加入导航驾驶模型。下次行驶生效。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Drives your route: steers through its turns, forks and exits, slows for them and prompts lanes and signals. Adds navigation driving models with an external GPU."
+msgstr "按您的路线行驶：在转弯、岔路和出口处转向并减速，并提示车道和转向灯。配合外接 GPU 时可使用导航驾驶模型。"
+
+#: openpilot/starpilot/galaxy/web/js/setting-groups.js
+msgid "Driving Feel"
+msgstr "驾驶感受"
+
+#: openpilot/starpilot/galaxy/web/js/setting-groups.js
+msgid "Driving Screen & Indicators"
+msgstr "驾驶界面与指示"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Driving models must be marked experimental"
+msgstr "驾驶模型必须标记为实验性"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Duplicate JSON field"
+msgstr "JSON 字段重复"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Duplicate binding {}"
+msgstr "重复的绑定 {}"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Duplicate or excessive module IDs"
+msgstr "模块 ID 重复或过多"
+
+#: openpilot/starpilot/software/zerog_plan.py
+msgid "Duplicate or missing package. Refresh the source."
+msgstr "软件包重复或缺失。请刷新来源。"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Each new signal beeps briefly, then mutes. It warns again if it reaches the strength you pick. Laser is never muted."
+msgstr "每个新信号会短暂鸣响，然后静音。若信号达到您选择的强度，会再次发出警告。激光绝不会被静音。"
+
+#: openpilot/starpilot/ui/vehicle_feature_rows.py
+msgid "Early Radar Lead (Experimental)"
+msgstr "雷达提前识别前车（实验性）"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Empty extension"
+msgstr "扩展为空"
+
+#: openpilot/starpilot/ui/vehicle_bool.py
+msgid "Enable Alpha Longitudinal after the next startup? StarPilot will request speed control instead of factory ACC."
+msgstr "下次启动后启用 Alpha 纵向控制？StarPilot 将请求速度控制，取代原厂 ACC。"
+
+#: openpilot/starpilot/galaxy/web/js/bluetooth.js
+msgid "Enable Bluetooth and open BT Pairing on the detector. Close other apps connected to it. After pairing, select it in"
+msgstr "请在探测器上启用蓝牙并打开 BT Pairing，并关闭与其连接的其他 App。配对后，请在以下位置选择该探测器："
+
+#: openpilot/starpilot/ui/vehicle_bool.py
+msgid "Enable Experimental Navigation next drive? With a route set, StarPilot steers through its turns, forks and exits. Finish setup in Galaxy under Navigation, Drive."
+msgstr "下次行驶时启用实验性导航？设定路线后，StarPilot 会按路线转向通过转弯、岔路和出口。请在 Galaxy 的“导航 › 驾驶”中完成设置。"
+
+#: openpilot/starpilot/ui/vehicle_bool.py
+msgid "Enable early radar detection after the next startup? Incorrect detections may cause unexpected braking."
+msgstr "下次启动后启用雷达提前探测？错误的探测可能导致意外制动。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Engage sound"
+msgstr "启用提示音"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+msgid "Enroll"
+msgstr "注册"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+msgid "Enroll with this relay?"
+msgstr "要注册此中继吗？"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+msgid "Enrolling shares your phone destinations and alert details with the relay operator."
+msgstr "注册会将您的手机推送目标和提醒详情共享给中继运营方。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Enter an access token."
+msgstr "请输入访问令牌。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Enter the private repo as owner/repo or owner/repo@branch."
+msgstr "请按 owner/repo 或 owner/repo@branch 格式输入私有仓库。"
+
+#: openpilot/starpilot/galaxy/web/js/save-me.js
+msgid "Erase StarPilot data"
+msgstr "清除 StarPilot 数据"
+
+#: openpilot/starpilot/galaxy/web/js/save-me.js
+msgid "Erase requested. Galaxy will disconnect during cleanup and restart."
+msgstr "已请求清除。Galaxy 会在清理期间断开连接并重启。"
+
+#: openpilot/starpilot/galaxy/web/js/sentry.js
+msgid "Every saved event and photo is removed. This cannot be undone."
+msgstr "所有已保存的事件和照片都将被删除。此操作无法撤销。"
+
+#: openpilot/starpilot/galaxy/web/js/experimental-navigation.js
+msgid "Everything is ready for your next drive."
+msgstr "一切就绪，可以开始下次行驶。"
+
+#: openpilot/starpilot/galaxy/web/js/home.js
+msgid "Excluded"
+msgstr "已排除"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Exit Safe Mode"
+msgstr "退出安全模式"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Exit Safe Mode first."
+msgstr "请先退出安全模式。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Exit Safe Mode first. Your modules will stay disabled."
+msgstr "请先退出安全模式。您的模块将保持停用。"
+
+#: openpilot/starpilot/galaxy/web/js/plots.js
+#: openpilot/starpilot/galaxy/web/js/replay.js
+msgid "Exit fullscreen"
+msgstr "退出全屏"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Expected a 768 × 256 RGBA sticker"
+msgstr "贴纸应为 768 × 256 的 RGBA 图像"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Expected a JSON object"
+msgstr "应为 JSON 对象"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Expected a mono 48 kHz PCM16 engage clip up to 3 seconds"
+msgstr "启用提示音应为单声道 48 kHz PCM16 音频，时长不超过 3 秒"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Expected a public Hugging Face or GitHub model repository"
+msgstr "应为公开的 Hugging Face 或 GitHub 模型仓库"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Expected an append-only change"
+msgstr "应为仅追加的更改"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Expected extension version 1 with supported fields"
+msgstr "扩展版本应为 1，且只能包含受支持的字段"
+
+#: openpilot/starpilot/galaxy/zerog_source.py
+msgid "Expected text source in {}"
+msgstr "{} 应为文本源文件"
+
+#: openpilot/starpilot/galaxy/web/js/experimental-navigation.js
+msgid "Experimental Navigation"
+msgstr "实验性导航"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+msgid "Experimental fixes for {} screens."
+msgstr "{} 屏幕的实验性修复。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Experimental must be true or false"
+msgstr "experimental 必须为 true 或 false"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+msgid "Experimental test for a car that only takes H.265. Sends every frame as a keyframe and logs the car's acknowledgments. H.264 cars are not affected."
+msgstr "针对只接受 H.265 的车辆的实验性测试。将每一帧都作为关键帧发送，并记录车辆的确认回执。H.264 车辆不受影响。"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+msgid "Experimental test for a car that only takes H.265. Uses the car's 1080x1920 screen mode instead of 720x1280 when it offers one. Needs Allow H.265 video on. H.264 cars are not affected."
+msgstr "针对只接受 H.265 的车辆的实验性测试。车辆提供 1080x1920 屏幕模式时使用该模式，而非 720x1280。需要开启“允许 H.265 视频”。H.264 车辆不受影响。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Experimental."
+msgstr "实验性版本。"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+#: openpilot/starpilot/system/starport/head_unit_fixes.py
+msgid "Experimental. A Mavlou dongle never sends its Wi-Fi start request to the comma. A phone pings it once a second after its version reply."
+msgstr "实验性。Mavlou 适配器从不向 comma 发送 Wi-Fi 启动请求。手机会在收到其版本回复后每秒 ping 它一次。"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+msgid "Experimental. For a car that sees the comma over USB but never starts Android Auto. Presents the comma to the car as an Android phone until the car asks for Android Auto, as a phone plugged into its port does."
+msgstr "实验性。适用于能通过 USB 识别 comma、但始终不启动 Android Auto 的车辆。会像插入车辆接口的手机那样，将 comma 以 Android 手机身份呈现给车辆，直到车辆请求 Android Auto。"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+msgid "Experimental. For a car that shows video but never acknowledges it, so the picture freezes and reconnects every few seconds. Sends video without waiting for acknowledgments, on H.264 or H.265."
+msgstr "实验性。适用于能显示视频但从不确认接收、导致画面每隔几秒冻结并重连的车辆。发送视频时不等待确认，适用于 H.264 或 H.265。"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+msgid "Experimental. For a car that stays on its own screen over USB, or shows Bluetooth connecting. Connects hands-free to the car and sends the Bluetooth pairing request before asking for the screen, as a phone does. Pair the comma in the car's Bluetooth menu first. It may take the car's hands-free link from your phone."
+msgstr "实验性。适用于通过 USB 连接时停留在自身界面、或显示蓝牙正在连接的车辆。会像手机一样，先连接车辆免提并发送蓝牙配对请求，再请求屏幕。请先在车辆的蓝牙菜单中配对 comma。这可能会占用原本连接您手机的车辆免提连接。"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+msgid "Experimental. For a wireless adapter that hands over its Wi-Fi but then refuses the connection, as if it is still starting up. Keeps trying for up to a minute instead of about 15 seconds."
+msgstr "实验性。适用于交出 Wi-Fi 信息后却拒绝连接、仿佛仍在启动中的无线适配器。会持续尝试最长一分钟，而不是约 15 秒。"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+msgid "Experimental. Join the car's Wi-Fi on a second interface so the comma stays on home Wi-Fi or your phone hotspot during wireless StarPort."
+msgstr "实验性。通过第二网络接口加入车辆 Wi-Fi，使 comma 在无线 StarPort 期间保持连接家庭 Wi-Fi 或您的手机热点。"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+#: openpilot/starpilot/system/starport/head_unit_fixes.py
+msgid "Experimental. The car ends every session 10-25 s after video starts (shutdown reason 1), wired and wireless."
+msgstr "实验性。无论有线还是无线，车辆都会在视频开始后 10-25 秒结束每次会话（关闭原因 1）。"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+#: openpilot/starpilot/system/starport/head_unit_fixes.py
+msgid "Experimental. Try this if your Ford SYNC screen goes back to its own screen about 20 seconds after wireless projection starts."
+msgstr "实验性。如果您的 Ford SYNC 屏幕在无线投屏开始约 20 秒后切回其自身界面，请尝试此项。"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+#: openpilot/starpilot/system/starport/head_unit_fixes.py
+msgid "Experimental. Try this if your GM head unit disconnects shortly after wireless projection starts."
+msgstr "实验性。如果您的 GM 车机在无线投屏开始后不久断开连接，请尝试此项。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Extension"
+msgstr "扩展"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Extension access"
+msgstr "扩展访问权限"
+
+#: openpilot/starpilot/galaxy/zerog_panels.py
+msgid "Extension changed. Reload ZeroG."
+msgstr "扩展已更改。请重新加载 ZeroG。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Extension checked. Restart while parked to apply."
+msgstr "扩展已检查。请在驻车时重启以生效。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Extension · restart required"
+msgstr "扩展 · 需要重启"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Extensions require catalog format 10"
+msgstr "扩展需要目录格式 10"
+
+#: openpilot/starpilot/galaxy/web/js/experimental-navigation.js
+msgid "External GPU"
+msgstr "外接 GPU"
+
+#: openpilot/starpilot/software/zerog_compat.py
+msgid "External port needs a build for this StarPilot revision"
+msgstr "外部移植需要针对此 StarPilot 修订版本的构建"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "External port requires its exact StarPilot revision."
+msgstr "外部移植包需要与其完全一致的 StarPilot 版本。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "External ports need catalog format 3"
+msgstr "外部移植需要目录格式 3"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "External ports require a direct local Galaxy connection."
+msgstr "外部移植需要直接的本地 Galaxy 连接。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+#: openpilot/starpilot/software/zerog_native.py
+msgid "External ports require experimental source without deletions"
+msgstr "外部移植必须是实验性源码且不含删除项"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "External radar decoder for vehicles without active factory radar"
+msgstr "为未启用原厂雷达的车辆提供外部雷达解码器"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "External vehicle software"
+msgstr "外部车辆软件"
+
+#: openpilot/starpilot/galaxy/web/js/flm-training-results.js
+msgid "FLM could not verify the parked steering setup for this drive."
+msgstr "FLM 无法验证此行程的驻车转向配置。"
+
+#: openpilot/starpilot/ui/vehicle_feature_rows.py
+msgid "False detections can cause unexpected braking. Inactive with vision-only ACC. Applies next drive."
+msgstr "误检可能导致意外制动。使用纯视觉 ACC 时不生效。下次行驶生效。"
+
+#: openpilot/starpilot/galaxy/web/js/customize-nav.js
+msgid "Find a page or tool to pin"
+msgstr "查找要置顶的页面或工具"
+
+#: openpilot/starpilot/galaxy/web/js/customize-nav.js
+msgid "Find a page to pin"
+msgstr "查找要置顶的页面"
+
+#: openpilot/starpilot/galaxy/web/js/nav-model-maps.js
+msgid "Find a state, province or country"
+msgstr "查找州、省或国家"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Find packages"
+msgstr "查找软件包"
+
+#: openpilot/starpilot/galaxy_bluetooth/bridge/bond.py
+msgid "Finish pairing on comma first"
+msgstr "请先在 comma 上完成配对"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "First in line runs first. Each module decides whether to call the next one."
+msgstr "排在最前的最先运行。每个模块自行决定是否调用下一个。"
+
+#: openpilot/starpilot/galaxy/web/js/driving.js
+msgid "Follow, jerk, and profile curves"
+msgstr "跟车、急动度与配置曲线"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+msgid "For cars that don't start Android Auto over the cable."
+msgstr "适用于无法通过数据线启动 Android Auto 的车辆。"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+msgid "For dongles that are slow or fail to connect."
+msgstr "适用于响应缓慢或无法连接的适配器。"
+
+#: openpilot/starpilot/car/volvo/vehicle_settings.py
+msgid "For openpilot's own stop below 25 km/h with no car ahead, the camera's automatic emergency braking is OFF until ACC re-engages above about 33 km/h; City Safety stays on."
+msgstr "当前方无车、openpilot 在 25 km/h 以下自主停车时，摄像头的自动紧急制动将处于关闭状态，直到 ACC 在约 33 km/h 以上重新接合；City Safety 保持开启。"
+
+#: openpilot/starpilot/galaxy/web/js/phone-notifications.js
+msgid "For turn-by-turn, also turn on"
+msgstr "如需逐向导航，还需开启"
+
+#: openpilot/starpilot/galaxy/web/js/starport.js
+msgid "Forget the car on the comma: Connections → Bluetooth → Forget."
+msgstr "在 comma 上忘记该车辆：“连接”→“蓝牙”→“忘记”。"
+
+#: openpilot/starpilot/galaxy/web/js/sentry-notifications.js
+msgid "Forget the relay on this comma?"
+msgstr "要在此 comma 上忘记该中继吗？"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Forget token"
+msgstr "忘记令牌"
+
+#: openpilot/starpilot/galaxy/web/js/experimental-navigation.js
+msgid "Found."
+msgstr "已找到。"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Free at least {} GB before building a system package."
+msgstr "构建系统软件包前，请至少释放 {} GB 空间。"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Free at least {} MB before building."
+msgstr "构建前请至少释放 {} MB 空间。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Full system access"
+msgstr "完整系统访问权限"
+
+#: openpilot/starpilot/galaxy/web/js/plots.js
+msgid "Fullscreen: Lateral controller terms"
+msgstr "全屏：横向控制器项"
+
+#: openpilot/starpilot/galaxy/web/js/plots.js
+msgid "Fullscreen: Longitudinal controller terms"
+msgstr "全屏：纵向控制器项"
+
+#: openpilot/starpilot/galaxy/web/js/plots.js
+msgid "Fullscreen: {label}"
+msgstr "全屏：{label}"
+
+#: openpilot/starpilot/galaxy/starboard.py
+msgid "Galaxy accent"
+msgstr "Galaxy 强调色"
+
+#: openpilot/starpilot/galaxy/web/js/experimental-navigation.js
+msgid "Galaxy could not be reached. Try again shortly."
+msgstr "无法连接 Galaxy。请稍后再试。"
+
+#: openpilot/starpilot/galaxy/web/js/experimental-navigation.js
+msgid "Galaxy could not read the navigation setup. Reload to try again."
+msgstr "Galaxy 无法读取导航设置。请重新加载后再试。"
+
+#: openpilot/starpilot/galaxy/web/js/local-access.js
+msgid "Galaxy hotspot"
+msgstr "Galaxy 热点"
+
+#: openpilot/starpilot/galaxy/web/js/reverse-proxy.js
+msgid "Galaxy will accept requests from this proxy and HTTPS origin. Proxy access requires your Galaxy password."
+msgstr "Galaxy 将接受来自此代理和 HTTPS 来源的请求。代理访问需要您的 Galaxy 密码。"
+
+#: openpilot/starpilot/galaxy/web/js/setting-groups.js
+msgid "Gap Closing"
+msgstr "缩小车距"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Glanceable directions while navigating"
+msgstr "导航时显示简明路线"
+
+#: openpilot/starpilot/galaxy/web/js/setting-groups.js
+msgid "Global Presets"
+msgstr "全局预设"
+
+#: openpilot/starpilot/ui/power_owner.py
+msgid "Go off-road after 3 seconds in Park while disengaged. Shifting out of Park restarts driving services on supported cars."
+msgstr "未启用时在 P 挡停留 3 秒后切换到停车状态。在受支持的车辆上，换出 P 挡会重新启动驾驶服务。"
+
+#: openpilot/starpilot/ui/power_owner.py
+msgid "Go off-road after 3 seconds in Park while disengaged? Driving services need time to restart after shifting out of Park."
+msgstr "未启用时在 P 挡停留 3 秒后切换到停车状态？换出 P 挡后，驾驶服务需要一些时间重新启动。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Google Maps must be off screen; turns arrive now and then, over Bluetooth only, not Wi-Fi."
+msgstr "Google Maps 必须在后台；转弯提示会间歇送达，且仅通过蓝牙，不支持 Wi-Fi。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Google Maps only."
+msgstr "仅支持 Google Maps。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Google Maps only. Android: steady. iPhone: now and then, with Google Maps off screen. Waze and Apple Maps aren't supported."
+msgstr "仅支持 Google Maps。Android：持续接收。iPhone：间歇接收，且 Google Maps 需在后台。不支持 Waze 和 Apple Maps。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Google maps and routes need both keys. Phone guidance needs the Galaxy app on Android or the StarPilot BT app on iPhone."
+msgstr "Google 地图画面和路线需要两个密钥。手机导航需要 Android 上的 Galaxy App 或 iPhone 上的 StarPilot BT App。"
+
+#: openpilot/starpilot/galaxy/device_settings.py
+msgid "H.265 video options and tests."
+msgstr "H.265 视频选项与测试。"
+
+#: openpilot/starpilot/ui/speed_limit_widget.py
+msgid "HELD"
+msgstr "保持"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Handles local Galaxy requests while parked"
+msgstr "驻车时处理本地 Galaxy 请求"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Head pose requires catalog format 13"
+msgstr "头部姿态需要目录格式 13"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Head pose requires the road.render binding"
+msgstr "头部姿态需要 road.render 绑定"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Head position and rotation (read-only)"
+msgstr "头部位置和旋转（只读）"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Head position and rotation (read-only). Code can read device data and affect your vehicle. These declarations are not a sandbox."
+msgstr "头部位置和旋转（只读）。代码可以读取设备数据并影响您的车辆。这些声明并不是沙盒。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Heads up"
+msgstr "注意"
+
+#: openpilot/starpilot/ui/vehicle_feature_rows.py
+msgid "Hide AEB Off Icon"
+msgstr "隐藏 AEB 关闭图标"
+
+#: openpilot/starpilot/galaxy/web/js/phone-notifications.js
+msgid "Hide while moving"
+msgstr "行驶时隐藏"
+
+#: openpilot/starpilot/ui/vehicle_feature_rows.py
+msgid "Hides the orange icon after restart. Automatic emergency braking remains disabled with Alpha Long."
+msgstr "重启后隐藏橙色图标。使用 Alpha 纵向控制时，自动紧急制动仍处于停用状态。"
+
+#: openpilot/starpilot/galaxy/starboard.py
+msgid "Higher numbers win. At the same priority the last layer installed wins."
+msgstr "数值越高越优先。优先级相同时，最后安装的图层优先。"
+
+#: openpilot/starpilot/galaxy/web/js/customize-nav.js
+msgid "Home shortcuts"
+msgstr "主页快捷方式"
+
+#: openpilot/starpilot/galaxy/web/js/customize-nav.js
+msgid "Home shows six shortcuts. Your pinned pages come first in this order, and the pages you visit most fill the rest."
+msgstr "主页显示六个快捷方式。您置顶的页面按此顺序排在最前，其余位置由您最常访问的页面填充。"
+
+#: openpilot/starpilot/galaxy/web/js/customize-nav.js
+msgid "Home shows the six pages you visit most. Pin up to six to keep specific ones there instead."
+msgstr "主页显示您最常访问的六个页面。您最多可置顶六个，让特定页面固定显示在那里。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Hook order on next start"
+msgstr "下次启动时的钩子顺序"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Hooks"
+msgstr "钩子"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Hooks API 2 requires catalog format 9"
+msgstr "Hooks API 2 需要目录格式 9"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Hooks API {} · Runs inside StarPilot. This code can read your data and affect every vehicle."
+msgstr "钩子 API {} · 在 StarPilot 内部运行。此代码可以读取您的数据，并影响所有车辆。"
+
+#: openpilot/starpilot/software/zerog_hooks.py
+msgid "Hooks require hooks.py, 1–64 targets and no vehicle or firmware changes"
+msgstr "钩子需要 hooks.py 和 1–64 个目标，且不能更改车辆或固件"
+
+#: openpilot/starpilot/galaxy/web/js/bluetooth.js
+msgid "Hotspot connected, but the iPhone has no cellular internet or DNS."
+msgstr "热点已连接，但 iPhone 没有可用的蜂窝网络或 DNS。"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Hotspot connection failed"
+msgstr "热点连接失败"
+
+#: openpilot/starpilot/ui/bluetooth_large.py
+msgid "Hotspot connection failed."
+msgstr "热点连接失败。"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Hotspot unavailable · Turn on Allow Others to Join on your iPhone"
+msgstr "热点不可用 · 请在 iPhone 上打开“允许其他人加入”"
+
+#: openpilot/starpilot/ui/bluetooth_large.py
+msgid "Hotspot unavailable. Enable Allow Others to Join on your iPhone."
+msgstr "热点不可用。请在 iPhone 上开启“允许其他人加入”。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "How phone guidance works"
+msgstr "手机导航的工作原理"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "I authorize this exact version to build and run a complete StarPilot system on my device and install its Panda firmware on restart."
+msgstr "我授权此确切版本在我的设备上构建并运行一套完整的 StarPilot 系统，并在重启时安装其 Panda 固件。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "I authorize this exact version to build and run a complete StarPilot system on my device."
+msgstr "我授权此确切版本在我的设备上构建并运行一套完整的 StarPilot 系统。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "I authorize this exact version to run these hooks inside StarPilot on my device and install its Panda firmware on restart."
+msgstr "我授权此确切版本在我的设备上在 StarPilot 内部运行这些钩子，并在重启时安装其 Panda 固件。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "I authorize this exact version to run these hooks inside StarPilot on my device."
+msgstr "我授权此确切版本在我的设备上在 StarPilot 内部运行这些钩子。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "I authorize this exact version to run this extension on my device and install its Panda firmware on restart."
+msgstr "我授权此确切版本在我的设备上运行此扩展，并在重启时安装其 Panda 固件。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "I authorize this exact version to run this extension on my device."
+msgstr "我授权此确切版本在我的设备上运行此扩展。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "I authorize this exact version to run vehicle code on my device and install its Panda firmware on restart."
+msgstr "我授权此确切版本在我的设备上运行车辆代码，并在重启时安装其 Panda 固件。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "I authorize this exact version to run vehicle code on my device."
+msgstr "我授权此确切版本在我的设备上运行车辆代码。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "I trust the author of this upload and have reviewed this source."
+msgstr "我信任此上传的作者，并已审核此来源。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "I trust the author of this upload and have reviewed this version."
+msgstr "我信任此上传的作者，并已审核此版本。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "I trust these versions and authorize the restore."
+msgstr "我信任这些版本并授权恢复。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "I trust {} and have reviewed this source."
+msgstr "我信任 {}，并已审查此来源。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "I trust {} and have reviewed this version."
+msgstr "我信任 {}，并已审查此版本。"
+
+#: openpilot/starpilot/ui/vehicle_bool.py
+msgid "I understand that hiding the icon does not restore automatic emergency braking (AEB). AEB remains disabled with Alpha Long. Hide the icon after restart?"
+msgstr "我了解隐藏图标并不会恢复自动紧急制动（AEB）。启用 Alpha 纵向控制时 AEB 仍保持停用。重启后隐藏该图标？"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "I want this beta release and understand it could break startup."
+msgstr "我需要此测试版本，并了解它可能导致无法启动。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "I want this experimental beta release and understand it could break startup."
+msgstr "我需要此实验性测试版本，并了解它可能导致无法启动。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "I want this experimental release and understand it could break startup."
+msgstr "我需要此实验性版本，并了解它可能导致无法启动。"
+
+#: openpilot/starpilot/galaxy/web/js/phone-notifications.js
+msgid "If sharing stops in the background, set"
+msgstr "如果共享在后台停止，请将同一菜单中的"
+
+#: openpilot/starpilot/galaxy/web/js/phone-notifications.js
+msgid "If you tapped Don't Allow, open iPhone Settings → Bluetooth, tap ⓘ next to comma and turn on"
+msgstr "如果您点按了“不允许”，请打开 iPhone 的“设置”→“蓝牙”，点按 comma 旁边的 ⓘ，然后开启"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Import at least one function"
+msgstr "请至少导入一个函数"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+#: openpilot/starpilot/ui/feature_settings_owner.py
+msgid "Improves stopping behavior at traffic lights and enables automatic stopping at detected stop signs. Resume manually by default."
+msgstr "改善在红绿灯处的停车表现，并在检测到停车标志时自动停车。默认需手动恢复行驶。"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "In Google Maps, allow notifications with"
+msgstr "在 Google Maps 中允许通知，并开启"
+
+#: openpilot/starpilot/galaxy/web/js/controls-category-selector.js
+msgid "In bottom bar"
+msgstr "已在底栏中"
+
+#: openpilot/starpilot/galaxy/web/js/customize-nav.js
+msgid "In navigation ({}"
+msgstr "导航栏中 ({}"
+
+#: openpilot/starpilot/galaxy/web/js/phone-notifications.js
+msgid "In the Android list that opens, tap Galaxy, turn on"
+msgstr "在打开的 Android 列表中，点按 Galaxy，开启"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+#: openpilot/starpilot/galaxy/web/js/phone-notifications.js
+msgid "In the Galaxy app, open"
+msgstr "在 Galaxy App 中，打开"
+
+#: openpilot/starpilot/software/zerog_registry.py
+msgid "Include {}, a new {} and a new {}. Keep the release modes and tests intact."
+msgstr "请包含 {}、一个新的 {} 和一个新的 {}。保持发布版的模式和测试不变。"
+
+#: openpilot/starpilot/galaxy/web/js/phone-notifications.js
+msgid "Incoming notifications"
+msgstr "收到的通知"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Incompatible modules disabled. Retry your update in Software."
+msgstr "已停用不兼容的模块。请在“软件”中重试更新。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Incompatible with StarPilot {}"
+msgstr "与 StarPilot {} 不兼容"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Installed the reviewed changes."
+msgstr "已安装审核过的更改。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Installed version {}"
+msgstr "已安装版本 {}"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Internet from iPhone hotspot"
+msgstr "来自 iPhone 热点的网络"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Internet unavailable · Check cellular data on your iPhone"
+msgstr "无法上网 · 请检查 iPhone 的蜂窝数据"
+
+#: openpilot/starpilot/ui/bluetooth_large.py
+msgid "Internet unavailable. Check cellular data on your iPhone."
+msgstr "无法连接互联网。请检查 iPhone 的蜂窝数据。"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Invalid Bluetooth hotspot request"
+msgstr "蓝牙热点请求无效"
+
+#: openpilot/starpilot/galaxy/web/js/networks.js
+msgid "Invalid Bluetooth hotspot status"
+msgstr "蓝牙热点状态无效"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Invalid Panda build receipt"
+msgstr "panda 构建校验值无效"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Invalid Panda targets"
+msgstr "panda 目标无效"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Invalid StarBoard style"
+msgstr "StarBoard 样式无效"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Invalid StarPilot base"
+msgstr "StarPilot 基础版本无效"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Invalid ZeroG branch."
+msgstr "ZeroG 分支无效。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Invalid ZeroG catalog"
+msgstr "ZeroG 目录无效"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Invalid ZeroG collection."
+msgstr "ZeroG 合集无效。"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Invalid ZeroG manifest or package."
+msgstr "ZeroG 清单或软件包无效。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Invalid ZeroG package"
+msgstr "ZeroG 软件包无效"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Invalid ZeroG package link."
+msgstr "ZeroG 软件包链接无效。"
+
+#: openpilot/starpilot/galaxy/server.py
+msgid "Invalid ZeroG request"
+msgstr "ZeroG 请求无效"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Invalid access list"
+msgstr "访问权限列表无效"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Invalid audio event"
+msgstr "音频事件无效"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Invalid audio file"
+msgstr "音频文件无效"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Invalid base or parked state"
+msgstr "基础版本或驻车状态无效"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Invalid bindings or aliases"
+msgstr "绑定或别名无效"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Invalid catalog edition"
+msgstr "目录版本分组无效"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Invalid catalog editions"
+msgstr "目录版本分组列表无效"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Invalid catalog text"
+msgstr "目录文字无效"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Invalid choices"
+msgstr "选项无效"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Invalid dependency path"
+msgstr "依赖路径无效"
+
+#: openpilot/starpilot/galaxy/zerog_development.py
+msgid "Invalid development upload"
+msgstr "开发上传无效"
+
+#: openpilot/starpilot/galaxy/web/js/device-picker.js
+msgid "Invalid device name response"
+msgstr "设备名称响应无效"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Invalid extension file {}"
+msgstr "扩展文件 {} 无效"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Invalid external port"
+msgstr "外部移植包无效"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Invalid handler"
+msgstr "处理函数无效"
+
+#: openpilot/starpilot/software/zerog_hooks.py
+msgid "Invalid hook declaration"
+msgstr "钩子声明无效"
+
+#: openpilot/starpilot/software/zerog_hooks.py
+msgid "Invalid hook target {}. Use module:Class.method or module:function"
+msgstr "钩子目标 {} 无效。请使用 module:Class.method 或 module:function 格式"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Invalid library exports"
+msgstr "库导出无效"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Invalid library imports"
+msgstr "库导入无效"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Invalid library names"
+msgstr "库名称无效"
+
+#: openpilot/starpilot/navigation/nav_maps.py
+msgid "Invalid map request"
+msgstr "地图请求无效"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Invalid message names"
+msgstr "消息名称无效"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Invalid migration aliases"
+msgstr "迁移别名无效"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Invalid model repository"
+msgstr "模型仓库无效"
+
+#: openpilot/starpilot/galaxy/zerog_source.py
+msgid "Invalid module asset in {}: Asset exceeds 6 MiB"
+msgstr "模块资源 {} 无效：资源超过 6 MiB"
+
+#: openpilot/starpilot/galaxy/zerog_source.py
+msgid "Invalid module asset in {}: Use a single image up to 4096 pixels per side and 4 megapixels"
+msgstr "模块资源 {} 无效：请使用单张图片，每边不超过 4096 像素，且总像素不超过 400 万"
+
+#: openpilot/starpilot/galaxy/zerog_source.py
+msgid "Invalid module asset in {}: Use up to 10 seconds of 48 kHz mono 16-bit PCM"
+msgstr "模块资源 {} 无效：请使用不超过 10 秒的 48 kHz 单声道 16 位 PCM 音频"
+
+#: openpilot/starpilot/galaxy/zerog_source.py
+msgid "Invalid module asset in {}: {}"
+msgstr "模块资源 {} 无效：{}"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Invalid module identity"
+msgstr "模块标识无效"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Invalid module input"
+msgstr "模块输入无效"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Invalid module request"
+msgstr "模块请求无效"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Invalid module setting or default"
+msgstr "模块设置或默认值无效"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Invalid module settings"
+msgstr "模块设置无效"
+
+#: openpilot/starpilot/galaxy/zerog_source.py
+msgid "Invalid module source in {}"
+msgstr "模块源文件 {} 无效"
+
+#: openpilot/starpilot/galaxy/starboard.py
+msgid "Invalid or duplicate StarBoard style name"
+msgstr "StarBoard 样式名称无效或重复"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Invalid or duplicate file path"
+msgstr "文件路径无效或重复"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Invalid or duplicate module setting"
+msgstr "模块设置无效或重复"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Invalid package content"
+msgstr "软件包内容无效"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Invalid package dependencies or conflicts"
+msgstr "软件包依赖或冲突项无效"
+
+#: openpilot/starpilot/galaxy/web/js/phone-notifications.js
+msgid "Invalid phone notification settings"
+msgstr "手机通知设置无效"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Invalid port platforms"
+msgstr "移植包的平台列表无效"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Invalid port slot"
+msgstr "移植包槽位无效"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Invalid port slot."
+msgstr "移植包槽位无效。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Invalid private repository"
+msgstr "私有仓库无效"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Invalid private setting"
+msgstr "私密设置无效"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Invalid private source"
+msgstr "私有来源无效"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Invalid release channel"
+msgstr "发布渠道无效"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Invalid release source cache"
+msgstr "发行版源文件缓存无效"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Invalid slider limits"
+msgstr "滑块范围无效"
+
+#: openpilot/starpilot/galaxy/zerog_development.py
+msgid "Invalid uploaded catalog"
+msgstr "上传的目录无效"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Invalid value for this module setting."
+msgstr "此模块设置的值无效。"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Invalid view ID or surface"
+msgstr "视图 ID 或显示位置无效"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Invalid view field {}"
+msgstr "视图字段 {} 无效"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Invalid view text"
+msgstr "视图文本无效"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Invalid view title"
+msgstr "视图标题无效"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Invalid view unit"
+msgstr "视图单位无效"
+
+#: openpilot/starpilot/ui/onroad_customization.py
+msgid "Invalid visual preference"
+msgstr "视觉偏好无效"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Invalid worker output"
+msgstr "工作进程输出无效"
+
+#: openpilot/starpilot/galaxy/web/js/cloud-provider.js
+msgid "It applies after the next device reboot. The current session stays unchanged. Returning to comma restores its saved cloud identity."
+msgstr "下次设备重启后生效。当前会话保持不变。切换回 comma 将恢复其已保存的云端身份。"
+
+#: openpilot/starpilot/galaxy/web/js/sentry.js
+msgid "Its photos are removed. This cannot be undone."
+msgstr "其照片将被删除。此操作无法撤销。"
+
+#: openpilot/starpilot/galaxy/web/js/models.js
+msgid "Jetlink runs Active Big on its host. For a USB computer the comma downloads the model you pick too, over Wi-Fi or mobile data, parked or driving. A model chosen in the Jetlink app shows here once the comma connects."
+msgstr "JetLink 在其主机上运行当前大模型。使用 USB 计算机时，comma 也会通过 Wi-Fi 或移动数据下载您选择的模型，驻车或行驶时均可。comma 连接后，在 JetLink App 中选择的模型会显示在这里。"
+
+#: openpilot/starpilot/system/starport/network.py
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Joining car Wi-Fi: Could not join the projection network: networkd let go of it"
+msgstr "正在加入车辆 Wi-Fi：无法加入投屏网络：networkd 已释放该接口"
+
+#: openpilot/starpilot/system/starport/network.py
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Joining car Wi-Fi: Could not join the projection network: {}"
+msgstr "正在加入车辆 Wi-Fi：无法加入投屏网络：{}"
+
+#: openpilot/starpilot/system/networkd_client.py
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Joining car Wi-Fi: networkd did not answer"
+msgstr "正在加入车辆 Wi-Fi：networkd 未响应"
+
+#: openpilot/starpilot/system/networkd_client.py
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Joining car Wi-Fi: networkd hung up"
+msgstr "正在加入车辆 Wi-Fi：networkd 已断开连接"
+
+#: openpilot/starpilot/system/networkd_client.py
+#: openpilot/starpilot/system/starport/supervisor.py
+msgid "Joining car Wi-Fi: networkd is not running"
+msgstr "正在加入车辆 Wi-Fi：networkd 未运行"
+
+#: openpilot/starpilot/software/zerog_registry.py
+msgid "Keep SafetyModel intact or register a new mode with --safety-mode"
+msgstr "请保持 SafetyModel 不变，或使用 --safety-mode 注册新模式"
+
+#: openpilot/starpilot/software/zerog_registry.py
+msgid "Keep every existing SafetyModel ID. Append exactly {}"
+msgstr "请保留所有现有的 SafetyModel ID，并只追加 {}"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Keep extension metadata under 24 KiB"
+msgstr "扩展元数据须小于 24 KiB"
+
+#: openpilot/starpilot/ui/navigation_state.py
+msgid "Keep left"
+msgstr "靠左"
+
+#: openpilot/starpilot/ui/navigation_state.py
+msgid "Keep right"
+msgstr "靠右"
+
+#: openpilot/starpilot/ui/navigation_state.py
+msgid "Keep sharp left"
+msgstr "向左急靠"
+
+#: openpilot/starpilot/ui/navigation_state.py
+msgid "Keep sharp right"
+msgstr "向右急靠"
+
+#: openpilot/starpilot/ui/navigation_state.py
+msgid "Keep slight left"
+msgstr "稍向左靠"
+
+#: openpilot/starpilot/ui/navigation_state.py
+msgid "Keep slight right"
+msgstr "稍向右靠"
+
+#: openpilot/starpilot/ui/navigation_state.py
+msgid "Keep straight"
+msgstr "保持直行"
+
+#: openpilot/starpilot/galaxy/zerog_source.py
+msgid "Keep the release board initialization steps in order"
+msgstr "请保持发布版主板初始化步骤的原有顺序"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Keep the theme colors when the sticker is off."
+msgstr "关闭贴纸时保留主题颜色。"
+
+#: openpilot/starpilot/galaxy/zerog.py
+msgid "Konik selected. Reboot while parked, then return here to finish installation."
+msgstr "已选择 Konik。请在驻车时重启，然后返回此处完成安装。"
+
+#: openpilot/starpilot/galaxy/setting_descriptions.py
+msgid "Lane centering fades in above this speed. The setting applies on all roads."
+msgstr "车速高于此值时，车道居中会逐渐介入。此设置适用于所有道路。"
+
+#: openpilot/starpilot/galaxy/web/js/driving.js
+msgid "Lane-change choices"
+msgstr "变道选项"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Last radar report · active"
+msgstr "上次雷达报告 · 运行中"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Last radar report · blocked"
+msgstr "上次雷达报告 · 已阻止"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Last radar report · lost"
+msgstr "上次雷达报告 · 已丢失"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Last radar report · searching"
+msgstr "上次雷达报告 · 搜索中"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Last radar report · {}"
+msgstr "上次雷达报告 · {}"
+
+#: openpilot/starpilot/galaxy/web/js/plots.js
+msgid "Lateral acceleration series"
+msgstr "横向加速度序列"
+
+#: openpilot/starpilot/galaxy/starboard.py
+msgid "Layer priority"
+msgstr "图层优先级"
+
+#: openpilot/starpilot/galaxy/web/js/setting-groups.js
+msgid "Learned Calibration"
+msgstr "已学习的校准"
+
+#: openpilot/starpilot/galaxy/starboard.py
+msgid "Leave unchanged"
+msgstr "保持不变"
+
+#: openpilot/starpilot/ui/vehicle_feature_rows.py
+msgid "Let StarPilot slow for moving vehicles ahead before camera confirmation at highway speeds. False detections can cause unexpected braking. Inactive with vision-only ACC. Applies next drive."
+msgstr "高速行驶时，让 StarPilot 在摄像头确认之前就为前方移动的车辆减速。误检可能导致意外制动。使用纯视觉 ACC 时不生效。下次行驶生效。"
+
+#: openpilot/starpilot/galaxy/web/js/setting-groups.js
+msgid "Limits & Prompts"
+msgstr "限速与提示"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "Link to another view on the same display"
+msgstr "请链接到同一显示屏上的其他视图"
+
+#: openpilot/starpilot/software/zerog_extensions.py
+msgid "List the CAN bus and ID for each subscription"
+msgstr "请为每个订阅列出 CAN 总线和 ID"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "List the latest files sent over SSH. Verify the digest against the uploader before installing."
+msgstr "列出通过 SSH 发送的最新文件。安装前请与上传者核对摘要。"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Listed platforms"
+msgstr "已列出的平台"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Live Activities"
+msgstr "实时活动"
+
+#: openpilot/starpilot/galaxy/web/js/navigation.js
+msgid "Live guidance starts once GPS is acquired"
+msgstr "获取 GPS 定位后开始实时指引"
+
+#: openpilot/starpilot/galaxy/web/js/phone-notifications.js
+msgid "Loading phone notification settings…"
+msgstr "正在加载手机通知设置…"
+
+#: openpilot/starpilot/galaxy/web/js/toggle-search.js
+msgid "Loading settings…"
+msgstr "正在加载设置…"
+
+#: openpilot/starpilot/galaxy/web/js/nav-model-maps.js
+msgid "Loading the list of maps…"
+msgstr "正在加载地图列表…"
+
+#: openpilot/starpilot/galaxy/web/js/zerog.js
+msgid "Local Galaxy uses HTTP. Use your own hotspot or a secure tunnel. Only use a short-lived, read-only token. Installed modules can access device data."
+msgstr "本地 Galaxy 使用 HTTP。请使用您自己的热点或安全隧道。仅使用短期有效的只读令牌。已安装的模块可以访问设备数据。"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Local authorization required for this port"
+msgstr "此移植包需要本地授权"
+
+#: openpilot/starpilot/software/zerog_native.py
+msgid "Local authorization required for this port."
+msgstr "此移植包需要本地授权。"
+
+#: openpilot/starpilot/ui/navigation_state.py
+msgid "Lock your iPhone or switch apps."
+msgstr "请锁定 iPhone 或切换应用。"
+
+#: openpilot/starpilot/galaxy/web/js/uniden.js
+msgid "Locks out a fixed source after separate trips past it (3 for X and K, 5 for Ka and Laser). Patrol spots and unusually strong signals still alert."
+msgstr "在不同行程中多次经过同一固定信号源后将其屏蔽（X 和 K 为 3 次，Ka 和激光为 5 次）。巡逻点和异常强的信号仍会报警。"
+
+#: openpilot/starpilot/galaxy/web/js/settings.js
+msgid "Logs & Help"
+msgstr "日志与帮助"
+
+#: openpilot/starpilot/galaxy/web/js/plots.js
+msgid "Longitudinal acceleration series"
+msgstr "纵向加速度序列"
+
+#: openpilot/starpilot/ui/onroad_navigation.py
+msgid "MOVE LEFT - SIGNAL"
+msgstr "向左并线 - 请打转向灯"
+
+#: openpilot/starpilot/ui/onroad_navigation.py
+msgid "MOVE RIGHT - SIGNAL"
+msgstr "向右并线 - 请打转向灯"
+
