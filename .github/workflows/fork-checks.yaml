@@ -1,0 +1,90 @@
+# The only workflow that runs on this fork. Upstream already tests its own code, so this
+# only checks what the fork changes. The inherited workflows stay unmodified and are
+# disabled in the repository's Actions settings, so upstream merges neither conflict with
+# this file nor bring their jobs back.
+name: fork checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [stable, testing]
+  workflow_dispatch:
+
+concurrency:
+  group: fork-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CI: 1
+  PYTHONPATH: ${{ github.workspace }}
+  RAYLIB_BACKEND: headless
+
+jobs:
+  fork:
+    name: fork changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v7
+    - name: Validate the prebuilt receipt
+      run: python3 tools/ci/check_prebuilt_receipt.py --revision HEAD
+    - name: Find what the fork changes
+      id: changes
+      if: ${{ !cancelled() }}
+      env:
+        BRANCH: ${{ github.base_ref || github.ref_name }}
+      run: |
+        # The upstream commit this fork was last synced to; fetches commits only, no files.
+        git init --quiet --bare "$RUNNER_TEMP/history"
+        history() { git -C "$RUNNER_TEMP/history" "$@"; }
+        history fetch --quiet --no-tags --filter=tree:0 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA:refs/heads/fork"
+        history fetch --quiet --no-tags --filter=tree:0 https://github.com/StarPilotHQ/StarPilot "$BRANCH:refs/heads/upstream"
+        base=$(history merge-base fork upstream)
+        echo "Last synced upstream commit: $base"
+        git fetch --quiet --depth=1 origin "$base"
+        for kind in files py mjs; do
+          python3 tools/ci/fork_changes.py "$base" "$kind" > "$RUNNER_TEMP/$kind"
+          echo "::group::$kind ($(wc -l < "$RUNNER_TEMP/$kind"))"
+          cat "$RUNNER_TEMP/$kind"
+          echo "::endgroup::"
+        done
+    - uses: actions/setup-node@v7
+      if: ${{ !cancelled() }}
+      with:
+        node-version: '24'
+        package-manager-cache: false
+    - run: ./tools/op.sh setup
+      if: ${{ !cancelled() }}
+    - name: Lint
+      if: ${{ !cancelled() && steps.changes.outcome == 'success' }}
+      run: |
+        source .venv/bin/activate
+        scripts/lint/lint.sh check_workflows check_shell check_dependencies
+        xargs --no-run-if-empty ruff check --force-exclude < "$RUNNER_TEMP/files"
+    - name: Galaxy web page tests
+      if: ${{ !cancelled() && steps.changes.outcome == 'success' }}
+      run: |
+        failed=0
+        while read -r test; do
+          echo "::group::$test"
+          timeout 120 node "$test" < /dev/null || { failed=1; echo "::error file=$test::failed"; }
+          echo "::endgroup::"
+        done < "$RUNNER_TEMP/mjs"
+        exit "$failed"
+    - name: Build native dependencies
+      id: build
+      if: ${{ !cancelled() }}
+      run: |
+        source .venv/bin/activate
+        scons -j"$(nproc)" openpilot/common/libparams_c.so msgq_repo/msgq/_ipc.so msgq_repo/msgq/visionipc/_visionipc.so \
+          openpilot/starpilot/ui/native/_raylib_extra.so openpilot/starpilot/ui/native/_ribbon.so \
+          rednose_repo/rednose/helpers/ekf_sym_pyx.so openpilot/selfdrive/locationd \
+          openpilot/selfdrive/controls/lib/longitudinal_mpc_lib/c_generated_code/acados_ocp_solver_pyx.so
+    - name: Python tests
+      if: ${{ !cancelled() && steps.changes.outcome == 'success' && steps.build.outcome == 'success' }}
+      run: |
+        source .venv/bin/activate
+        xargs --no-run-if-empty python -m pytest -q --import-mode=importlib -n auto --dist loadfile --durations=15 < "$RUNNER_TEMP/py"
