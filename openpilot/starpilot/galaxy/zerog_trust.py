@@ -42,7 +42,7 @@ def compile_catalog(entries, get, *, online=False):
     host, project, branch = zg.source_ref(row["host"], row["project"] + "@" + row["branch"])
     sid = key(host, project, branch)
     zg.require(branch and sid not in result and re.fullmatch(zg.REV, row["commit"]), "Duplicate source or invalid pin")
-    source = dict(host=host, project=project, branch=branch, commit=row["commit"], id=sid)
+    source = {"host": host, "project": project, "branch": branch, "commit": row["commit"], "id": sid}
     index = zg.decode(get(zg.raw_url(source, "zerog.json"), 256 * 1024))
     selected = []
     level = 1
@@ -61,7 +61,7 @@ def compile_catalog(entries, get, *, online=False):
       zg.require((p["kind"] == "Source") == bool(pin.get("native")), "Native sources need a separate build approval")
     if online:
       pictures = {p["id"]: p["pictures"] for p in source["packages"] if p["pictures"]}
-      result[sid] = dict(host=host, project=project, branch=branch, commit=row["commit"], index=index, pictures=pictures)
+      result[sid] = {"host": host, "project": project, "branch": branch, "commit": row["commit"], "index": index, "pictures": pictures}
     else:
       result[sid] = source
   return result

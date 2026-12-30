@@ -320,7 +320,8 @@ def install_rows():
     elif selected and selected.get('installed'):
       cards[0].set_value('Installed · ' + cards[0].value)
     if selected and selected.get('navAware') is True:
-      cards.insert(2, model._grey_card('navigation aware', (selected.get('navInfo') or 'takes your route map as an input') + ' Needs Experimental Navigation on and a route.'))
+      info = selected.get('navInfo') or 'takes your route map as an input'
+      cards.insert(2, model._grey_card('navigation aware', info + ' Needs Experimental Navigation on and a route.'))
     return cards
 
   model.ModelsCompact._details = detail_cards

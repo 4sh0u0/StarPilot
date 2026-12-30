@@ -81,7 +81,7 @@ def _usable(target: Path, size: int, now: float) -> bool:
 
 
 def _pick(folder: Path, size: int) -> Path:
-  now = time.time()
+  now = time.time()  # noqa: TID251 - compared with file modification times
   folder.mkdir(mode=0o700, parents=True, exist_ok=True)
   lock = os.open(folder / LOCK_NAME, os.O_WRONLY | os.O_CREAT, 0o600)
   try:
@@ -124,7 +124,7 @@ def write(process: str, event: str, **values) -> None:
         target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
       else:
         target = _current
-        if target is None or not _usable(target, len(data), time.time()):
+        if target is None or not _usable(target, len(data), time.time()):  # noqa: TID251
           target = _current = _pick(directory(), len(data))
       fd = os.open(target, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
       try:
@@ -274,18 +274,22 @@ class Recorder:
     try:
       self.last_ns = now_ns
       cc, model, plan = sm["carControl"], sm["modelV2"], sm["longitudinalPlan"]
-      lines = [_number(model.laneLines[i].y[0]) for i in (1, 2)] + [_number(model.laneLineProbs[i]) for i in (1, 2)] if len(model.laneLines) == 4 else None
-      values = dict(
-        sent=self.sent, maps=self.maps, drawn_maps=self.drawn, maneuvers=self.maneuvers,
-        draw_ms=_number(self.draw_sum / self.sent, 1) if self.sent else None, draw_max_ms=_number(self.draw_max, 1) if self.sent else None,
-        model_frames=self.frames, model_maps=self.applied, map_age_max_ms=self.age_ms,
-        nav=nav_word(nav.status) if nav is not None else "", kind=kind_word(step.maneuverType) if guiding else "",
-        side=side_word(step.maneuverModifier) if guiding else "", dist_m=distance,
-        v=_number(cs.vEgo), a=_number(cs.aEgo), blinker="L" if cs.leftBlinker else "R" if cs.rightBlinker else "", gas=bool(cs.gasPressed), brake=bool(cs.brakePressed),
-        wheel_deg=_number(cs.steeringAngleDeg, 1), torque=_number(cs.steeringTorque, 0), hands=bool(cs.steeringPressed),
-        lat=bool(cc.latActive), long=bool(cc.longActive), sent_a=_number(cc.actuators.accel), exp=bool(sm["selfdriveState"].experimentalMode),
-        model_a=_number(model.action.desiredAcceleration), model_curv=_number(model.action.desiredCurvature, 5), model_stop=bool(model.action.shouldStop),
-        plan_a=_number(plan.aTarget), plan_src=status_word(str(plan.longitudinalPlanSource)), lane_change=status_word(str(model.meta.laneChangeState)), lines=lines)
+      lines = ([_number(model.laneLines[i].y[0]) for i in (1, 2)] + [_number(model.laneLineProbs[i]) for i in (1, 2)]
+               if len(model.laneLines) == 4 else None)
+      values = {
+        "sent": self.sent, "maps": self.maps, "drawn_maps": self.drawn, "maneuvers": self.maneuvers,
+        "draw_ms": _number(self.draw_sum / self.sent, 1) if self.sent else None, "draw_max_ms": _number(self.draw_max, 1) if self.sent else None,
+        "model_frames": self.frames, "model_maps": self.applied, "map_age_max_ms": self.age_ms,
+        "nav": nav_word(nav.status) if nav is not None else "", "kind": kind_word(step.maneuverType) if guiding else "",
+        "side": side_word(step.maneuverModifier) if guiding else "", "dist_m": distance,
+        "v": _number(cs.vEgo), "a": _number(cs.aEgo), "blinker": "L" if cs.leftBlinker else "R" if cs.rightBlinker else "",
+        "gas": bool(cs.gasPressed), "brake": bool(cs.brakePressed),
+        "wheel_deg": _number(cs.steeringAngleDeg, 1), "torque": _number(cs.steeringTorque, 0), "hands": bool(cs.steeringPressed),
+        "lat": bool(cc.latActive), "long": bool(cc.longActive), "sent_a": _number(cc.actuators.accel), "exp": bool(sm["selfdriveState"].experimentalMode),
+        "model_a": _number(model.action.desiredAcceleration), "model_curv": _number(model.action.desiredCurvature, 5),
+        "model_stop": bool(model.action.shouldStop),
+        "plan_a": _number(plan.aTarget), "plan_src": status_word(str(plan.longitudinalPlanSource)),
+        "lane_change": status_word(str(model.meta.laneChangeState)), "lines": lines}
       if self.ceiling is not None:
         values.update(self.ceiling(sm, now_ns))
       self.write("navmapd", "tick", **values)

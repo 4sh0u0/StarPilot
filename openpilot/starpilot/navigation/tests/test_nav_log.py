@@ -142,9 +142,9 @@ def test_prompt_log_writes_changes_only():
   log.update(NS(cue='autoLeft', signal_side='left', turn_imminent=True, distance_m=20.))
   log.update(NS(cue='slowing', signal_side=None, turn_imminent=False, distance_m=10.))
   log.update(None)
-  assert seen == [('ui', 'prompt', dict(shown=True, cue='autoLeft', side='left', imminent=False, dist_m=64.)),
-                  ('ui', 'prompt', dict(shown=True, cue='autoLeft', side='left', imminent=True, dist_m=20.)),
-                  ('ui', 'prompt', dict(shown=False))]
+  assert seen == [('ui', 'prompt', {'shown': True, 'cue': 'autoLeft', 'side': 'left', 'imminent': False, 'dist_m': 64.}),
+                  ('ui', 'prompt', {'shown': True, 'cue': 'autoLeft', 'side': 'left', 'imminent': True, 'dist_m': 20.}),
+                  ('ui', 'prompt', {'shown': False})]
 
 
 def frame(distance=120., blinker=False, status='guiding'):

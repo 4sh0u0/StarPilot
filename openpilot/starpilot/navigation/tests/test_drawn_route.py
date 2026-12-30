@@ -152,7 +152,7 @@ def test_heading_uses_where_the_car_came_from():
 
 
 def phone_nav(**changes):
-  values = dict(instruction=step('turn', 'right', 100.), following=step(), source='phone:googleMaps', route=[])
+  values = {'instruction': step('turn', 'right', 100.), 'following': step(), 'source': 'phone:googleMaps', 'route': []}
   nav = nav_state(**(values | changes))
   nav.sessionId = 'phone:googleMaps:1'
   return nav

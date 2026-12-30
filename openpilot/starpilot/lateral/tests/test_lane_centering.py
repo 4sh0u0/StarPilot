@@ -14,8 +14,8 @@ import numpy as np
 from openpilot.cereal import messaging
 from openpilot.selfdrive.controls.lib.drive_helpers import clip_curvature
 from openpilot.starpilot.lateral.lane_centering import (ControlMode, LaneCenteringController, LaneCenteringInput,
-                                                       LaneCenteringSettings, MAX_CORRECTION, POSITION_MAX_JERK,
-                                                       POSITION_STEADY_OVERLAP, POSITION_STEADY_RELEASE_JERK, STRENGTH_BASELINE, raw_correction)
+                                                       LaneCenteringSettings, MAX_CORRECTION, POSITION_STEADY_OVERLAP,
+                                                       POSITION_STEADY_RELEASE_JERK, STRENGTH_BASELINE, raw_correction)
 
 
 XS = [float(i) for i in range(51)]

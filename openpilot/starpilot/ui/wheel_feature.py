@@ -154,7 +154,7 @@ class WheelFeature:
         selected = "Toggle AOL"
       rows.append(FeatureRow(PREFIX + key, label, selected or "Invalid saved action", raw, choices,
                              available=readable and self.owner.authority("preferences"),
-                             reason=("Cruise Only leaves steering on the LKAS button. Requires stock cruise, AOL enabled, "
+                             reason=("Cruise Only leaves steering on the LKAS button. Requires stock cruise, AOL enabled, " +
                                      "LKAS set to Toggle AOL and a restart." if key == KEYS[1] and
                                      (number == CRUISE_ONLY or "Cruise Only" in choices) else
                                      "This button still controls factory cruise. Choose another button to adopt a speed limit."

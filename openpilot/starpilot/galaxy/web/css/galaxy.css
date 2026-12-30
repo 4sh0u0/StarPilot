@@ -5281,6 +5281,7 @@
   .zg-search label,.zg-search input { flex:1; }
   .zg-search input { border:0; min-width:0; background:none; color:var(--on-surface); }
   .zg-search select { max-width:30%; text-overflow:ellipsis; }
+  .zg-search input,.zg-search select { font-size:max(16px, 1em); }
   .zg-wrap { flex-wrap:wrap; }
   .zg-results { margin-block:-5px -8px; font-size:.86rem; color:var(--on-surface-variant); flex-wrap:wrap; }
   .zg-results .gx-btn { min-height:28px; padding:2px 8px; }

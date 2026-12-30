@@ -5,7 +5,7 @@ import time
 
 import numpy as np
 
-from openpilot.starpilot.models.nav_models import NAV_MODELS
+from openpilot.starpilot.models.nav_models import NAV_MODELS  # noqa: F401 - navmapd reads it from here
 
 ENDPOINT = 'navModelInputs'
 PARAM = 'NavAutoDrive'

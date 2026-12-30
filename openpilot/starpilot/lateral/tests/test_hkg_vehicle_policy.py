@@ -589,7 +589,7 @@ def test_ioniq_5_hda2_straight_feedback(monkeypatch, direction):
   for _ in range(150):
     assert step(jerk=0.)[0] == .1
   baseline = step()
-  for reset in (dict(pressed=True), dict(signal=True), dict(speed=12.), dict(active=False), dict(limited=True), dict(target=.6)):
+  for reset in ({'pressed': True}, {'signal': True}, {'speed': 12.}, {'active': False}, {'limited': True}, {'target': .6}):
     for i in range(150):
       step(jerk=.3 if i % 100 < 50 else -.3)
     error, threshold = step()
