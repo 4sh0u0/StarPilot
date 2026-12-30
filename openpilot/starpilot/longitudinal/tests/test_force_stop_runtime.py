@@ -258,11 +258,11 @@ class ForceStopRuntimeTests(ForceStopRuntimeFixture):
     policy = self.owner.policy
     policy.from_light = True
     self.assertTrue(_palisade_stop_tail(model, frame, plan, policy))
-    for change in (dict(lead_present=True), dict(secondary_lead=True), dict(tracking_lead=True), dict(sign=True),
-                   dict(speed_mps=1.), dict(pedal_override=True), dict(resume_requested=True), dict(acceleration_mps2=.1),
-                   dict(standstill=True), dict(follow_model_stop=False), dict(blinker=True), dict(driving_in_curve=True)):
+    for change in ({'lead_present': True}, {'secondary_lead': True}, {'tracking_lead': True}, {'sign': True},
+                   {'speed_mps': 1.}, {'pedal_override': True}, {'resume_requested': True}, {'acceleration_mps2': .1},
+                   {'standstill': True}, {'follow_model_stop': False}, {'blinker': True}, {'driving_in_curve': True}):
       self.assertFalse(_palisade_stop_tail(model, replace(frame, **change), plan, policy))
-    for change in (dict(forcing=False), dict(episode_ns=frame.model_ns), dict(tracked_distance_m=1.)):
+    for change in ({'forcing': False}, {'episode_ns': frame.model_ns}, {'tracked_distance_m': 1.}):
       self.assertFalse(_palisade_stop_tail(model, frame, replace(plan, **change), policy))
     for tail in (.5, float('nan')):
       model.velocity.x = [.8] * 16 + [tail] * 17
