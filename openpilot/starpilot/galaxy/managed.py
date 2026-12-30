@@ -115,6 +115,8 @@ def main() -> None:
   try:
     server.start_drive_history()
     server.warm_settings()
+    if os.environ.get('SP_HOST_RUNTIME') != '1':
+      server.start_bluetooth_pan()
     pairing = default_remote_pairing()
     # One outcome log for every remote listener, beside frpc.log (remote-requests.log).
     request_log = RequestLog(pairing.root / REQUEST_LOG_NAME)

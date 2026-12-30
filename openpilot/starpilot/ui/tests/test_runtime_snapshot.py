@@ -712,6 +712,24 @@ class TestRuntimeSnapshot(unittest.TestCase):
     ui.sm.valid["radarState"] = False
     self.assertFalse(adapter.build(ShellMode.ONROAD, now_ns=NOW + 202_000_000).onroad.lead_indicator_source_fresh)
 
+  def test_rivian_factory_acc_does_not_show_lateral_engagement(self):
+    with TemporaryDirectory() as tmp:
+      ui = vehicle_ui(tmp, brand="rivian", pcmCruise=True)
+      ui.sm.messages["carState"].cruiseState = NS(enabled=True)
+      ui.sm.messages["carState"].canValid, ui.sm.messages["carState"].canTimeout = True, False
+      ui.sm.messages["selfdriveState"].enabled = True
+      ui.sm.messages["selfdriveState"].state = "overriding"
+      ui.sm.messages["carControl"].latActive = False
+      adapter = RuntimeSnapshotAdapter(ui)
+      snapshot = adapter.build(ShellMode.ONROAD, now_ns=NOW).onroad
+      self.assertTrue(snapshot.stock_cruise_active)
+      self.assertFalse(snapshot.model_confidence_engaged)
+      self.assertFalse(snapshot.model_confidence_overriding)
+      ui.sm.messages["carControl"].latActive = True
+      snapshot = adapter.build(ShellMode.ONROAD, now_ns=NOW).onroad
+      self.assertTrue(snapshot.model_confidence_engaged)
+      self.assertTrue(snapshot.model_confidence_overriding)
+
   def test_stock_confidence_source_requires_current_post_start_model(self):
     ui = ui_fake()
     ui.sm.put("modelV2", NS(meta=NS(disengagePredictions=NS(brakeDisengageProbs=[0.1], steerOverrideProbs=[0.1]))))
@@ -1375,3 +1393,28 @@ def test_destination_read_requires_current_navigation_messages():
   assert adapter.build(ShellMode.ONROAD, now_ns=NOW).onroad.navigation.text == 'Turn left'
   del ui.params.values['NavDestination']
   assert adapter.build(ShellMode.ONROAD, now_ns=NOW).onroad.navigation is None
+
+
+def test_navigation_cue_reaches_the_onroad_card(tmp_path):
+  from openpilot.cereal import messaging
+  drive = NOW // 2
+  ui = vehicle_ui(tmp_path, openpilotLongitudinalControl=True)
+  ui.sm.put("deviceState", NS(started=True, startedMonoTime=drive, networkType=NS(raw=1), networkStrength=NS(raw=2),
+                              lastAthenaPingTime=NOW, maxTempC=65.6, thermalStatus=log.DeviceState.ThermalStatus.ok))
+  ui.sm.put("carState", NS(vEgoCluster=8.0, vEgo=8.0, vCruiseCluster=80.0, canValid=True, canTimeout=False, gearShifter='drive',
+                           standstill=False, leftBlinker=False, rightBlinker=False, leftBlindspot=False, rightBlindspot=False,
+                           gasPressed=False, brakePressed=False, steeringAngleDeg=0.0))
+  envelope = messaging.new_message('starpilotNavigation').starpilotNavigation
+  envelope.navigation = {'version': 2, 'enabled': True, 'status': 'guiding', 'controlValid': True, 'sessionId': 'session',
+                         'revision': 'one', 'startedMonoTime': drive, 'frameMonoTime': NOW, 'locationMonoTime': NOW,
+                         'instruction': {'text': 'Turn left onto Main Street', 'maneuverType': 'turn', 'maneuverModifier': 'left',
+                                         'distanceMeters': 60, 'remainingDistanceMeters': 4300, 'remainingDurationSeconds': 510}}
+  ui.sm.put("starpilotNavigation", envelope)
+  assert RuntimeSnapshotAdapter(ui).build(ShellMode.ONROAD, now_ns=NOW).onroad.navigation.cue == ''
+  ui.params.put_bool("AutomaticTurnInitiation", True, block=True)
+  adapter = RuntimeSnapshotAdapter(ui)
+  assert adapter.build(ShellMode.ONROAD, now_ns=NOW).onroad.navigation.cue == 'signalLeft'
+  ui.sm.messages["carState"].leftBlinker = True
+  assert adapter.build(ShellMode.ONROAD, now_ns=NOW + 1).onroad.navigation.cue == 'ready'
+  envelope.navigation.controlValid = False
+  assert adapter.build(ShellMode.ONROAD, now_ns=NOW + 2).onroad.navigation.cue == ''

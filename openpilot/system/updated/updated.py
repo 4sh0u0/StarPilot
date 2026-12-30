@@ -15,7 +15,7 @@ import json
 import tempfile
 from pathlib import Path
 
-from openpilot.common.basedir import BASEDIR
+from openpilot.common.basedir import BASEDIR as RUNTIME_BASEDIR
 from openpilot.common.params import Params
 from openpilot.common.time_helpers import system_time_valid
 from openpilot.common.markdown import parse_markdown
@@ -26,6 +26,7 @@ from openpilot.common.version import get_build_metadata
 from openpilot.common.vendor_manifest import validate_revision
 from openpilot.starpilot.software.update_control import UpdaterControlError, UpdaterControlServer
 from openpilot.starpilot.software.preferences import AUTOMATIC_DOWNLOADS, download_permitted
+from openpilot.starpilot.software import zerog_compat
 from openpilot.starpilot.software.fast_update import (
   CONFLICT_WARNING, FastUpdateError, FastUpdateIncompatible, UntrackedConflict, fetch_files, legacy_os_compatible, required_os_version, run as run_git,
   validate_legacy_return,
@@ -42,6 +43,8 @@ OVERLAY_METADATA = os.path.join(STAGING_ROOT, "metadata")
 OVERLAY_MERGED = os.path.join(STAGING_ROOT, "merged")
 FINALIZED = os.path.join(STAGING_ROOT, "finalized")
 
+# The updater owns the release checkout even when manager is running from a ZeroG slot.
+BASEDIR = os.environ.get("STARPILOT_ZEROG_RELEASE", RUNTIME_BASEDIR)
 OVERLAY_INIT = Path(os.path.join(BASEDIR, ".overlay_init"))
 
 # do not allow to engage after this many hours onroad and this many routes
@@ -50,6 +53,9 @@ ROUTES_NO_CONNECTIVITY_MAX = 84
 # send an offroad prompt after this many hours onroad and this many routes
 HOURS_NO_CONNECTIVITY_PROMPT = 23
 ROUTES_NO_CONNECTIVITY_PROMPT = 80
+
+# Galaxy gives up on a check after 90 seconds
+CLOCK_WAIT = 45
 
 
 class UserRequest:
@@ -359,6 +365,7 @@ def validate_update_revision(repo: str, revision: str, branch: str) -> bool:
     raise ValueError('Source tree contains reserved update readiness marker')
   manifest_entry = git('ls-tree', revision, '--', 'upstream-sync.json').strip()
   commit = git('rev-parse', '--verify', f'{revision}^{{commit}}').strip()
+  zerog_compat.check_revision(git, commit)
   if not manifest_entry and commit in TRUSTED_LEGACY_RELEASES.get(branch, ()):
     validate_legacy_return(git, revision, branch)
     launch = git('show', f'{revision}:launch_env.sh')
@@ -510,6 +517,7 @@ class Updater:
       validate_update_revision(FINALIZED, 'HEAD', self.get_branch(FINALIZED))
       if not idle() or not parked() or self.params.get_bool('DisableUpdates') or self.params.get_bool('DoReboot'):
         return False
+      self._write_progress(restartCommit=self.get_commit_hash(FINALIZED))
       self.progress('rebooting', 'Update ready. Restarting device...')
       self.params.put_bool('DoReboot', True, block=True)
       return True
@@ -533,7 +541,7 @@ class Updater:
     if self.params.get_bool('DisableUpdates') or self.params.get_bool('DoReboot'):
       raise UpdaterControlError('Updates disabled or restart pending')
     self._write_progress(operation=new_operation(action, branch or self.target_branch, selected_commit, commit),
-                         stage='preparing', detail='Update request accepted.', percent=None, background=background)
+                         stage='preparing', restartCommit=None, detail='Update request accepted.', percent=None, background=background)
 
   def finish_operation(self, error=None):
     with self._progress_lock:
@@ -563,6 +571,10 @@ class Updater:
         self._check_thread.start()
 
   def _run_checks(self):
+    # HTTPS fails until the clock is set after boot.
+    deadline = time.monotonic() + CLOCK_WAIT
+    while not system_time_valid() and time.monotonic() < deadline and not self._closed.wait(0.5):
+      pass
     while not self._closed.is_set():
       with self._request_lock:
         request, self._pending_check = self._pending_check, None
@@ -640,7 +652,8 @@ class Updater:
     self.params.put("UpdateFailedCount", failed_count, block=True)
     self.params.put("UpdaterTargetBranch", self.target_branch, block=True)
 
-    self.params.put_bool("UpdaterFetchAvailable", self.update_available, block=True)
+    if self._branches_checked:
+      self.params.put_bool("UpdaterFetchAvailable", self.update_available, block=True)
     if len(self.branches):
       self.params.put("UpdaterAvailableBranches", ','.join(self.branches.keys()), block=True)
 
@@ -924,6 +937,7 @@ class Updater:
     admitted()
     self.params.put_bool("UpdateAvailable", True, block=True)
     self.params.put("UpdaterState", "updating...", block=True)
+    self._write_progress(restartCommit=self.get_commit_hash(FINALIZED))
     progress("rebooting", "Update installed. Restarting device.")
     self.params.put_bool("DoReboot", True, block=True)
     return "reboot-requested"
@@ -972,7 +986,7 @@ class Updater:
     if check_forward:
       def lineage_git(*args):
         return run(['git', *args], OVERLAY_MERGED)
-      if not update_is_forward(lineage_git, self.get_commit_hash(BASEDIR), fetched_commit):
+      if not update_is_forward(lineage_git, self.get_commit_hash(BASEDIR), fetched_commit, source=self._update_source):
         raise FastUpdateError('This update host has no verified forward update for the installed branch')
     # Validate before checkout or executing any target code. Legacy returns are
     # restricted to known release branches and must already support this OS.
@@ -1000,6 +1014,23 @@ class Updater:
     ]
     r = [run(cmd, OVERLAY_MERGED, download=cmd[1] in ('checkout', 'reset'), progress=apply_progress) for cmd in cmds]
     validate_update_revision(OVERLAY_MERGED, "HEAD", branch)
+    if (zerog_compat.ROOT / "state.json").exists():
+      from openpilot.starpilot.software.zerog_native import needs_update, prepare_update
+      if needs_update(zerog_compat.read_state(zerog_compat.ROOT), fetched_commit):
+        from openpilot.starpilot.drive_state.evidence import PhysicalSource
+        source = self._physical_source() if self._physical_source is not None else PhysicalSource()
+        try:
+          def parked():
+            deadline = time.monotonic() + 0.75
+            while not source.update_ready(self.params.get_bool("IsOffroad")):
+              if time.monotonic() >= deadline:
+                return False
+              time.sleep(0.02)
+            return True
+          with zerog_compat.exclusive(FastUpdateError):
+            prepare_update(Path(OVERLAY_MERGED), fetched_commit, parked, apply_progress)
+        finally:
+          source.close()
     if restore_origin is not None:
       run(['git', 'config', 'remote.origin.url', restore_origin], OVERLAY_MERGED)
     run(["git", "update-ref", f"refs/starpilot/downloaded/{branch}/{fetched_commit}", fetched_commit], OVERLAY_MERGED)
@@ -1032,6 +1063,14 @@ def recover_fast_state(params):
   if state.get('check', {}).get('state') == 'checking':
     state['check'] = {**state['check'], 'state': 'error', 'completedAt': time.monotonic(),
                       'detail': 'Metadata check was interrupted when the updater restarted. Retry the check.'}
+  if state.get('stage') == 'rebooting' and isinstance(request, dict) and request.get('state') == 'complete':
+    expected = state.pop('restartCommit', None) or request.get('selectedCommit')
+    try:
+      if (expected and run(['git', 'rev-parse', 'HEAD'], BASEDIR).strip() == expected and
+          run(['git', 'rev-parse', '--abbrev-ref', 'HEAD'], BASEDIR).strip() == request.get('target')):
+        state.update(stage='complete', detail='Update installed successfully.')
+    except (OSError, subprocess.SubprocessError):
+      cloudlog.exception('Unable to verify the installed update after restart')
   if state.get('stage') not in ('complete', 'error'):
     state.update(version=1, stage='error',
                  detail='Update process restarted before completion; check the installed version and retry.')
@@ -1040,6 +1079,8 @@ def recover_fast_state(params):
 
 
 def main() -> None:
+  # own process group, so manager also stops git gc's children
+  os.setpgrp()
   params = Params()
 
   if params.get_bool("DisableUpdates"):

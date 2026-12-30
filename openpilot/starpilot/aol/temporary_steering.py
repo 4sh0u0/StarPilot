@@ -62,14 +62,27 @@ def temporary_steering_intent_current(self, sm, cp, cs, axis, stamp, now_ns, *, 
   lateral_successor = bool(self.lateral_only_baseline and
     not axis.desiredLongitudinal and not axis.longitudinalActive and previous is not None and
     not previous[10] and not previous[12] and 0 < previous[6] < axis.faultEventMonoTime == event_ns <= stamp)
-  refreshed_override = bool(lateral_successor and cs.steeringPressed and not cs.steeringDisengage and
+  override_current = bool(lateral_successor and cs.steeringPressed and not cs.steeringDisengage and
     not cs.buttonEvents and not cs.accFaulted and not cs.vehicleSensorsInvalid and not cs.doorOpen and
     not cs.seatbeltUnlatched and str(cs.gearShifter) == 'drive' and
     previous[6] == self.lateral_events_ns and event_ns - previous[6] <= 1_500_000_000 and
-    any(e.name == log.OnroadEvent.EventName.steerOverride and e.overrideLateral for e in sm['onroadEvents']) and
+    any(e.name == log.OnroadEvent.EventName.steerOverride and e.overrideLateral for e in sm['onroadEvents']))
+  # The G70 can add a longitudinal-only pedal override on the last steering
+  # sample before EPS pauses. Only accept that exact change to a held override.
+  if (override_current and cp.carFingerprint == HYUNDAI.GENESIS_G70_2020 and cs.gasPressed and
+      not cs.brakePressed and not cs.regenBraking and len(self.lateral_events) == 1 and len(sm['onroadEvents']) == 2):
+    from opendbc.car.hyundai.classic_long_aol import qualified as classic_long_qualified
+    gas, steering = sm['onroadEvents']
+    g70_gas = (classic_long_qualified(cp, marked_only=True) and
+               gas.to_dict() == log.OnroadEvent(name='gasPressedOverride', overrideLongitudinal=True).to_dict() and
+               steering.to_dict() == self.lateral_events[0].to_dict() ==
+               log.OnroadEvent(name='steerOverride', overrideLateral=True).to_dict())
+  else:
+    g70_gas = False
+  refreshed_override = bool(override_current and
     len(self.lateral_events) == len(sm['onroadEvents']) and
     all(a.to_dict() == b.to_dict() for a, b in zip(self.lateral_events, sm['onroadEvents'], strict=True)))
-  event_successor = lateral_successor and (refreshed_override or g70_release or volkswagen_eps and mqb_esc_state_current(cp, cs))
+  event_successor = lateral_successor and (refreshed_override or g70_gas or g70_release or volkswagen_eps and mqb_esc_state_current(cp, cs))
   # Prior ACTIVE identity in first temporary-EPS Card cycle: original source/output lease only;
   # No permission-deadline/baseline renewal.
   fresh_active_successor = bool(previous is not None and axis.sequence > self.sequence and
@@ -249,13 +262,16 @@ def temporary_steering_intent_current(self, sm, cp, cs, axis, stamp, now_ns, *, 
 
 
 
-def retain_fit_eps_intent(feedback, sm, cp, cs, axis, now_ns, *, latched, producer):
+def retain_honda_eps_intent(feedback, sm, cp, cs, axis, now_ns, *, latched, producer):
   """Retain armed intent across a verified EPS pause even when feedback arrives out of order."""
   from opendbc.car import structs
   from opendbc.car.honda.stock_aol import qualified
   from openpilot.starpilot.aol.transport_pause import _configured_transport_native
 
-  if (cp.carFingerprint != CAR.HONDA_FIT or not cp.pcmCruise or cs.cruiseState.enabled or
+  fit = cp.carFingerprint == CAR.HONDA_FIT and cp.pcmCruise
+  longitudinal = axis.longitudinalActive
+  if (cs.cruiseState.enabled or axis.desiredLongitudinal != longitudinal or
+      (longitudinal and (not cp.openpilotLongitudinalControl or cs.brakePressed or not axis.nativeAcknowledged)) or
       not qualified(cp, marked_only=True) or not latched or feedback.failed or feedback.paused or
       feedback.pending_event or feedback.retention_started_ns or not feedback.ever_lateral_active or
       feedback.session != axis.sessionId or not producer or axis.intentProducerSessionId != producer or
@@ -263,37 +279,61 @@ def retain_fit_eps_intent(feedback, sm, cp, cs, axis, now_ns, *, latched, produc
       cs.accFaulted or cs.vehicleSensorsInvalid or cs.steeringDisengage or cs.doorOpen or cs.seatbeltUnlatched or
       cs.buttonEvents or cs.regenBraking or cs.gearShifter not in
       (structs.CarState.GearShifter.drive, structs.CarState.GearShifter.sport, structs.CarState.GearShifter.low) or
-      str(axis.faultReason) != 'none' or axis.desiredLongitudinal or axis.longitudinalActive or
+      str(axis.faultReason) != 'none' or
       not 0 < axis.sourceCarStateMonoTime <= axis.observedMonoTime <= now_ns or
       now_ns - axis.sourceCarStateMonoTime > AXIS_MAX_AGE_NS):
     return False
-  known = feedback.fit_eps_intent
+  known = feedback.honda_eps_intent
   epoch = int(axis.intentIntegrityEpoch)
   if known is not None and (known[:2] != (producer, epoch) or now_ns - known[2] > SAFETY_MAX_AGE_NS):
     known = None
-    feedback.fit_eps_intent = None
+    feedback.honda_eps_intent = None
   event_ns = int(sm.logMonoTime['onroadEvents'])
   events = sm['onroadEvents']
   if (not sm.seen['onroadEvents'] or not sm.valid['onroadEvents'] or not sm.alive['onroadEvents'] or
       not 0 < event_ns <= now_ns <= event_ns + 1_500_000_000 or
       not 0 < axis.faultEventMonoTime <= axis.observedMonoTime or
-      abs(axis.faultEventMonoTime - event_ns) > AXIS_MAX_AGE_NS or
       any(e.immediateDisable or e.softDisable and e.name != log.OnroadEvent.EventName.steerTempUnavailable or
           e.userDisable and not (_fit_cruise_minimum_event(cp, cs, e) or
             e.name == log.OnroadEvent.EventName.pedalPressed and not e.softDisable and cs.brakePressed)
           for e in events)):
     return False
+  if abs(axis.faultEventMonoTime - event_ns) > AXIS_MAX_AGE_NS:
+    # SelfdriveD republishes unchanged events once a second. One socket can
+    # deliver the refresh a cycle before the other during a physical EPS pause.
+    older, newer = sorted((axis.faultEventMonoTime, event_ns))
+    if (not cs.steerFaultTemporary or not cs.steeringPressed or longitudinal or
+        not feedback.lateral_only_baseline or older != feedback.lateral_events_ns or
+        now_ns - older > 1_500_000_000 or now_ns - newer > AXIS_MAX_AGE_NS or
+        not any(e.name == log.OnroadEvent.EventName.steerOverride and e.overrideLateral for e in events) or
+        len(events) != len(feedback.lateral_events) or
+        any(a.to_dict() != b.to_dict() for a, b in zip(events, feedback.lateral_events, strict=True))):
+      return False
   native = _configured_transport_native(sm, cp, feedback.session, now_ns, allow_restricted_lateral=True)
-  if native is None or not native.pandaInventory or native.requestedLongitudinal or native.longitudinalAllowed:
+  if (native is None or not native.pandaInventory or native.requestedLongitudinal != longitudinal or
+      native.longitudinalAllowed != longitudinal):
     return False
-  inventory = (native.pandaSerial, tuple(slot.hardwareSerial for slot in native.pandaInventory))
+  # Require the same longitudinal role throughout, with independent native permission.
+  inventory = (native.pandaSerial, tuple(slot.hardwareSerial for slot in native.pandaInventory), longitudinal)
   if (not cs.steerFaultTemporary and axis.nativeAcknowledged and axis.desiredLateral and
       axis.lateralActive and native.requestedLateral and native.lateralAllowed):
-    feedback.fit_eps_grant = (producer, epoch, axis.sourceCarStateMonoTime, inventory)
-    feedback.fit_eps_intent = None
+    # A fast host recovery can still be echoing the pre-fault Panda grant.
+    if known is not None and min(native.observedMonoTime, axis.sourceCarStateMonoTime) <= known[2]:
+      return False
+    feedback.honda_eps_grant = (producer, epoch, axis.sourceCarStateMonoTime, inventory)
+    feedback.honda_eps_intent = None
+    return False
+  # The driver can release the wheel before the denial arrives. Only a
+  # witnessed override can start or extend the physical EPS observation.
+  override = cs.steeringPressed and any(
+    e.name == log.OnroadEvent.EventName.steerOverride and e.overrideLateral for e in events)
+  if not fit and (not axis.nativeAcknowledged or
+      known is None and not override or
+      any(e.name == log.OnroadEvent.EventName.steerOverride and not e.overrideLateral for e in events) or
+      any(e.name == log.OnroadEvent.EventName.speedTooLow for e in events)):
     return False
   if known is None:
-    grant = feedback.fit_eps_grant
+    grant = feedback.honda_eps_grant
     if (not cs.steerFaultTemporary or grant is None or grant[:2] != (producer, epoch) or
         inventory != grant[3] or not 0 < grant[2] <= now_ns <= grant[2] + SAFETY_MAX_AGE_NS):
       return False
@@ -301,8 +341,8 @@ def retain_fit_eps_intent(feedback, sm, cp, cs, axis, now_ns, *, latched, produc
   else:
     if inventory != known[3]:
       return False
-    source_ns = now_ns if cs.steerFaultTemporary else known[2]
-  feedback.fit_eps_intent = (producer, epoch, source_ns, inventory)
+    source_ns = now_ns if cs.steerFaultTemporary and (fit or override) else known[2]
+  feedback.honda_eps_intent = (producer, epoch, source_ns, inventory)
   if native.requestedLateral and not native.lateralAllowed:
     feedback.honda_eps_retained_native_ns = native.observedMonoTime
   return True

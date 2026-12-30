@@ -26,15 +26,18 @@ from openpilot.starpilot.car.subaru.tests.native_fixture import subaru_native_pa
 def test_actual_full_engage_brake_reverse_temporary_recovery_mainoff(candidate, subaru_native_pair, tmp_path, aol=True, manual=False, stop_resume=False,
                                                                       hard_stop_native_first=False, main_only=False, preferences=None, firmware=None,
                                                                       manual_ratio=None, camera_hud=False, manual_phase=0,
-                                                                      paddle_gear_delay=0, paddle_eps=0, exit_gear=0, exit_duration=7, exit_tick=220,
+                                                                      paddle_gear_delay=0, paddle_eps=0, eps_delay=1, eps_lag=None,
+                                                                      exit_gear=0, exit_duration=7, exit_tick=220,
                                                                       deadline_gap=False, fixed_angle_handoff=False, host_first_stop=False,
                                                                       source_outage=False, vm_angle_handoff=0, crawl=False, eps_brake_join=False,
                                                                       high_angle_guard=False, main_on_brake=False, guard_brake_release=False,
                                                                       stopped_feedback_gap=False, rearm_on_brake=0, main_during_eps=False,
                                                                       angle_continuation=0, stopped_source_gap=False, paused_eps=0,
-                                                                      eps_clear_join=0, eps_clear_axis_first=False, stop_creep_eps=0, cold_stop=False):
+                                                                      eps_clear_join=0, eps_clear_axis_first=False, stop_creep_eps=0, cold_stop=False,
+                                                                      crank=None):
   angle_handoff = fixed_angle_handoff or vm_angle_handoff
-  paddle_eps_end = {1: 233, 2: 317, 3: 176}.get(paddle_eps, 0)
+  paddle_eps_start = 185 + eps_delay if paddle_eps == 4 else 165 + paddle_eps
+  paddle_eps_end = {1: 233, 2: 317, 3: 176, 4: 225}.get(paddle_eps, 0)
   fw = firmware_records(candidate, FW_VERSIONS, 'subaru') if firmware is None else firmware
   rows = []
   if candidate == CAR.SUBARU_IMPREZA_2025 and firmware is None:
@@ -82,7 +85,7 @@ def test_actual_full_engage_brake_reverse_temporary_recovery_mainoff(candidate, 
     try:
       published = {}
       ticks = (list(range(30)) + list(range(30, 50)) * 16 + list(range(50, 460))
-               if main_during_eps else list(range(125)) + list(range(125, 135)) * 30 + list(range(135, 460))
+               if main_during_eps else list(range(125)) + list(range(125, 135)) * (11 if crank else 30) + list(range(135, 460))
                if hard_stop_native_first or stop_creep_eps else list(range(70)) + list(range(70, 90)) * 16 + list(range(90, 460))
                if angle_continuation else list(range(151)) + list(range(151, 185)) * 54 + list(range(185, 460))
                if manual_phase == 1 else list(range(150)) + list(range(150, 185)) * 16 + list(range(185, 460))
@@ -93,6 +96,8 @@ def test_actual_full_engage_brake_reverse_temporary_recovery_mainoff(candidate, 
       pending_eps_event = None
       for elapsed, tick in enumerate(ticks):
         now = base + elapsed * 10_000_000 + (22_504_479 if deadline_gap and elapsed >= gap_tick else 0)
+        if paddle_eps == 4 and tick >= paddle_eps_start:
+          now += 1_000_000  # Include 1 ms of source jitter after Drive.
         if eps_clear_join and tick >= 102:
           now -= 1_300_000  # Recorded recovery arrives 8.7 ms after its previous CS.
         if stopped_feedback_gap and elapsed >= 131:
@@ -112,9 +117,13 @@ def test_actual_full_engage_brake_reverse_temporary_recovery_mainoff(candidate, 
         temporary = not (exit_gear or paddle_eps) and not guard_brake_release and 225 <= tick < 260
         main = (paddle_eps or exit_tick >= 310 and exit_gear or not 310 <= tick < 350) and (tick >= 30 or not main_only)
         if paddle_eps:
-          temporary |= 165 + paddle_eps <= tick < paddle_eps_end
+          temporary |= paddle_eps_start <= tick < paddle_eps_end
           brake |= paddle_eps == 2 and 155 <= tick < paddle_eps_end + 5
         stopped = stop_resume and (125 <= tick < 135 if hard_stop_native_first or host_first_stop or stop_creep_eps else 185 <= tick < 195)
+        if crank and stopped:
+          brake = not (crank == 'release' and elapsed == 187)
+          if crank == 'main_off' and elapsed >= 185:
+            main = False
         if stopped_source_gap == 2 and stopped:
           brake = elapsed < 130
         if stop_creep_eps:
@@ -210,7 +219,14 @@ def test_actual_full_engage_brake_reverse_temporary_recovery_mainoff(candidate, 
             values['Steering_Torque']['Steer_Warning'] = int(137 <= tick < 148 or temporary)
         if camera_hud and candidate in FROGGER_ANGLE_SIBLINGS:
           values['ES_LKAS_Alert'] = {'LKAS_Alert': 25, 'LKAS_HUD_Lights': 0}
-        incoming = stream.frames(values, tick=tick)
+        if paddle_eps == 4 and (tick == paddle_eps_end - 1 or eps_lag == 'gas' and tick == paddle_eps_start):
+          values['Throttle']['Throttle_Pedal'] = 100
+        omit = ()
+        # Drop a parser-only source. Required Panda RX, leases and counters stay live.
+        restore = 207 if crank == 'long' else 186
+        if crank and 160 <= elapsed < restore:
+          omit = ((Bus.pt, 'Brake_Pressure_L_R'),)
+        incoming = stream.frames(values, tick=tick, omit=omit)
         if source_outage:
           pending_host_can.append((now, incoming))
         safety.set_timer((now // 1000) & 0xFFFFFFFF)
@@ -224,6 +240,8 @@ def test_actual_full_engage_brake_reverse_temporary_recovery_mainoff(candidate, 
             data = bytes(raw)
           safety.safety_rx_hook(libsafety_py.make_CANPacket(addr, bus, data))
         safety.safety_tick()
+        if crank == 'missing_main' and elapsed == 185:
+          incoming = [frame for frame in incoming if frame[0] != 0x240]
         hard_stop_receipt = (hard_stop_native_first or host_first_stop) and elapsed == 125
         paddle_native_receipt = bool(manual_phase and not (exit_gear and exit_tick < 185) and
                                      elapsed == 150 + manual_phase - paddle_gear_delay)
@@ -251,6 +269,10 @@ def test_actual_full_engage_brake_reverse_temporary_recovery_mainoff(candidate, 
           pending_eps_event = None
         for service in ('onroadEvents', 'selfdriveState', 'aolAxisState'):
           if service not in driven_new or service not in card.sm.data:
+            continue
+          if paddle_eps == 4 and tick == paddle_eps_start + 1 and service == eps_lag:
+            if service == 'onroadEvents':
+              pending_eps_event = driven_new[service]
             continue
           join_tick = 107 if paused_eps in (5, 6) else 101
           if (eps_clear_join or paused_eps in (5, 6)) and not eps_clear_axis_first and service == 'aolAxisState' and tick == join_tick:
@@ -313,7 +335,8 @@ def test_actual_full_engage_brake_reverse_temporary_recovery_mainoff(candidate, 
           expected_gear = structs.CarState.GearShifter.unknown
         assert cs.brakePressed == brake and cs.gearShifter == expected_gear, (tick, gear, cs.gearShifter, expected_gear)
         if tick >= 10:
-          assert cs.canValid and safety.safety_config_valid()
+          assert safety.safety_config_valid() and not (crank and cs.canTimeout)
+          assert cs.canValid == (not crank or not 184 <= elapsed < restore), (elapsed, cs.canValid)
         if hard_stop_receipt and not host_first_stop:
           _assert_hard_stop_fault_guards(card, cs, now + 2000)
         # Deliver each genuine10Hz native receipt once; do not refresh receive time/frequency from a cached snapshot.
@@ -324,6 +347,11 @@ def test_actual_full_engage_brake_reverse_temporary_recovery_mainoff(candidate, 
           with patch('openpilot.selfdrive.controls.controlsd.time.monotonic_ns', return_value=now + 2000):
             expired, _ = controls.state_control()
           assert not expired.latActive and not expired.longActive
+        if crank == 'brief' and 187 <= elapsed < 197:
+          motion = messaging.new_message('deviceMotion', valid=True, logMonoTime=now)
+          motion.deviceMotion.posenetOK = True
+          motion.deviceMotion.inputsOK = False
+          published['deviceMotion'] = motion.as_reader()
         driven_new = selfdrive_step(sd, published, new_native, previous_controls, cp, safety, now, calibration='calibrated',
                                    source_timeout=source_missing or stopped_source_gap and
                                      (166 <= elapsed <= 169 if stopped_source_gap == 2 else 130 <= elapsed <= 133))
@@ -490,7 +518,25 @@ def test_actual_full_engage_brake_reverse_temporary_recovery_mainoff(candidate, 
           assert card.aol_card_intent.allowed_latch, ('SUBARU_STOPPED_FEEDBACK_GAP_CLEARED', row)
           assert not command.latActive and not command.longActive and row['permission'] == 0, row
           assert row['fault'] == 'none' and 'controlsMismatch' not in row['events'], row
-        if stopped and (not stop_creep_eps or tick >= 40):
+        if crank and elapsed >= 184 and stopped:
+          assert not row['lat'] and not row['long'] and row['permission'] == 0, row
+          assert all(not frame['request'] and frame['output'] == 0 for frame in row['steering']), row
+          if not cs.canValid:
+            assert not row['intent'] and not row['armed'] and not row['cardLatch'], row
+            assert 'canError' in row['events'] and row['fault'] == 'critical', row
+          if crank != 'brief':
+            assert not row['cardLatch'] and not row['intent'], row
+            if elapsed == 220:
+              assert not row['armed'] and cs.canValid, row
+              return
+          elif elapsed < 198:
+            assert not row['cardLatch'] and not row['intent'], row
+            if elapsed == 190:
+              assert 'locationdTemporaryError' in row['events'] and row['fault'] == 'availabilityPause', row
+              assert row['armed'] and order['heartbeat'] and order['plan'] == (1, 0, 1), row
+          else:
+            assert row['cardLatch'] and row['armed'], row
+        elif stopped and (not stop_creep_eps or tick >= 40):
           assert not row['lat'] and row['cardLatch'] and row['permission'] == 0 and row['fault'] in (
             ('none', 'availabilityPause') if stopped_source_gap else ('none',)), ('SUBARU_STOP_LOST_ARMED_INTENT', row)
         if source_outage and 78 <= tick < 81:
@@ -506,9 +552,13 @@ def test_actual_full_engage_brake_reverse_temporary_recovery_mainoff(candidate, 
         if stop_creep_eps and 135 <= tick < 148:
           assert row['cardLatch'] and row['armed'] and not row['lat'] and not row['long'], ('SUBARU_STOP_CREEP_EPS_LOST_INTENT', row)
           assert all(not frame['request'] and frame['output'] == 0 and frame['nativeAccepted'] for frame in row['steering']), row
-        if paddle_eps and 165 + paddle_eps <= tick < paddle_eps_end:
+        if paddle_eps and paddle_eps_start <= tick < paddle_eps_end:
           assert row['cardLatch'] and row['armed'] and not row['lat'] and row['permission'] == 0, row
-          assert all(not frame['request'] and frame['output'] == 0 for frame in row['steering']), row
+          if tick == paddle_eps_start and rows[-2]['lat']:
+            # Panda must reject any command already queued before the first EPS sample.
+            assert all(not frame['nativeAccepted'] or not frame['request'] and frame['output'] == 0 for frame in row['steering']), row
+          else:
+            assert all(not frame['request'] and frame['output'] == 0 for frame in row['steering']), row
         if paddle_eps and tick == paddle_eps_end + 25:
           assert row['cardLatch'] and row['armed'] and row['lat'] and row['permission'] == 1, row
           return
@@ -896,8 +946,23 @@ def test_actual_crosstrek_paddle_exit_gear(subaru_native_pair, tmp_path, gear, d
     manual_phase=5 if tick < 185 else 0, exit_duration=duration, exit_tick=tick, crawl=True, preferences={'SubaruSNG': True})
 
 
-@pytest.mark.parametrize("pedal", (1, 2, 3), ids=("gas", "brake", "clears-in-manual"))
+@pytest.mark.parametrize("pedal", (1, 2, 3, 4), ids=("gas", "brake", "clears-in-manual", "starts-after-drive"))
 def test_actual_crosstrek_paddle_eps_pause(subaru_native_pair, tmp_path, pedal):
   test_actual_full_engage_brake_reverse_temporary_recovery_mainoff(
     CAR.SUBARU_IMPREZA_2020, subaru_native_pair, tmp_path, main_only=True, manual_ratio=145, paddle_eps=pedal,
     preferences={'SubaruSNG': True})
+
+
+@pytest.mark.parametrize('delay', range(11))
+@pytest.mark.parametrize('lag', (None, 'gas', 'onroadEvents', 'aolAxisState'))
+def test_actual_crosstrek_eps_across_panda_poll(subaru_native_pair, tmp_path, delay, lag):
+  test_actual_full_engage_brake_reverse_temporary_recovery_mainoff(
+    CAR.SUBARU_IMPREZA_2020, subaru_native_pair, tmp_path, main_only=True, manual_ratio=145,
+    paddle_eps=4, eps_delay=delay, eps_lag=lag, preferences={'SubaruSNG': True})
+
+
+@pytest.mark.parametrize('crank', ['brief', 'long', 'release', 'missing_main', 'main_off'])
+def test_actual_braked_can_interruption(subaru_native_pair, tmp_path, crank):
+  test_actual_full_engage_brake_reverse_temporary_recovery_mainoff(
+    CAR.SUBARU_IMPREZA_2020, subaru_native_pair, tmp_path, main_only=True, preferences={'SubaruSNG': True},
+    stop_resume=True, hard_stop_native_first=True, crank=crank)

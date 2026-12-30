@@ -13,7 +13,7 @@ from openpilot.starpilot.galaxy.hotspot import DEFAULT, HotspotSettings, atomic_
 from openpilot.starpilot.galaxy import hotspot_worker
 from openpilot.starpilot.galaxy.hotspot_netlink import WirelessInterfaces, attribute, attributes
 from openpilot.starpilot.galaxy.hotspot_worker import (HOLD, STANDALONE_SETTLE_S, HotspotBackend, HotspotController, choose_channel,
-                                                       hostapd_config, nm_activating, overlapping_routes, radio_channel)
+                                                       hostapd_config, joining, overlapping_routes, radio_channel)
 
 CONFIG = {'enabled': True, 'ssid': 'TheGalaxy-6b86', 'password': '1234567890123456'}
 DONGLE = 'b0c4a280b2f96b86'
@@ -25,6 +25,7 @@ def backend_mock(ready=True, ap_channel=None):
   backend.ap_status.return_value = {'ready': ready, 'channel': ap_channel}
   backend.activating.return_value = False
   backend.connected = set()
+  backend.joined = 0
   return backend
 
 
@@ -129,6 +130,23 @@ def test_radio_not_ready_does_not_back_off():
   assert controller.tick(CONFIG)['state'] == 'starting'
 
 
+def test_joined_on_standalone_channel_does_not_wait_for_settle():
+  now = [100.]
+  backend = backend_mock()
+  backend.channel.return_value = ('g', 6)
+  backend.connected = {6}
+  controller = HotspotController(backend, clock=lambda: now[0])
+  controller.station_seen = now[0]
+  assert controller.tick(CONFIG)['state'] == 'starting'
+  backend.start.assert_called_once_with(CONFIG, ('g', 6))
+
+
+def test_backend_joined_on_standalone_channel_is_connected_not_idle(tmp_path):
+  run = Mock(side_effect=lambda args, **kwargs: Mock(returncode=0, stdout='wpa_state=COMPLETED\nfreq=2437'))
+  backend = HotspotBackend(tmp_path, run=run, interfaces=Mock())
+  assert backend.channel() == ('g', 6) and backend.connected == {6} and backend.idle == []
+
+
 @pytest.mark.parametrize('results,expected', [
   ([('a', 149)], ('a', 149)), ([('g', 6)], ('g', 6)), ([None], None), ([HOLD, ('a', 149)], HOLD),
   ([('a', 149), HOLD], HOLD), ([('g', 1), ('a', 149)], ('g', 1)), ([('g', 6), ('a', 149)], ('a', 149)),
@@ -137,11 +155,13 @@ def test_choose_channel(results, expected):
   assert choose_channel(results) == expected
 
 
-@pytest.mark.parametrize('state,expected', [('30 (disconnected)', False), ('50 (connecting (configuring))', True),
-  ('60 (connecting (need authentication))', True), ('100 (connected)', False), ('', False), ('junk', False)])
-def test_nm_activating(state, expected):
-  assert nm_activating(state) == expected
-
+@pytest.mark.parametrize('station,state,expected', [
+  ('wlan0', {'ssid': None, 'connected': False}, False), ('wlan0', {'ssid': 'Home', 'connected': False}, True),
+  ('wlan0', {'ssid': 'Home', 'connected': True}, False), ('aa0', {'car': None}, False),
+  ('aa0', {'car': {'iface': 'aa0', 'phase': 'joining'}}, True), ('aa0', {'car': {'iface': 'aa0', 'phase': 'dhcp'}}, True),
+  ('aa0', {'car': {'iface': 'aa0', 'phase': 'connected'}}, False), ('aa0', {'car': {'iface': 'wlan0', 'phase': 'joining'}}, False)])
+def test_joining(station, state, expected):
+  assert joining(state, station) is expected
 
 def test_join_leaves_running_ap_alone():
   now = [100.]
@@ -183,21 +203,20 @@ def test_hold_does_not_start_ap():
   backend.stop.assert_not_called()
 
 
-def test_backend_channel_reports_idle_stations_and_asks_networkmanager_only_for_them(tmp_path):
-  def command(args, **kwargs):
-    if args[0] == 'nmcli':
-      return Mock(returncode=0, stdout='50 (connecting (configuring))\n')
-    return Mock(returncode=0, stdout='wpa_state=DISCONNECTED\n')
-  run = Mock(side_effect=command)
-  backend = HotspotBackend(tmp_path, run=run, interfaces=Mock())
+def test_backend_channel_reports_idle_stations_and_asks_networkd_only_for_them(tmp_path):
+  run, networkd = Mock(return_value=Mock(returncode=0, stdout='wpa_state=DISCONNECTED\n')), Mock()
+  networkd.state.return_value = {'ssid': 'Home', 'connected': False, 'car': None}
+  backend = HotspotBackend(tmp_path, run=run, interfaces=Mock(), networkd=networkd)
   assert backend.channel() == ('g', 6) and backend.idle == ['wlan0']
-  assert all(call.args[0][0] != 'nmcli' for call in run.call_args_list)
+  networkd.state.assert_not_called()
   assert backend.activating()
-  run.side_effect = lambda args, **kwargs: Mock(returncode=0, stdout='wpa_state=COMPLETED\nfreq=5745')
+  networkd.state.side_effect = OSError('networkd is not running')
+  assert not backend.activating()
+  run.return_value = Mock(returncode=0, stdout='wpa_state=COMPLETED\nfreq=5745')
+  networkd.state.reset_mock()
   assert backend.channel() == ('a', 149) and backend.connected == {149}
   assert not backend.activating()
-  assert all(call.args[0][-1] in ('status', 'wlan0') for call in run.call_args_list)
-
+  networkd.state.assert_not_called()
 
 def test_backend_skips_car_station_without_status(tmp_path, monkeypatch):
   monkeypatch.setattr(Path, 'exists', lambda self: True)
@@ -210,7 +229,44 @@ def test_backend_skips_car_station_without_status(tmp_path, monkeypatch):
   assert backend.channel() == ('g', 1)
 
 
-def test_networkmanager_join_holds_the_running_ap():
+def test_backend_counts_connected_stations(tmp_path, monkeypatch):
+  monkeypatch.setattr(Path, 'exists', lambda self: True)
+  run = Mock(return_value=Mock(returncode=0, stdout='wpa_state=COMPLETED\nfreq=2437'))
+  backend = HotspotBackend(tmp_path, run=run, interfaces=Mock())
+  backend.channel()
+  assert backend.joined == 2
+  assert backend.connected == {6} and backend.idle == []
+
+
+def test_ap_does_not_start_while_car_and_network_are_both_connected():
+  backend = backend_mock()
+  backend.channel.return_value = ('a', 149)
+  backend.joined = 2
+  controller = HotspotController(backend, clock=lambda: 100)
+  assert controller.tick(CONFIG)['state'] == 'waiting'
+  backend.start.assert_not_called()
+  assert controller.failures == 0
+  backend.joined = 1
+  assert controller.tick(CONFIG)['state'] == 'starting'
+  backend.start.assert_called_once_with(CONFIG, ('a', 149))
+
+
+def test_running_ap_stays_put_while_car_and_network_are_both_connected():
+  backend = backend_mock(ap_channel=36)
+  controller = HotspotController(backend, clock=lambda: 100)
+  backend.channel.return_value = ('a', 36)
+  controller.tick(CONFIG)
+  backend.start.reset_mock()
+  backend.stop.reset_mock()
+  backend.joined = 2
+  backend.channel.return_value = ('a', 149)
+  backend.ap_status.return_value = {'ready': True, 'channel': 36}
+  assert controller.tick(CONFIG)['active']
+  backend.start.assert_not_called()
+  backend.stop.assert_not_called()
+
+
+def test_networkd_join_holds_the_running_ap():
   now = [100.]
   backend = backend_mock(ap_channel=1)
   controller = HotspotController(backend, clock=lambda: now[0])
@@ -317,8 +373,7 @@ def test_controller_readiness_and_failed_child():
 def test_backend_failure_rolls_back_only_owned_interface(tmp_path):
   run = Mock(return_value=Mock(stdout='[]'))
   interfaces = Mock()
-  backend = HotspotBackend(tmp_path, run=run, interfaces=interfaces, udev_rule=tmp_path / 'udev/85.rules',
-                           supplicant_dir=tmp_path / 'wpa')
+  backend = HotspotBackend(tmp_path, run=run, interfaces=interfaces)
   backend.firewall = '/sbin/iptables-legacy'
   def command(args, **kwargs):
     if args[:3] == ['ip', 'address', 'add']:
@@ -330,7 +385,6 @@ def test_backend_failure_rolls_back_only_owned_interface(tmp_path):
   interfaces.return_value.create.assert_called_once_with('galaxy0')
   interfaces.return_value.delete.assert_called_once_with('galaxy0')
   commands = [call.args[0] for call in run.call_args_list]
-  assert ['nmcli', 'device', 'set', 'galaxy0', 'managed', 'no'] in commands
   assert all('wlan0' not in command and 'p2p0' not in command for command in commands)
   assert not backend.owned
 
@@ -395,46 +449,6 @@ def test_ap_that_keeps_exiting_backs_off():
   assert gaps[0] >= 30 and gaps[0] < gaps[1] < gaps[2] <= 300 and controller.failures >= 3
 
 
-def test_networkmanager_is_kept_off_galaxy0_before_it_exists(tmp_path):
-  rule = tmp_path / 'udev/85-starpilot-galaxy-hotspot.rules'
-  run = Mock(return_value=Mock(stdout='[]', returncode=0))
-  interfaces = Mock()
-  order = []
-  interfaces.return_value.create.side_effect = lambda name: order.append(('create', rule.exists()))
-  backend = HotspotBackend(tmp_path, run=run, interfaces=interfaces, popen=Mock(), udev_rule=rule,
-                           supplicant_dir=tmp_path / 'wpa')
-  backend.firewall = '/sbin/iptables-legacy'
-  backend.start(CONFIG, ('a', 149))
-  assert order == [('create', True)]
-  assert rule.read_text() == 'SUBSYSTEM=="net", ENV{INTERFACE}=="galaxy0", ENV{NM_UNMANAGED}="1"\n'
-  assert ['udevadm', 'control', '--reload'] in [call.args[0] for call in run.call_args_list]
-  run.reset_mock()
-  backend.keep_unmanaged()
-  run.assert_not_called()  # unchanged rule: no reload
-
-
-def test_hostapd_waits_for_wpa_supplicant_to_let_go(tmp_path):
-  supplicant = tmp_path / 'wpa'
-  supplicant.mkdir()
-  (supplicant / 'galaxy0').touch()
-  now = [0.]
-  def sleep(seconds):
-    now[0] += seconds
-    if now[0] >= 1:
-      (supplicant / 'galaxy0').unlink(missing_ok=True)
-  backend = HotspotBackend(tmp_path, run=Mock(), interfaces=Mock(), supplicant_dir=supplicant, clock=lambda: now[0], sleep=sleep)
-  backend.wait_supplicant_released()
-  assert 1 <= now[0] < 1.2
-  (supplicant / 'galaxy0').touch()
-  def sleep_forever(seconds):
-    now[0] += seconds
-
-  backend = HotspotBackend(tmp_path, run=Mock(), interfaces=Mock(), supplicant_dir=supplicant, clock=lambda: now[0],
-                           sleep=sleep_forever)
-  with pytest.raises(RuntimeError, match='wpa_supplicant'):
-    backend.wait_supplicant_released()
-
-
 def test_backend_conflict_does_not_create(tmp_path):
   interfaces = Mock()
   backend = HotspotBackend(tmp_path, run=Mock(return_value=Mock(stdout='[{"dst":"172.31.0.0/16"}]')), interfaces=interfaces)
@@ -488,3 +502,34 @@ def test_a_pause_request_expires_on_its_own_and_a_bad_file_never_pauses(tmp_path
   hotspot.clear_pause(path)
   hotspot.clear_pause(path)
   assert not path.exists()
+
+
+def test_hotspot_reports_how_many_phones_are_on_it(tmp_path):
+  run = Mock(return_value=Mock(returncode=0, stdout='state=ENABLED\nchannel=149\nnum_sta_no_ht=0\nnum_sta[0]=2\n'))
+  assert HotspotBackend(root=tmp_path, run=run).ap_status() == {'ready': True, 'channel': 149, 'clients': 2}
+
+
+def test_backend_turns_away_held_phones_and_lets_them_back(tmp_path):
+  run = Mock(return_value=Mock(returncode=0, stdout='OK\n'))
+  backend = HotspotBackend(tmp_path, run=run, interfaces=Mock())
+  mac = '6a:11:22:33:44:55'
+  backend.deny([mac])
+  assert run.call_args_list[0].args[0][-3:] == ['deny_acl', 'ADD_MAC', mac]
+  assert run.call_args_list[1].args[0][-2:] == ['disassociate', mac]
+  backend.deny([mac])
+  assert run.call_count == 2
+  backend.deny([])
+  assert run.call_args_list[-1].args[0][-3:] == ['deny_acl', 'DEL_MAC', mac] and backend.denied == set()
+  assert 'macaddr_acl=0\n' in hostapd_config(CONFIG, ('a', 149))
+  assert all('wmm_enabled=1\nieee80211n=1\n' in hostapd_config(CONFIG, channel) for channel in (('a', 149), ('g', 6)))
+
+
+def test_held_phones_expire_when_projection_stops(tmp_path):
+  from openpilot.starpilot.galaxy.hotspot import held_phones, hold_phones
+  path, now = tmp_path / 'hold.json', [10.0]
+  hold_phones(['6a:11:22:33:44:55'], path, clock=lambda: now[0])
+  assert held_phones(path, clock=lambda: now[0]) == ['6a:11:22:33:44:55']
+  now[0] = 50.0
+  assert held_phones(path, clock=lambda: now[0]) == []
+  with pytest.raises(ValueError):
+    hold_phones(['not a mac'], path)

@@ -86,6 +86,33 @@ class ModelSignStopTests(unittest.TestCase):
     self.assertTrue(released.resume_override)
     self.assertFalse(self.sample(6, speed_mps=0., standstill=True, slow_point_m=.5).forcing)
 
+  def test_sign_handoff_requires_a_full_second_even_on_a_clear_scene(self):
+    for waypoint in (False, True):
+      for manual in (False, True):
+        with self.subTest(waypoint=waypoint, manual=manual):
+          self.owner.reset()
+          for tick in range(15):
+            self.sample(tick, model_sign_waypoint=waypoint, slow_point_m=1.)
+          for tick in range(15, 60):
+            plan = self.sample(tick, model_sign_waypoint=waypoint, standstill=True, speed_mps=0.,
+                               sign=False, horizon_m=190., always_hold=manual, auto_resume_signs=True)
+            self.assertEqual(plan.manual_hold, manual or tick < 35)
+            self.assertEqual(plan.should_stop, manual or tick < 35)
+            self.assertFalse(plan.resume_override)
+
+  def test_sign_roll_restarts_timer_and_default_stays_manual(self):
+    for waypoint in (False, True):
+      for auto in (False, True):
+        with self.subTest(waypoint=waypoint, auto=auto):
+          self.owner.reset()
+          for tick in range(15):
+            self.sample(tick, model_sign_waypoint=waypoint, slow_point_m=1.)
+          for tick in range(15, 65):
+            plan = self.sample(tick, model_sign_waypoint=waypoint, standstill=tick != 30, speed_mps=.1 if tick == 30 else 0.,
+                               sign=False, horizon_m=190., auto_resume_signs=auto)
+            self.assertEqual(plan.manual_hold, not auto or tick < 51)
+            self.assertFalse(plan.resume_override)
+
   def test_confirmed_waypoint_cannot_be_resurrected_on_mode_change(self):
     self.assertTrue(self.sample(1, slow_point_m=1.5).should_stop)
     self.sample(2, model_sign_waypoint=False, sign=False)
@@ -376,13 +403,13 @@ class ForceStopTests(unittest.TestCase):
         self.assertFalse(self.owner.step(frame(1, speed_mps=0., horizon_m=30., standstill=True,
                                                always_hold=True, **changes), self.tune).manual_hold)
 
-  def test_standstill_hold_expires_after_two_seconds_without_rearming(self):
-    for tick in range(40):
+  def test_standstill_hold_expires_after_one_second_without_rearming(self):
+    for tick in range(20):
       plan = self.owner.step(frame(tick, speed_mps=0., horizon_m=30., raw_model_stopped=True, standstill=True), self.tune)
       self.assertTrue(plan.forcing)
       self.assertTrue(plan.should_stop)
       self.assertTrue(plan.manual_hold)
-    for tick in range(40, 240):
+    for tick in range(20, 240):
       plan = self.owner.step(frame(tick, speed_mps=0., horizon_m=30., raw_model_stopped=True, standstill=True), self.tune)
       self.assertFalse(plan.forcing)
       self.assertFalse(plan.should_stop)
@@ -399,23 +426,23 @@ class ForceStopTests(unittest.TestCase):
                    perception_available=False, invalid_launch_path=True, resume_requested=True)
     self.assertFalse(self.owner.step(resume, self.tune).should_stop)
 
-  def test_moving_stop_hold_expires_after_two_seconds(self):
+  def test_moving_stop_hold_expires_after_one_second(self):
     for tick in range(15):
       self.owner.step(frame(tick, horizon_m=30.), self.tune)
-    for tick in range(15, 55):
+    for tick in range(15, 35):
       plan = self.owner.step(frame(tick, speed_mps=0., horizon_m=30., standstill=True), self.tune)
       self.assertTrue(plan.manual_hold)
-    plan = self.owner.step(frame(55, speed_mps=0., horizon_m=30., standstill=True), self.tune)
+    plan = self.owner.step(frame(35, speed_mps=0., horizon_m=30., standstill=True), self.tune)
     self.assertFalse(plan.forcing)
     self.assertFalse(plan.should_stop)
 
   def test_standstill_hold_releases_after_open_scene_dwell(self):
     self.assertTrue(self.owner.step(frame(0, speed_mps=0., horizon_m=30., raw_model_stopped=True,
                                          standstill=True), self.tune).manual_hold)
-    for tick in range(1, 16):
+    for tick in range(1, 9):
       plan = self.owner.step(frame(tick, speed_mps=0., horizon_m=190., light=False, standstill=True), self.tune)
       self.assertTrue(plan.manual_hold)
-    plan = self.owner.step(frame(16, speed_mps=0., horizon_m=190., light=False, standstill=True), self.tune)
+    plan = self.owner.step(frame(9, speed_mps=0., horizon_m=190., light=False, standstill=True), self.tune)
     self.assertFalse(plan.manual_hold)
     self.assertFalse(plan.forcing)
     self.assertFalse(plan.should_stop)
@@ -689,6 +716,25 @@ class ForceStopTests(unittest.TestCase):
         self.assertAlmostEqual(approach_ceiling(tune, effective, .65, model), expected)
     self.assertGreater(approach_ceiling(tune, 200., .65, False), speeds[-1])
     self.assertAlmostEqual(approach_ceiling(vehicle_tune('OTHER'), 60., .65, True), math.sqrt(1.3 * 54))
+
+  def test_lightning_onset_builds_from_a_lift_off_into_the_profile(self):
+    tune = vehicle_tune('FORD_F_150_LIGHTNING_MK1')
+    distances, speeds = LIGHTNING_APPROACH
+    for mph in (37, 45, 55):
+      entry = mph / 2.237
+      with self.subTest(mph=mph):
+        for effective in (6., 10., 20., 30., 50.):
+          self.assertAlmostEqual(approach_ceiling(tune, effective, .65, False, entry), approach_ceiling(tune, effective, .65, False))
+        grid = [50. + i for i in range(400)]
+        ceilings = [approach_ceiling(tune, d, .65, False, entry) for d in grid]
+        self.assertTrue(all(b >= a - 1e-9 for a, b in zip(ceilings, ceilings[1:], strict=False)))
+        start = next(d for d, c in zip(grid, ceilings, strict=False) if c >= entry - 1e-6)
+        decels = [(ceilings[i + 1] ** 2 - ceilings[i] ** 2) / 2 for i in range(int(start) - 51)]
+        self.assertLess(decels[-1], .5)
+        self.assertGreater(decels[0], 1.2)
+        self.assertTrue(all(b <= a + 1e-6 for a, b in zip(decels, decels[1:], strict=False)))
+    self.assertAlmostEqual(approach_ceiling(tune, 100., .65, False, 10.), speeds[distances.index(100.)])
+    self.assertAlmostEqual(approach_ceiling(vehicle_tune('OTHER'), 60., .65, True, 20.), math.sqrt(1.3 * 54))
 
   def test_lightning_ceiling_drops_gradually_but_never_above_a_safe_stop(self):
     tune = vehicle_tune('FORD_F_150_LIGHTNING_MK1')

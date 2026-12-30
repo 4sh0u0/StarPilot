@@ -2,11 +2,35 @@
 import math
 
 from openpilot.cereal import log
+from openpilot.common.constants import CV
 from openpilot.starpilot.lateral.auto_lane_change import boottime_ns
 
 MAX_AGE_NS = 150_000_000
 CONFIRM_NS = 100_000_000
 MAX_SPEED_MPS = 14.
+FORECAST_TURN_PROB = .5
+SLOWING_SPEED = 14.
+SLOWING_ACCEL = -.5
+
+
+def slowing_signal(cs) -> bool:
+  """Slowing at city speed with the signal on reads as a turn or a turn lane."""
+  try:
+    return bool(0 <= cs.vEgo < SLOWING_SPEED and (cs.brakePressed or cs.aEgo < SLOWING_ACCEL))
+  except (AttributeError, TypeError):
+    return False
+
+
+def forecast_turn(model, direction: int) -> bool:
+  """The model expects to turn toward the signalled side, so the signal is not asking for a lane."""
+  try:
+    prediction = tuple(model.meta.desirePrediction)
+    if direction not in (-1, 1) or len(prediction) != 32 or not all(math.isfinite(x) and 0 <= x <= 1 for x in prediction):
+      return False
+    turn = int(log.Desire.turnLeft if direction == -1 else log.Desire.turnRight)
+    return any(prediction[offset + turn] >= FORECAST_TURN_PROB for offset in range(0, 32, 8))
+  except (AttributeError, TypeError, ValueError, OverflowError):
+    return False
 
 
 class SignalTurnEvidence:
@@ -34,7 +58,7 @@ class SignalTurnEvidence:
           car.steerFaultTemporary or car.steerFaultPermanent or str(car.gearShifter) != 'drive' or not direction or
           car.leftBlindspot and direction == -1 or car.rightBlindspot and direction == 1 or
           not math.isfinite(car.vEgo) or not .1 < car.vEgo < MAX_SPEED_MPS or
-          not math.isfinite(car.aEgo) or car.aEgo > -.5 or plan.shouldStop or
+          not math.isfinite(car.aEgo) or (car.vEgo >= 20 * CV.MPH_TO_MS and car.aEgo > -.5) or plan.shouldStop or
           not drive <= plan.modelMonoTime <= sm.logMonoTime['longitudinalPlan']):
         return None
       return int(drive), direction
@@ -82,7 +106,8 @@ class SignalTurnEvidence:
       if model_ns > self.model_ns:
         self.model_ns, self.eof_ns = model_ns, int(model.timestampEof)
         self.ready = model_ns - self.since_ns >= CONFIRM_NS
-      return self.current(sm, now_ns, now_boot_ns=now_boot_ns)
+      # A low-speed forecast can support a turn hint without overriding a pending lane change.
+      return sm['carState'].aEgo <= -.5 and self.current(sm, now_ns, now_boot_ns=now_boot_ns)
     except (AttributeError, KeyError, TypeError, ValueError, OverflowError):
       self.reset()
       return False

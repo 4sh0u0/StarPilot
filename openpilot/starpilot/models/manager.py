@@ -19,14 +19,17 @@ import threading
 import time
 import uuid
 from collections.abc import Callable
+from http.client import HTTPException
 from urllib.request import urlopen
 
-from openpilot.starpilot.models.jetlink_catalog import JetlinkCatalog, catalog_versions, name_key
-from openpilot.starpilot.models.chronos_plan import CHRONOS_FORMAT, CHRONOS_RELEASES, ROAD_CONTEXT_FORMAT, WARP_PART_SIZES
+from openpilot.starpilot.models.nav_models import NAV_INFO, NAV_LOCKED, NAV_MODELS, NAV_RECOMMENDED, nav_models_enabled
+from openpilot.starpilot.models.jetlink_catalog import MAX_INDEX, JetlinkCatalog, catalog_versions, name_key
+from openpilot.starpilot.models.chronos_plan import CHRONOS_FORMAT, CHRONOS_RELEASES, PLAN_FORMAT, ROAD_CONTEXT_FORMAT, WARP_PART_SIZES
 from openpilot.starpilot.models.catalog import (
   ARTIFACT_ABI, BUNDLED_CURRENT, BY_ID, CATALOG_PATH, COMPILER_REVISION, DEFAULT_SMALL, DEFAULT_SMALL_SHA256,
-  DEFAULT_SMALL_SIZE, GENERATION, MANIFEST_VERSION, RETIRED_CRUMBLY_SHA256, _document_identity, model_entries,
+  DEFAULT_SMALL_SIZE, GENERATION, MANIFEST_VERSION, RETIRED_CRUMBLY_SHA256, _document_identity, catalog_identities, model_entries,
 )
+from openpilot.starpilot.models import zerog_models
 
 RESOURCE_URL = "https://huggingface.co/buckets/StarPilot-Driving/StarPilot-Resources/resolve"
 from openpilot.common.hardware import PC
@@ -47,6 +50,8 @@ DOM_CATALOG_SHA256 = "363dd6d29182186bdaf6a32f0cd6f0bbf7d7720ee77cfd1538e3b82b87
 MODEL_RUNNER_REVISION = 2
 RUNTIME_ARTIFACT_KEYS = {"min_runner_revision", "artifact_format", "artifact_sha256", "artifact_size",
                          "artifact_chunk_count", "conversion_provenance", "validation"}
+# A key of its own, because earlier versions ignore keys they don't know but refuse a whole list over an unknown runtime artifact.
+NATIVE_KEY = "native_artifact"
 
 
 FAILURE_SHOWN_SECONDS = 600
@@ -82,6 +87,17 @@ def atomic_json(path: Path, value: dict) -> None:
     os.replace(name, path)
   finally:
     Path(name).unlink(missing_ok=True)
+
+
+def save_if_changed(path: Path, value: dict, limit: int) -> None:
+  """Replacing an identical file invalidates the caches keyed on it in every process."""
+  try:
+    if path.is_file() and not path.is_symlink() and path.stat().st_size <= limit and path.read_bytes() == json.dumps(
+        value, ensure_ascii=False, allow_nan=False, sort_keys=True).encode():
+      return
+  except OSError:
+    pass
+  atomic_json(path, value)
 
 
 @contextmanager
@@ -132,6 +148,10 @@ def validate_manifest(data: object, *, online: bool = False) -> dict[str, dict]:
     runtime_artifacts = entry.get("runtime_artifacts", [])
     if not isinstance(runtime_artifacts, list):
       raise ModelError("Invalid runtime artifacts")
+    native = entry.get(NATIVE_KEY)
+    if NATIVE_KEY in entry and (not isinstance(native, dict) or set(native) - RUNTIME_ARTIFACT_KEYS or "min_runner_revision" in native or
+                               "artifact_sha256" not in native or "artifact_sha256" not in entry or entry.get("uses_external_gpu", False)):
+      raise ModelError("Invalid native artifact")
     revisions = set()
     for artifact in runtime_artifacts:
       if (not isinstance(artifact, dict) or set(artifact) - RUNTIME_ARTIFACT_KEYS or
@@ -141,24 +161,25 @@ def validate_manifest(data: object, *, online: bool = False) -> dict[str, dict]:
           artifact["min_runner_revision"] in revisions):
         raise ModelError("Invalid runtime artifact variant")
       revisions.add(artifact["min_runner_revision"])
-    for artifact in (entry, *variants.values(), *runtime_artifacts):
+    for artifact in (entry, *variants.values(), *runtime_artifacts, *((native,) if native is not None else ())):
       if "artifact_sha256" not in artifact:
         continue
+      expected_format = PLAN_FORMAT if artifact is native else ARTIFACT_ABI
       size, chunks = artifact.get("artifact_size"), artifact.get("artifact_chunk_count")
       release = CHRONOS_RELEASES.get(model_id)
       chronos = (release is not None and data.get("manifest_version") in chronos_versions and
-                 artifact is entry and not variants and not runtime_artifacts and
+                 artifact is entry and not variants and not runtime_artifacts and native is None and
                  entry.get("version") == "v16" and not entry.get("uses_external_gpu") and
                  not entry.get("model_lab_eligible") and artifact["artifact_sha256"] == release.sha256 and
                  size == release.size and chunks == release.chunk_count and artifact.get("artifact_format") == CHRONOS_FORMAT)
-      road_context = (release is None and known is None and artifact is entry and not variants and not runtime_artifacts and
+      road_context = (release is None and known is None and artifact is entry and not variants and not runtime_artifacts and native is None and
                       data.get("manifest_version") in range(29, MANIFEST_VERSION + 1) and entry["version"] == "v16" and
                       not entry.get("uses_external_gpu") and not entry.get("model_lab_eligible") and
                       artifact.get("artifact_format") == ROAD_CONTEXT_FORMAT and type(size) is int and
                       sum(WARP_PART_SIZES) < size <= sum(WARP_PART_SIZES) + 512 * 1024**2)
       if (not isinstance(artifact["artifact_sha256"], str) or not SHA.fullmatch(artifact["artifact_sha256"]) or
           type(size) is not int or not 0 < size <= MAX_ARTIFACT or type(chunks) is not int or not 0 <= chunks <= 99 or
-          (not (chronos or road_context) and (release is not None or artifact.get("artifact_format") != ARTIFACT_ABI))):
+          (not (chronos or road_context) and (release is not None or artifact.get("artifact_format") != expected_format))):
         raise ModelError("Invalid compiled artifact metadata")
     row = dict(entry)
     compatible = [artifact for artifact in runtime_artifacts if artifact["min_runner_revision"] <= MODEL_RUNNER_REVISION]
@@ -212,12 +233,14 @@ def dom_laboratory_catalog() -> dict[str, dict]:
 
 
 
-def catalog(root: Path = ROOT) -> dict[str, dict]:
+def catalog(root: Path = ROOT, sources: tuple[str, ...] | None = None) -> dict[str, dict]:
   base = validate_manifest(read_json(CATALOG_PATH))
   try:
     base.update(validate_manifest(read_json(root / "catalog.json")))
   except (OSError, ValueError, TypeError):
     pass
+  for mid, row in zerog_models.models(root, zerog_models.sources() if sources is None else sources).items():
+    base.setdefault(mid, row)
   base[DEFAULT_SMALL]["name"] = BY_ID[DEFAULT_SMALL].name
   for mid, artifact in dom_laboratory_catalog().items():
     if mid in base and 'amd' not in base[mid].get('accelerator_artifacts', {}):
@@ -256,17 +279,18 @@ def preferences(root: Path = ROOT) -> dict:
   return default
 
 
-def artifact_path(model_id: str, root: Path = ROOT, variant: str = "standard") -> Path:
+def artifact_path(model_id: str, root: Path = ROOT, variant: str = "standard", artifact: dict | None = None) -> Path:
   entries = model_entries(root)
   if not isinstance(model_id, str) or model_id not in entries or model_id == BUNDLED_CURRENT:
     raise ModelError("Unknown downloadable model")
-  if variant not in ("standard", "amd") or (variant == "amd" and entries[model_id].uses_external_gpu):
+  if variant not in ("standard", "amd", "native") or (variant == "amd" and entries[model_id].uses_external_gpu):
     raise ModelError("Unknown model artifact variant")
   if variant == 'amd':
-    artifact = artifact_entry(model_id, catalog(root), variant)
+    if artifact is None:
+      artifact = artifact_entry(model_id, catalog(root), variant)
     if artifact.get('_source_contract') == 'dom_v25_protocol5':
       return root / 'dom-v25' / model_id / artifact['artifact_filename']
-  suffix = "amd_" if variant == "amd" else ""
+  suffix = "" if variant == "standard" else f"{variant}_"
   return root / model_id / f"{model_id}_driving_{suffix}tinygrad.pkl"
 
 
@@ -274,6 +298,8 @@ def artifact_entry(model_id: str, entries: dict[str, dict], variant: str = "stan
   row = entries.get(model_id, {})
   if variant == "standard":
     return row
+  if variant == "native":
+    return row.get(NATIVE_KEY, {})
   if variant == "amd" and not row.get("uses_external_gpu") and row.get("model_lab_eligible") is True:
     return row.get("accelerator_artifacts", {}).get("amd", {})
   return {}
@@ -283,14 +309,14 @@ def verified_artifact(model_id: str, entries: dict[str, dict], root: Path = ROOT
   row = artifact_entry(model_id, entries, variant)
   if "artifact_sha256" not in row:
     return None
-  path = artifact_path(model_id, root, variant)
   try:
+    path = artifact_path(model_id, root, variant, row)
     if path.is_symlink() or not path.is_file() or path.stat().st_size != row["artifact_size"]:
       return None
     with path.open("rb") as stream:
       digest = hashlib.file_digest(stream, "sha256").hexdigest()
     return path if digest == row["artifact_sha256"] else None
-  except OSError:
+  except (OSError, ModelError):
     return None
 
 
@@ -340,7 +366,8 @@ def randomize_next_start(chestnut_available: bool, *, root: Path = ROOT, chooser
     profile = "big" if chestnut_available and prefs["big"] else "small"
     entries = catalog(root)
     blocked = set(prefs["blacklistedModels"])
-    choices = [mid for mid in entries if mid not in blocked and
+    nav = nav_models_enabled()
+    choices = [mid for mid in entries if mid not in blocked and (nav or mid not in NAV_MODELS) and
                entries[mid].get("uses_external_gpu", False) == (profile == "big") and verified_artifact(mid, entries, root) is not None]
     if profile == "small" and DEFAULT_SMALL not in blocked and DEFAULT_SMALL not in choices and shipped_default() is not None:
       choices.append(DEFAULT_SMALL)
@@ -375,13 +402,25 @@ def resolve_runtime(chestnut_available: bool, *, root: Path = ROOT, randomize: b
                           entries[big]["artifact_sha256"] if big_path is not None else None)
 
 
+def native_selection(model_id: str, root: Path = ROOT) -> RuntimeSelection | None:
+  entries = catalog(root)
+  path = verified_artifact(model_id, entries, root, "native")
+  if path is None:
+    return None
+  return RuntimeSelection(model_id, path, entries[model_id]["version"], big_id="", allow_big=False,
+                          small_sha256=entries[model_id][NATIVE_KEY]["artifact_sha256"])
+
+
 class ModelManager:
   def __init__(self, *, root: Path = ROOT, parked: Callable[[], bool] | None = None,
                download_allowed: Callable[[], bool] | None = None, gpu_present: Callable[[], bool] | None = None,
-               opener=urlopen, jetlink=None, refresh_catalog: bool = False):
+               opener=urlopen, jetlink=None, refresh_catalog: bool = False,
+               nav_enabled: Callable[[], bool] = nav_models_enabled):
     self.root, self.opener = root, opener
+    self.nav_enabled = nav_enabled
     self.refresh_catalog = refresh_catalog
     self.last_refresh_attempt: float | None = None
+    self.last_refresh_sources: tuple[str, ...] = ()
     self.jetlink = jetlink
     self.jetlink_catalog = JetlinkCatalog(root)
     self.parked = parked or (lambda: False)
@@ -407,12 +446,12 @@ class ModelManager:
   def _refresh_if_needed(self) -> None:
     if not self.refresh_catalog or not self._can_download():
       return
-    now = time.monotonic()
-    if self.last_refresh_attempt is not None and now - self.last_refresh_attempt < 300:
+    now, sources = time.monotonic(), zerog_models.sources()
+    if self.last_refresh_attempt is not None and now - self.last_refresh_attempt < 300 and sources == self.last_refresh_sources:
       return
     if self.worker is not None and self.worker.is_alive():
       return
-    self.last_refresh_attempt = now
+    self.last_refresh_attempt, self.last_refresh_sources = now, sources
     try:
       self.action("refresh_manifest", {})
     except (OSError, ModelError):
@@ -495,8 +534,8 @@ class ModelManager:
         lock.close()
 
   def _signature(self, mid: str, row: dict, variant: str = "standard") -> tuple | None:
-    path = artifact_path(mid, self.root, variant)
     try:
+      path = artifact_path(mid, self.root, variant, row)
       if row.get("shipped"):
         from openpilot.common.file_chunker import get_existing_chunks
         parts = get_existing_chunks(SHIPPED_MODELS / f"{DEFAULT_SMALL}_driving_tinygrad.pkl")
@@ -649,9 +688,9 @@ class ModelManager:
     with self.lock:
       from openpilot.starpilot.models.laboratory import configuration
       # Reuse only the display metadata. Actions and artifact checks still read live state.
-      identities = MODEL_RUNNER_REVISION, tuple(_document_identity(path) for path in (CATALOG_PATH, self.root / "catalog.json", DOM_CATALOG_PATH))
+      identities = MODEL_RUNNER_REVISION, _document_identity(DOM_CATALOG_PATH), catalog_identities(self.root)
       if identities != getattr(self, "_display_identities", None):
-        self._display_entries = catalog(self.root)
+        self._display_entries = catalog(self.root, identities[-1][-1])
         self._display_identities = identities
       entries, prefs = self._display_entries, preferences(self.root)
       gpu = self.gpu_present()
@@ -671,20 +710,24 @@ class ModelManager:
       active_big, big_none = (jetlink_active_big(listed, owner.pick()) if jetlink_big else
                               (prefs["big"], "None — always use Active Small"))
       models = []
+      nav, packages = self.nav_enabled(), zerog_models.packages()
       for mid, row in entries.items():
+        if mid in NAV_MODELS and not nav and mid != prefs["big"]:
+          continue
         installed, checking = self._snapshot_installed(mid, row)
         requires_gpu = bool(row.get("uses_external_gpu"))
         published = "artifact_sha256" in row
         models.append({"value": mid, "label": row["name"], "version": row["version"], "series": row.get("series", ""),
                        "released": row.get("released", ""), "communityFavorite": bool(row.get("community_favorite")),
-                       "upstreamMaster": row.get("op_master") is True,
+                       "upstreamMaster": row.get("op_master") is True, "navAware": mid in NAV_MODELS, "navInfo": NAV_INFO.get(mid, ""),
+                       "navRecommended": mid == NAV_RECOMMENDED, "zerog": packages.get(row.get(zerog_models.SOURCE_KEY), ""),
                        "userFavorite": mid in prefs["userFavorites"], "blacklisted": mid in prefs["blacklistedModels"],
                        "installed": installed, "checking": checking,
                        "builtin": mid == DEFAULT_SMALL,
                        "requiresGpu": requires_gpu, "gpuAvailable": gpu or not requires_gpu, "small": not requires_gpu,
                        "chestnut": requires_gpu,
                        "selectable": False if requires_gpu and jetlink_big else installed,
-                       "downloadAvailable": published, "artifactSize": row.get("artifact_size", 0),
+                       "downloadAvailable": published, "artifactSize": row.get("artifact_size", 0) + row.get(NATIVE_KEY, {}).get("artifact_size", 0),
                        "unavailableReason": "" if installed else "Checking artifact" if checking else
                        "Download required" if published else f"{GENERATION} download not published"})
       count = sum(bool(row["installed"]) for row in models)
@@ -775,6 +818,8 @@ class ModelManager:
         if action == "download" and (set(payload) - {"model", "allowGpuWithoutGpu", "variant"} or
                                      not isinstance(payload.get("model"), str) or payload["model"] not in catalog(self.root)):
           raise ModelError("Unknown model download")
+        if action == "download" and payload["model"] in NAV_MODELS and not self.nav_enabled():
+          raise ModelError(NAV_LOCKED)
         if action == "download_all" and (set(payload) - {"allowGpuWithoutGpu", "smallOnly"} or
                                          "smallOnly" in payload and type(payload["smallOnly"]) is not bool):
           raise ModelError("Invalid bulk download request")
@@ -835,6 +880,8 @@ class ModelManager:
         if preferences(self.root)["randomizer"]:
           raise ModelError("Turn Model Randomizer off before choosing a model")
         mid, profile, entries = payload["model"], payload["profile"], catalog(self.root)
+        if mid in NAV_MODELS and not self.nav_enabled():
+          raise ModelError(NAV_LOCKED)
         # Jetlink runs a model from its own list, so it needs no download here
         jetlink = profile == "big" and self.jetlink_owner().chooses_big()
         listed = {m["id"]: m for m in self.jetlink_catalog.models()} if jetlink else {}
@@ -868,7 +915,7 @@ class ModelManager:
         if set(payload) != {"model"}:
           raise ModelError("Invalid delete request")
         mid = payload["model"]
-        path = artifact_path(mid, self.root)
+        paths = {variant: artifact_path(mid, self.root, variant) for variant in ("native", "standard")}
         with state_lock(self.root):
           saved = preferences(self.root)
           if self._job_busy():
@@ -876,12 +923,32 @@ class ModelManager:
           if mid in (saved["small"], saved["big"]):
             raise ModelError("Select another model before deleting this one")
           self._require_parked()
-          path.unlink(missing_ok=True)
-          self.checked.pop(f"{mid}:standard", None)
+          for variant, path in paths.items():
+            path.unlink(missing_ok=True)
+            self.checked.pop(f"{mid}:{variant}", None)
         return {"message": "Downloaded model deleted"}
       raise ModelError("Unknown model action")
 
+  def _refresh_jetlink(self) -> None:
+    with self.lock:
+      owner = self.jetlink_owner()
+    if not owner.chooses_big():
+      return
+    try:
+      from jetlink.registry.index import RegistryError, fetch_index
+    except ImportError:
+      logging.exception("Jetlink is unavailable; its model index was not refreshed")
+      return
+    try:
+      data, _ = fetch_index(opener=self.opener)
+      if len(json.dumps(data, ensure_ascii=False).encode()) > MAX_INDEX:
+        raise ValueError("Jetlink model index is too large")
+      save_if_changed(self.root / "jetlink" / "index.json", data, MAX_INDEX)
+    except (RegistryError, HTTPException, OSError, ValueError):
+      logging.warning("Jetlink model index refresh failed", exc_info=True)
+
   def _refresh(self) -> None:
+    self._refresh_jetlink()
     url = f"{RESOURCE_URL}/manifests/model_names_v{MANIFEST_VERSION}.json"
     with self.opener(url, timeout=30) as response:
       raw = response.read(MAX_MANIFEST + 1)
@@ -889,15 +956,8 @@ class ModelManager:
       raise ModelError("Model catalog is too large")
     data = json.loads(raw)
     validate_manifest(data, online=True)
-    path = self.root / "catalog.json"
-    # Replacing an identical file invalidates catalog and model-name caches in every process.
-    try:
-      if path.is_file() and not path.is_symlink() and path.stat().st_size <= MAX_MANIFEST and path.read_bytes() == json.dumps(
-          data, ensure_ascii=False, allow_nan=False, sort_keys=True).encode():
-        return
-    except OSError:
-      pass
-    atomic_json(path, data)
+    save_if_changed(self.root / "catalog.json", data, MAX_MANIFEST)
+    zerog_models.refresh(self.root, self.opener)
 
   def _work(self, action: str, payload: dict, lock) -> None:
     failed = True
@@ -908,12 +968,16 @@ class ModelManager:
       self._refresh()
       self._check_cancelled()
       entries = catalog(self.root)
+      without_native: list[str] = []
       variant = payload.get("variant", "standard")
+      nav = self.nav_enabled()
       ids = [payload["model"]] if action == "download" else [mid for mid, row in entries.items()
-            if "artifact_sha256" in row and (not row.get("uses_external_gpu") or
+            if (nav or mid not in NAV_MODELS) and "artifact_sha256" in row and (not row.get("uses_external_gpu") or
               not payload.get("smallOnly") and (self.gpu_present() or payload.get("allowGpuWithoutGpu")))]
       if action != "refresh_manifest":
-        variants = {mid: ('standard', 'amd') if variant == 'amd' and 'artifact_sha256' in entries[mid] else (variant,) for mid in ids}
+        # The native build comes first: once the standard one is there, the model counts as installed and Get is gone.
+        variants = {mid: ('standard', 'amd') if variant == 'amd' and 'artifact_sha256' in entries[mid] else
+                    ('native', 'standard') if variant == 'standard' and NATIVE_KEY in entries[mid] else (variant,) for mid in ids}
         pending = [mid for mid in ids if any(not self._installed(mid, entries, current) for current in variants[mid])]
         for index, mid in enumerate(pending, 1):
           self._check_cancelled()
@@ -922,9 +986,18 @@ class ModelManager:
               entry = artifact_entry(mid, entries, current)
               self._publish_job(model=mid, detail={"phase": "downloading", "model": mid, "index": index, "count": len(pending),
                                                    "received": 0, "total": entry.get("artifact_size", 0), "rate": 0})
-              self._download(mid, entry, current)
+              try:
+                self._download(mid, entry, current)
+              except (OSError, ValueError, KeyError, TimeoutError):
+                self._check_cancelled()
+                if current != 'native':
+                  raise
+                logging.warning("The native build of %s did not download", mid, exc_info=True)
+                without_native.append(entries[mid]["name"])
       self._check_cancelled()
       self.progress = "Catalog updated" if action == "refresh_manifest" else "Downloaded!"
+      if without_native:
+        self.progress += f" The native build failed for {', '.join(without_native)}, so the ordinary one will run."
       failed = False
     except (OSError, ValueError, KeyError, TimeoutError) as error:
       failed = True
@@ -941,7 +1014,12 @@ class ModelManager:
     if shutil.disk_usage(self.root).free < size + 256 * 1024 * 1024:
       raise ModelError("Not enough storage for this model")
     filename = destination.name
-    display_name = catalog(self.root)[mid]["name"]
+    row = catalog(self.root)[mid]
+    display_name, source = row["name"], row.get(zerog_models.SOURCE_KEY, RESOURCE_URL)
+    connection = None
+    if zerog_models.SOURCE_KEY in row:
+      from openpilot.starpilot.software.zerog_policy import Connection, CONNECTION
+      connection = Connection()
     pieces = [filename] if chunks == 0 else [f"{filename}.chunk{i:02d}of{chunks:02d}" for i in range(1, chunks+1)]
     fd, temp = tempfile.mkstemp(prefix=".download-", dir=destination.parent)
     try:
@@ -950,8 +1028,12 @@ class ModelManager:
       with os.fdopen(fd, "wb") as out:
         for piece in pieces:
           generation = 'v25' if entry.get('_source_contract') == 'dom_v25_protocol5' else GENERATION
-          with self.opener(f"{RESOURCE_URL}/models/{generation}/{mid}/{piece}", timeout=30) as response:
+          if connection and not connection.allowed():
+            raise ModelError(CONNECTION)
+          with self.opener(f"{source}/models/{generation}/{mid}/{piece}", timeout=30) as response:
             while data := response.read(1024 * 1024):
+              if connection and not connection.allowed():
+                raise ModelError(CONNECTION)
               self._check_cancelled()
               received += len(data)
               if received > size:

@@ -63,6 +63,27 @@ class TestCrossDriveEvidence(unittest.TestCase):
     collected = RecordedInputs(receipt, {'cp': cp}, {context: windows}, {}, {}, {}, {}, {context: metadata}, {}, [])
     return collected, inventory
 
+  def test_history_counts_describe_current_recording_before_pooling(self):
+    from openpilot.starpilot.flm.offroad_history import EvidenceBank
+    from openpilot.starpilot.flm.offroad_processor import analyze_latest
+
+    with tempfile.TemporaryDirectory() as directory:
+      bank = EvidenceBank(Path(directory) / 'cache')
+      for i, reason in enumerate((None, 'quality_stop', 'no_windows'), start=1):
+        current, inventory = self.inputs(i)
+        if reason == 'quality_stop':
+          current.quality_stops.append({'reason': 'declared quality stop'})
+        if reason == 'no_windows':
+          current.windows.clear()
+        with patch('openpilot.starpilot.flm.offroad_processor.collect_latest_steering_inputs', return_value=(inventory, current)):
+          result = analyze_latest(None, None, values(), permitted=lambda: True, evidence_bank=bank, history_identity=lambda cp: 'same')
+        self.assertEqual(len(bank.read('same')), 1)
+        if reason:
+          self.assertEqual(result.counts['history_skipped_' + reason], 1)
+          self.assertEqual(result.counts['history_current_windows'], 0)
+        else:
+          self.assertGreater(result.counts['history_current_windows'], 0)
+
   def test_four_sparse_drives_persist_and_support_one_independent_turn_recommendation(self):
     from openpilot.starpilot.flm.offroad_history import EvidenceBank, combine
     from openpilot.starpilot.flm.offroad_processor import _assess_inputs
@@ -79,6 +100,12 @@ class TestCrossDriveEvidence(unittest.TestCase):
       cohort = assessment.groups[0]['cohorts'][0]
       self.assertEqual(cohort['proposal']['parameter'], 'ff_gain_left')
       self.assertGreater(cohort['proposal']['delta'], 0)
+      from openpilot.starpilot.flm.offroad_worker import recorded_recommendations
+
+      accepted = dict(values(), ff_gain_left=cohort['proposal']['values']['ff_gain_left'])
+      rescanned = _assess_inputs(inventory, pooled, accepted, permitted=lambda: True, sources=sources, route_order=order)
+      self.assertEqual(rescanned.groups[0]['cohorts'][0]['proposal']['values']['ff_gain_left'], accepted['ff_gain_left'])
+      self.assertFalse(any(row['parameter'] == 'ff_gain_left' for row in recorded_recommendations(rescanned, accepted, rescanned.report())))
       owners = {w.identity: w.points[0].route for rows in pooled.windows.values() for w in rows}
       train, heldout = ({owners[key] for key in cohort[role]['windows']} for role in ('training', 'heldout'))
       self.assertEqual((len(train), len(heldout)), (2, 2))

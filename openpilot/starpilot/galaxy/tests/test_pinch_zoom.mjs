@@ -54,6 +54,7 @@ for (const name of readdirSync(new URL("js/", web)).filter(name => name.endsWith
   for (const [tag] of read(`js/${name}`).matchAll(/<(input|select|textarea)\b(?:[^>"']|"[^"]*"|'[^']*')*>/g)) {
     if (nonText.test(tag) || /\bhidden\b/.test(tag) && /tabindex="-1"/.test(tag)) continue
     if (tag.includes('id="navigation-search"')) continue // inside .gx-navigation__field, floored in galaxy.css
+    if (name === "zerog.js" && /v-model="(search|filter|sourceFilter)"/.test(tag)) continue // inside .zg-search, floored in galaxy.css
     fields++
     const classes = tag.match(/(?<![:\w-])class="([^"]*)"/)?.[1].split(/\s+/) || []
     assert.ok(classes.some(name => name in floors), `${name}: ${tag.slice(0, 120)} needs a 16px field class`)
@@ -61,6 +62,7 @@ for (const name of readdirSync(new URL("js/", web)).filter(name => name.endsWith
 }
 assert.ok(fields > 40, `scanned ${fields} text fields`)
 assert.match(css["galaxy.css"], /\.gx-navigation__field input\s*\{[^}]*font-size:\s*max\(16px/)
+assert.match(css["galaxy.css"], /\.zg-search input,\.zg-search select\s*\{[^}]*font-size:\s*max\(16px/)
 
 // html.gx-page-zoomed follows the visual viewport scale.
 const listeners = new Map(), classes = new Set()

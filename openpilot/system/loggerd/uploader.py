@@ -49,6 +49,13 @@ class FakeResponse:
     self.request = FakeRequest()
 
 
+if os.getenv("STARPILOT_ZEROG_SLOT"):
+  from openpilot.starpilot.software.zerog_policy import transfer_guard
+  defer_upload = transfer_guard()
+else:
+  defer_upload = None
+
+
 def get_directory_sort(d: str) -> list[str]:
   return [s.rjust(10, '0') for s in d.rsplit('--', 1)]
 
@@ -189,8 +196,8 @@ class Uploader:
 
   def do_upload(self, key: str, fn: str):
     def guard(*_):
-      if phone_uplink_active():
-        raise requests.exceptions.ConnectionError("Phone uplink forbids log uploads")
+      if phone_uplink_active() or (defer_upload and defer_upload()):
+        raise requests.exceptions.ConnectionError("Upload unavailable on this connection")
 
     guard()
     url_resp = self.api.get("v1.4/" + self.dongle_id + "/upload_url/", timeout=10, path=key, access_token=self.api.get_token())
@@ -266,7 +273,7 @@ class Uploader:
 
 
   def step(self, network_type: int, metered: bool) -> bool | None:
-    if phone_uplink_active():
+    if phone_uplink_active() or (defer_upload and defer_upload()):
       return None
     d = self.next_file_to_upload(metered)
     if d is None:
@@ -318,10 +325,15 @@ def main(exit_event: threading.Event | None = None) -> None:
         time.sleep(60 if offroad else 5)
       continue
 
-    # Android Auto shares the little cores with this process: while it is on and driving, scan gently.
+    # StarPort's car display shares the little cores with this process: while it is on and driving, hold uploads
+    # until the drive ends. Sending a drive over Wi-Fi on arrival starved the renderer ("StarPilot display unavailable").
     from openpilot.starpilot.system.starport.settings import enabled as starport_enabled
     quiet = not offroad and starport_enabled(params)
-    uploader.scan_pause = 0.01 if quiet else 0.0
+    if quiet:
+      if allow_sleep:
+        time.sleep(5)
+      continue
+    uploader.scan_pause = 0.0
     success = uploader.step(sm['deviceState'].networkType.raw, sm['deviceState'].networkMetered and not always_allow_uploads)
     if success is None:
       backoff = 60 if offroad or quiet else 5  # nothing to send

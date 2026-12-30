@@ -1,5 +1,6 @@
 """Large onroad projection with navigation and drive-bookmark actions."""
 
+from collections.abc import Callable
 from contextlib import ExitStack
 from dataclasses import replace
 from pathlib import Path
@@ -11,6 +12,8 @@ from openpilot.starpilot.system.starport.projection_exit import ProjectionExit
 from openpilot.starpilot.system.starport.projection_geometry import FALLBACK_VIEWPORT
 from openpilot.starpilot.system.starport.projection_map_lease import MapLeaseWriter
 from openpilot.starpilot.drive_state.forward import FORWARD_GEARS
+from openpilot.starpilot.system.starport.projection_notifications import ProjectionNotificationFeed, ToastPainter, toast_visible
+from openpilot.starpilot.system.starport.projection_stream_lease import StreamLeaseWriter
 
 CERTIFICATE_NOTICE_NS = 10_000_000_000  # how long the expiry heads-up stays at the start of a drive
 BOOKMARK_NOTICE_NS = 2_000_000_000  # how long "Bookmark Saved" stays after the drive is bookmarked
@@ -153,14 +156,15 @@ def native_dependencies():
                          pip_rect=Rect, pip_widgets=CAMERA_WIDGETS, placement=placement, widget_size=widget_size,
                          alert=OnroadAlert, alert_size=AlertSize, map_overlay=live_overlay, map_feed=MapFeed,
                          favorites=ProjectionFavorites, standby_logo=standby_logo, now_playing_feed=ProjectionNowPlayingFeed,
-                         now_playing_control=music_control, jetlink_feed=JetlinkStatusFeed, gpu_inputs=gpu_inputs)
+                         now_playing_control=music_control, jetlink_feed=JetlinkStatusFeed, gpu_inputs=gpu_inputs,
+                         notification_feed=ProjectionNotificationFeed)
 
 
 class ProjectionOnroad:
   """Separate renderer with projected actions; native UIState stays read-only."""
 
   def __init__(self, *, dependencies=None, viewport=None, customization=None, certificate_days=None, native_focus=None,
-               layout_watcher=None, reconnect_notice=""):
+               layout_watcher=None, reconnect_notice="", streaming: Callable[[], bool] | None = None):
     viewport = FALLBACK_VIEWPORT if viewport is None else viewport
     self.width, self.height = viewport
     self.customization = customization
@@ -190,6 +194,10 @@ class ProjectionOnroad:
     if native.ui_state.projection_read_only is not True:
       raise RuntimeError('Projection UIState must be read-only')
     self._resources = ExitStack()
+    self._streaming = streaming
+    self._stream_lease = StreamLeaseWriter() if streaming is not None else None
+    if self._stream_lease is not None:
+      self._resources.callback(self._stream_lease.release)
     try:
       self.fonts = native.fonts(native.profile.LARGE, native.font_directory(), headless_context=True)
       self._resources.callback(self.fonts.close)
@@ -213,6 +221,11 @@ class ProjectionOnroad:
       if getattr(native, 'jetlink_feed', None) is not None:
         self.jetlink_feed = native.jetlink_feed()
         self._resources.callback(self.jetlink_feed.close)
+      self.notification_feed = None
+      self._toast_painter = ToastPainter()
+      if getattr(native, 'notification_feed', None) is not None:
+        self.notification_feed = native.notification_feed()
+        self._resources.callback(self.notification_feed.close)
       self.exit = ProjectionExit(native.rl, lambda: self.native_focus())
       self.onroad.projection_exit_layer = self.exit.render
       self.monitor = native.monitor(native.profile.LARGE)
@@ -572,6 +585,7 @@ class ProjectionOnroad:
       # Touch hit-tests read viewport_width; the view draws at the car canvas width (1920 for a 1280x720 head unit).
       if state.viewport_width != self.width:
         state = replace(state, viewport_width=self.width)
+      real_alert = state.alert
       state = self._with_certificate_notice(self._with_reconnect_notice(state, now_ns), now_ns)
       state = self._with_bookmark_notice(state, now_ns)
       self._state = self._with_mode_notice(state, now_ns)
@@ -579,6 +593,7 @@ class ProjectionOnroad:
         self._state = self._slc_input.present(self._state)
       self.onroad.render(self._state)
       self.fonts.draw('StarPilot', self.native.font_role.BRAND, 30, self.width - 210, self.height - 90)
+      self._notification_toast(now_ns, alert=real_alert)
     else:
       self._state = None
       if self.favorites is not None:
@@ -593,7 +608,36 @@ class ProjectionOnroad:
       if getattr(self.onroad, "uniden", None):
         self.onroad.uniden.feed.set_enabled(False)
       self._standby()
+      self._notification_toast(time.monotonic_ns())
       self.exit.draw(self.exit.document_placement(self.customization))
+
+    lease, streaming = self._stream_lease, self._streaming
+    if lease is not None and streaming is not None:
+      lease.update(ui.started and self.camera_stream is not None and self.camera.frame is not None and streaming())
+
+  def clear_stream_lease(self) -> None:
+    if self._stream_lease is not None:
+      self._stream_lease.update(False)
+
+  def _notification_toast(self, now_ns, *, alert=None):
+    """The latest phone notification for a few seconds; a real alert always wins."""
+    toast = self.notification_feed.snapshot() if self.notification_feed is not None else None
+    if toast is None:
+      return
+    native = self.native
+    ui = native.ui_state
+    started, speed = bool(ui.started), None
+    if started and alert is not None and alert.size != native.alert_size.NONE:
+      return
+    if started and toast.hide_while_moving:
+      car = native.display_message(ui.sm, 'carState', now_ns, after_frame=ui.started_frame)
+      speed = float(car.vEgo) if car is not None else None
+    if toast_visible(toast, now_ns, started=started, speed=speed):
+      self._draw_toast(toast)
+
+  def _draw_toast(self, toast):
+    position = (self.customization or {}).get("widgets", {}).get("phone_notification")
+    self._toast_painter.draw(self.native.rl, self.fonts, self.native.font_role, toast, self.width, self.height, position)
 
   def handle_touches(self, events):
     placed = self.exit.document_placement(self.customization)

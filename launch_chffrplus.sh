@@ -137,7 +137,9 @@ function launch {
       echo "${DIR} has been modified, skipping overlay update installation"
     else
       if update_is_ready "${STAGING_ROOT}/finalized/.overlay_consistent"; then
-        if ! staged_os_is_compatible "${STAGING_ROOT}/finalized"; then
+        if [ -e /data/starpilot/zerog/state.json ] && ! PYTHONPATH="$DIR" python3 "$DIR/openpilot/starpilot/software/zerog_compat.py" "${STAGING_ROOT}/finalized"; then
+          echo "ZeroG compatibility check failed. Keeping installed software."
+        elif ! staged_os_is_compatible "${STAGING_ROOT}/finalized"; then
           echo "Staged update requires a different or unverified AGNOS version; skipping installation."
         elif [ ! -d /data/safe_staging/old_openpilot ]; then
           echo "Valid overlay update found, installing"
@@ -175,7 +177,10 @@ function launch {
 
   # hardware specific init
   if [ -f /AGNOS ]; then
+    # with Jetlink on, draw nothing from its USB-C port from boot; its owner starts about 20 s later
+    sudo -n bash jetlink/comma/jetlink-root.sh boot /data/params/d/JetlinkMode &
     agnos_init || return $?
+    until setsid -w systemd-cat -t networkd python3 "$DIR/openpilot/system/networkd.py" < /dev/null; do sleep 1; done &
     if ! "$DIR/scripts/install_boot_logo.sh"; then
       echo "StarPilot boot image update failed; continuing startup."
     fi
@@ -192,12 +197,42 @@ function launch {
   # write tmux scrollback to a file
   tmux capture-pane -pq -S-1000 > /tmp/launch_log
 
+  # Only a verified slot name may change the vehicle imports for this boot.
+  unset STARPILOT_ZEROG_SLOT STARPILOT_ZEROG_BOOT STARPILOT_ZEROG_FIRMWARE STARPILOT_ZEROG_RELEASE
+  local runtime="$DIR"
+  if [ -f /data/starpilot/zerog/state.json ]; then
+    local token slot application kind
+    read -r token slot application kind <<< "$(python3 -B -m openpilot.starpilot.zerog boot)"
+    if [[ "$token" =~ ^[a-f0-9]{32}$ ]]; then
+      export STARPILOT_ZEROG_BOOT="$token"
+      python3 -B -m openpilot.starpilot.zerog watch "$token" &
+    fi
+    if [[ "$token" =~ ^[a-f0-9]{32}$ && "$slot" =~ ^[a-f0-9]{64}$ && "$application" =~ ^(panda|release)$ ]]; then
+      export STARPILOT_ZEROG_SLOT="$slot"
+      if [ "$application" = panda ]; then
+        export STARPILOT_ZEROG_FIRMWARE=1
+      fi
+      export PYTHONDONTWRITEBYTECODE=1
+      if [ "$kind" = system ]; then
+        runtime="/data/starpilot/zerog/ports/$slot"
+        export STARPILOT_ZEROG_RELEASE="$DIR"
+        export PYTHONPATH="$runtime"
+      else
+        export PYTHONPATH="/data/starpilot/zerog/ports/$slot/opendbc_repo:$PYTHONPATH"
+      fi
+    fi
+  fi
+
   # start manager
-  cd openpilot/system/manager
-  if [ ! -f "$DIR/prebuilt" ]; then
+  cd "$runtime/openpilot/system/manager" || return 1
+  if [ "$runtime" = "$DIR" ] && [ ! -f "$DIR/prebuilt" ]; then
     ./build.py
   fi
-  ./manager.py
+  if ! ./manager.py && [ -n "${STARPILOT_ZEROG_BOOT:-}" ]; then
+    # Import-time crashes happen before manager can start its own traceback window.
+    unset STARPILOT_ZEROG_SLOT STARPILOT_ZEROG_RELEASE STARPILOT_ZEROG_FIRMWARE
+    PYTHONPATH="$DIR" python3 "$DIR/openpilot/system/ui/text.py" "StarPilot failed to start with ZeroG enabled. Try Safe Mode."
+  fi
 
   # if broken, keep on screen error
   while true; do sleep 1; done

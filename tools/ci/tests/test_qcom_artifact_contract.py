@@ -90,9 +90,9 @@ class TestQcomArtifactContract(unittest.TestCase):
     self.assertNotIn(contract.RETIRED_TARGET, self.commands)
     self.assertNotIn(contract.RETIRED_SOURCE, contract.STATIC_SOURCES)
     tree = ast.parse((ROOT / 'openpilot/selfdrive/modeld/SConscript').read_text())
-    models = [tuple(arg.value for arg in node.args) for node in ast.walk(tree)
+    models = [tuple(ast.unparse(arg).strip("f'") for arg in node.args) for node in ast.walk(tree)
               if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == 'compile_model']
-    self.assertEqual(models, [('models/dmonitoring_model.onnx', 'models/dmonitoring_model_tinygrad.pkl')])
+    self.assertEqual(models, [('models/dmonitoring_model.onnx', 'models/dmonitoring_model_tinygrad.{extension}')])
     with self.assertRaisesRegex(ValueError, 'command recipe changed'):
       contract.verify(self.package, ROOT, contract.RETIRED_TARGET, 'ignored')
 

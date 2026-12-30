@@ -76,6 +76,22 @@ def model_slow_point(model, speed: float) -> float | None:
   return None
 
 
+def _palisade_stop_tail(model, frame, plan, policy):
+  # A committed light stop can outlast the monotonic position horizon as predicted speed settles around zero.
+  if not (plan.forcing and policy.from_light and plan.episode_ns and frame.model_ns - plan.episode_ns >= 1_000_000_000 and
+          frame.follow_model_stop and not plan.should_stop and plan.tracked_distance_m == 0. and
+          not (frame.sign or policy.sign_confirmed or policy.queue_line is not None or frame.tracking_lead or
+               frame.lead_present or frame.secondary_lead or frame.resume_requested or frame.pedal_override or
+               frame.standstill or frame.blinker or frame.driving_in_curve) and
+          0. < frame.speed_mps <= .9 and frame.acceleration_mps2 is not None and frame.acceleration_mps2 < 0. and
+          math.isfinite(model.action.desiredAcceleration) and model.action.desiredAcceleration < 0.):
+    return False
+  x, v = model.position.x, model.velocity.x
+  return (len(x) == len(v) == 33 and all(0. <= d <= 1.25 for d in x) and x[-1] > 0. and
+          abs(v[0] - frame.speed_mps) <= .3 and all(-.15 <= speed <= 1.2 for speed in v) and
+          all(abs(v[i]) <= .15 for i in range(20, 33)))
+
+
 def dashboard_stop_sign(sm, *, now_ns: int, drive_id: int) -> bool:
   try:
     if not sm.seen['starpilotCarState'] or not sm.valid['starpilotCarState']:
@@ -103,6 +119,7 @@ class EnhancedStopRuntime:
     self.next_refresh_ns = 0
     self.enabled = False
     self.always_hold = False
+    self.auto_resume_signs = False
     self.takeoff_preferences_valid = False
     self.vision_only = False
     self.offset = 0
@@ -111,6 +128,7 @@ class EnhancedStopRuntime:
     self.departure_since = None
     self.queue_blocked = False
     self.stopped_track = None
+    self.wide_queue_gap = False
     self.vision_range = None
 
   def reset(self):
@@ -124,21 +142,31 @@ class EnhancedStopRuntime:
     self.departure_since = None
     self.queue_blocked = False
     self.stopped_track = None
+    self.wide_queue_gap = False
     self.vision_range = None
 
-  def _takeoff_plan(self, car, model, takeoff_observed, takeoff_light, sign):
+  def _takeoff_plan(self, car, model, takeoff_observed, takeoff_light, sign, takeoff_enabled):
     # A short stationary model horizon alone also sets the light hold in a queue.
     # Keep actual signal/sign observations latched across noisy stationary geometry.
     if car.standstill and (self.light.light_detected or self.light.committed or sign or self.policy.sign_confirmed or
                            self.plan.forcing or self.plan.should_stop or self.plan.manual_hold):
       self.queue_blocked = True
-    queue = (takeoff_observed and takeoff_light and car.standstill and not self.queue_blocked and
-             not self.always_hold and self.policy.queue_line is None and not car.leftBlinker and not car.rightBlinker and
-             abs(car.steeringAngleDeg) < 10 and self.stopped_track is not None and
-             (self.stopped_track == -1 or model.action.shouldStop) and
-             (standstill_clear_horizon(model) or 0.) >= 10.)
+    candidate = (takeoff_observed and takeoff_light and car.standstill and not self.queue_blocked and
+                 not self.always_hold and self.policy.queue_line is None and not car.leftBlinker and not car.rightBlinker and
+                 self.stopped_track is not None and (self.stopped_track == -1 or model.action.shouldStop))
+    horizon = (standstill_clear_horizon(model) or 0.) if candidate else 0.
+    # A small steering offset at rest need not imply a turn. Only extend the
+    # radar queue window for a long, straight path with stationary wheels.
+    normal = horizon >= 10. and not self.wide_queue_gap and abs(car.steeringAngleDeg) < 10.
+    straight = (not normal and takeoff_enabled and horizon >= 50. and self.stopped_track != -1 and
+                abs(car.steeringAngleDeg) < 12. and car.vEgoRaw == 0. and
+                standstill_release_speed(car.standstill, car.vEgo, car.vEgoRaw) and
+                len(model.position.y) == 33 and
+                all(math.isfinite(y) and (x > 15. or abs(y) <= .25)
+                    for x, y in zip(model.position.x, model.position.y, strict=True)))
+    queue = normal or straight
     self.plan = replace(self.plan, takeoff_light_observed=takeoff_observed, takeoff_light=takeoff_light and not queue,
-                        queue_creep=queue)
+                        queue_creep=queue, straight_departure=straight)
 
   def _preferences(self, now_ns: int):
     if now_ns < self.next_refresh_ns:
@@ -176,6 +204,7 @@ class EnhancedStopRuntime:
         self.reset()
         self.identity, self.drive_id = identity, drive_id
         self.always_hold = always_hold_selected(self.params)
+        self.auto_resume_signs = read_saved(self.params, 'AutoResumeStopSigns', 8) == (b'1', True)
         self.vision_only = cp.radarUnavailable or voacc_selected(self.params, cp)
       offset = now_boot_ns - now_ns
       if self.clock_offset is None or abs(offset - self.clock_offset) > 1_000_000:
@@ -215,8 +244,9 @@ class EnhancedStopRuntime:
           not (vision and continuous or lead.radar and lead.radarTrackId >= 0) or
           not abs(lead.yRel) <= .5 or not .95 <= lead.modelProb <= 1.):
         self.stopped_track = None
-      elif abs(lead.vLead) <= .15 and 2.5 <= lead.dRel <= 6.:
+      elif abs(lead.vLead) <= .15 and 2.5 <= lead.dRel <= (6.5 if takeoff_enabled and lead.radar else 6.):
         self.stopped_track = lead.radarTrackId
+        self.wide_queue_gap = lead.dRel > 6.
       elif self.stopped_track != lead.radarTrackId:
         self.stopped_track = None
       departing = takeoff_enabled and corolla_eligible(cp) and lead_departing(lead, model, car)
@@ -267,7 +297,7 @@ class EnhancedStopRuntime:
           observed = self.vision_stop.observe_message(sm, now_ns=now_ns, now_boot_ns=now_boot_ns, drive_id=drive_id)
           sign = bool(observed and 0 <= now_ns - observed <= CONTROL_STOP_MAX_AGE_NS) or dashboard_stop_sign(
             sm, now_ns=now_ns, drive_id=drive_id)
-        self._takeoff_plan(car, model, takeoff_observed, takeoff_light, sign)
+        self._takeoff_plan(car, model, takeoff_observed, takeoff_light, sign, takeoff_enabled)
         return self.plan
       # Model trajectories can oscillate around zero velocity at a predicted
       # stop. Invalid geometry cannot acquire a stop or prove that it is clear;
@@ -288,6 +318,7 @@ class EnhancedStopRuntime:
         self.vision_ranged_ns = vision_sign
         vision_distance = self.vision_stop.distance_m - float(car.vEgo) * (stamp - vision_sign) / 1e9
       dashboard_sign = dashboard_stop_sign(sm, now_ns=now_ns, drive_id=drive_id)
+      distance_enabled = distance_braking_eligible(cp)
       # A stationary forecast tail alone does not identify a fixed stop line.
       frame = StopFrame(stamp, float(car.vEgo), horizon, light_context, horizon is not None and horizon < 50,
                         bool(model.action.shouldStop), bool(car.standstill), True, bool(car.gasPressed),
@@ -300,16 +331,16 @@ class EnhancedStopRuntime:
                                                  standstill_clear_horizon(model) is None),
                         sign=dashboard_sign or vision_fresh,
                         dashboard_sign=dashboard_sign, vision_distance_m=vision_distance, always_hold=self.always_hold,
+                        auto_resume_signs=self.auto_resume_signs,
                         acceleration_mps2=float(car.aEgo), actuator_delay_s=float(cp.longitudinalActuatorDelay),
                         radar_track_id=int(lead.radarTrackId) if lead.present and lead.radar and lead.radarTrackId >= 0 else None,
                         vision_source_ns=int(vision_sign) if vision_fresh else 0,
                         acceleration_ns=int(sm.logMonoTime['carState']), sample_ns=now_ns,
                         secondary_lead=bool(sm['radarState'].leadTwo.present),
-                        follow_model_stop=bool(state.experimentalMode and self.offset == 0),
+                        follow_model_stop=bool(state.experimentalMode and (self.offset == 0 or not distance_enabled)),
                         moving_preview=bool(perception_available and not model.action.shouldStop and
                                             len(model.velocity.x) == len(model.position.x) and
                                             math.isfinite(model.velocity.x[-1])))
-      distance_enabled = distance_braking_eligible(cp)
       kona_handoff = distance_enabled and kona_eligible(cp)
       tune = replace(vehicle_tune(str(cp.carFingerprint)), distance_control=distance_enabled and not kona_handoff,
                      distance_handoff=kona_handoff)
@@ -340,8 +371,10 @@ class EnhancedStopRuntime:
         elif model_stop and not (frame.sign or self.policy.sign_confirmed):
           offset_ft = 4
       self.plan = self.policy.step(frame, tune, offset_ft)
+      if cp.carFingerprint == 'HYUNDAI_PALISADE_2023' and _palisade_stop_tail(model, frame, self.plan, self.policy):
+        self.plan = replace(self.plan, should_stop=True)
       if takeoff_enabled or monitor_queue:
-        self._takeoff_plan(car, model, takeoff_observed, takeoff_light, frame.sign)
+        self._takeoff_plan(car, model, takeoff_observed, takeoff_light, frame.sign, takeoff_enabled)
       return self.plan
     except (AttributeError, KeyError, TypeError, ValueError, OverflowError, RuntimeError):
       self.reset()

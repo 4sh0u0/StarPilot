@@ -16,6 +16,15 @@ def same_review_controller(previous, current, *, same_fingerprint):
   return replace(previous, persistent_source_epoch=current.persistent_source_epoch) == current
 
 
+def review_configuration_issue(previous, origin_settings, current, settings):
+  settings_match = origin_settings is not None and origin_settings == settings
+  if origin_settings is not None and not settings_match:
+    return 'review_steering_settings_changed'
+  if previous is not None and not same_review_controller(previous, current, same_fingerprint=settings_match):
+    return 'review_controller_changed'
+  return None
+
+
 def review_settings(cp, params):
   from openpilot.starpilot.flm.vehicle_identity import identity_keys
   from openpilot.starpilot.lateral.torque_settings import LEGACY_KEYS, MAX_DOCUMENT_BYTES
@@ -32,3 +41,20 @@ def review_settings(cp, params):
     return hashlib.sha256(json.dumps((baseline_settings(cp, params), settings), separators=(',', ':')).encode()).hexdigest()
   except (AttributeError, KeyError, OSError, TypeError, ValueError):
     return None
+
+
+def review_evidence_start(assessment):
+  """Conservative first original wall timestamp across the recordings used in a review."""
+  starts = []
+  sources = assessment.get('evidence_sources', ())
+  if not isinstance(sources, (list, tuple)):
+    return 0
+  for route in (assessment.get('route'), *sources):
+    if not isinstance(route, dict):
+      return 0
+    first, last = route.get('original_start_ns'), route.get('original_end_ns')
+    wall = route.get('last_intact_wall_ns', route.get('completed_wall_ns'))
+    if any(type(value) is not int for value in (first, last, wall)) or not 0 < first < last or wall <= last - first:
+      return 0
+    starts.append(wall - (last - first))
+  return min(starts)

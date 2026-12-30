@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import ast
+import os
 import subprocess
 import sys
 import unittest
@@ -64,6 +65,6 @@ class VisionBufferAllocatorTest(unittest.TestCase):
       with self.subTest(arch=arch, ion_present=ion_present):
         node = Mock()
         node.exists.return_value = ion_present
-        context = {'arch': arch, 'File': Mock(return_value=node)}
+        context = {'arch': arch, 'os': os, 'File': Mock(return_value=node)}
         exec(allocator, context)
         self.assertEqual(context['vipc_files'][-1], expected)
